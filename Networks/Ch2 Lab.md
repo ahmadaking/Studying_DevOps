@@ -45,13 +45,14 @@ DESCRIPTION
 
 ## Command Breakdown: `ss -tlnp`
 
-| Flag | Meaning                                                       |
-| :--- | :------------------------------------------------------------ |
-| `-t` | **TCP** sockets only                                          |
-| `-l` | **Listening** sockets only (servers waiting for connections)  |
-| `-n` | **Numeric** output (don't resolve hostnames or service names) |
-| `-p` | Show **process** info (which program owns the socket)         |
-| -u   | Display UDP sockets.                                          |
+| Flag | Meaning                                                                                                                                                                                                                                                        |
+| :--- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-t` | **TCP** sockets on                                                                                                                                                                                                                                             |
+| `-l` | **Listening** sockets only (servers waiting for connectio                                                                                                                                                                                                      |
+| `-n` | **Numeric** output (don't resolve hostnames or service na                                                                                                                                                                                                      |
+| `-p` | Show **process** info (which program owns the so                                                                                                                                                                                                               |
+| -u   | Display UDP so                                                                                                                                                                                                                                                 |
+| Show internal TCP information. Below fields may appear:<br>cwnd: congestion window size<br>rtt : rtt is the average round trip time, rttvar is the mean deviation of rtt, their units are millisecond<br>ts : show string "ts" if the timestamp option is set >rtt :  |
 
 ---
 
