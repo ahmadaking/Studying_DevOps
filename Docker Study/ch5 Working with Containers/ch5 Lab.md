@@ -242,6 +242,7 @@ curl http://localhost:8080
 # → Welcome to nginx!
 ```
 
+
 ---
 
 ### 3.2 Compare with Default (Insecure) Container
@@ -292,6 +293,8 @@ docker network create \
 docker network inspect my-app-network
 ```
 
+> look into :  [[Studying/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[6] Subnet in Networks|ch5 Related Side Reading : [6]Subnet in Networks]]
+
 ---
 
 ### 4.2 Deploy a Multi-Container App
@@ -308,7 +311,38 @@ docker run -d \
   --env POSTGRES_DB=mydb \
   postgres:15-alpine
 
+
+
+---
+
+# Write the app to a file (no quote escaping hell)
+mkdir -p /tmp/docker-api
+
+cat > /tmp/docker-api/app.js << 'EOF'
+const express = require("express");
+const { Pool } = require("pg");
+
+const pool = new Pool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASS,
+  database: process.env.DB_NAME
+});
+
+const app = express();
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.listen(3000, () => {
+  console.log("API on :3000");
+});
+EOF
+
+
 # API container
+# `-v /tmp/docker-api:/app` : mount the file is on your host at `/tmp/docker-api/app.js` to working dir
 docker run -d \
   --name api \
   --network my-app-network \
@@ -317,15 +351,11 @@ docker run -d \
   --env DB_PASS=secret123 \
   --env DB_NAME=mydb \
   -p 3000:3000 \
+  -w /app \
+  -v /tmp/docker-api:/app \
   node:18-alpine \
-  sh -c "npm install pg express && node -e '
-    const express = require(\"express\");
-    const { Pool } = require(\"pg\");
-    const pool = new Pool({ host: process.env.DB_HOST, user: process.env.DB_USER, password: process.env.DB_PASS, database: process.env.DB_NAME });
-    const app = express();
-    app.get(\"/health\", (req, res) => res.json({ status: \"ok\" }));
-    app.listen(3000, () => console.log(\"API on :3000\"));
-  '"
+  sh -c "npm install pg express && node app.js"
+
 ```
 
 **Wait for postgres to start, then test:**
@@ -379,7 +409,13 @@ bash
 
 ```bash
 # See Docker's NAT rules for port forwarding
+
 sudo iptables -t nat -L DOCKER -n --line-numbers
+Chain DOCKER (2 references)
+num  target     prot opt source               destination         
+1    DNAT       6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:8090 to:172.18.0.2:8000
+2    DNAT       6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:3000 to:172.28.0.3:3000
+
 
 # See the custom bridge rules
 sudo iptables -L DOCKER-USER -n
@@ -387,6 +423,27 @@ sudo iptables -L DOCKER-USER -n
 # See the FORWARD chain (inter-container traffic)
 sudo iptables -L FORWARD -n | grep 172.28
 ```
+
+
+> ~#`man iptables`  
+> NAME        : iptables/ip6tables — administration tool for IPv4/IPv6 packet filtering and NAT
+> SYNOPSIS.   : iptables [-t table]
+> DESCRIPTION : Iptables and ip6tables are used to set up, maintain, and inspect the tables of IPv4 and IPv6 packet filter rules in the Linux kernel.  Several different tables may be defined.     
+			Each table contains a number of built-in chains and may also contain user-defined chains.
+>
+> TABLES :There are currently five independent tables
+	 -t, --table table
+		 This option specifies the packet matching table which the command should operate on.
+		 The tables are as follows:
+			# nat:
+				# This table is consulted when a packet that creates a new connection is encountered.  It consists of four built-ins: PREROUTING (for altering packets as soon as theycome  in),  INPUT  (for  altering packets destined for local sockets), OUTPUT (for altering locally-generated packets before routing), and POSTROUTING (for altering packets as they are about to go out).  IPv6 NAT support is available since kernel 3.7.
+>  OPTIONS
+> 	The options that are recognized by iptables and ip6tables can be divided into several different groups.
+>    COMMANDS
+> 	   These  options specify the desired action to perform.
+> 	   -L, --list [chain]
+> 			   List  all  rules in the selected chain.  If no chain is selected, all chains are listed. Like every other iptables command, it applies to the specified table (filter is the default), so NAT rules get listed by **`iptables -t nat -n -L`**
+              Please note that it is often used with the `-n` option, in order to avoid long reverse DNS lookups.
 
 ---
 
@@ -441,18 +498,18 @@ docker system prune -f
 
 Table
 
-|Task|What You Learned|
-|:--|:--|
-|`create` vs `run`|Container lifecycle and state store|
-|`docker inspect`|How to read container metadata|
-|`/proc/PID/ns/`|Linux namespaces in action|
-|`docker history`|Image layers and caching|
-|`--cap-drop ALL`|Capability-based security|
-|`--read-only`|Filesystem immutability|
-|Custom bridge|DNS service discovery|
-|Network isolation|Segmentation between apps|
-|`iptables`|How Docker implements NAT|
-|Troubleshooting|Systematic debugging approach|
+| Task              | What You Learned                    |
+| :---------------- | :---------------------------------- |
+| `create` vs `run` | Container lifecycle and state store |
+| `docker inspect`  | How to read container metadata      |
+| `/proc/PID/ns/`   | Linux namespaces in action          |
+| `docker history`  | Image layers and caching            |
+| `--cap-drop ALL`  | Capability-based security           |
+| `--read-only`     | Filesystem immutability             |
+| Custom bridge     | DNS service discovery               |
+| Network isolation | Segmentation between apps           |
+| `iptables`        | How Docker implements NAT           |
+| Troubleshooting   | Systematic debugging approach       |
 
 ---
 

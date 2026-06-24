@@ -682,7 +682,7 @@ docker create \
   nginx:alpine
 ```
 
-read : ![[Studying/Docker Study/ch5 Working with Containers/side reading#[1] What Are Linux Capabilities?]]
+read : ![[Studying/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[1] What Are Linux Capabilities?]]
 
 ### 6. The OCI Runtime Spec
 
