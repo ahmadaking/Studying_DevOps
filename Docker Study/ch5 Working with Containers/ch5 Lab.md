@@ -541,6 +541,9 @@ docker run -d --name default-nginx \
   nginx:alpine
 ```
 
+> go to : [[Studying/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 1 — Run Two Containers for Comparison Step 1 — Run Two Containers for Comparison|drop capablities prblem solve]]
+
+
 ---
 
 ### Step 2 — Inspect Capabilities with `docker inspect`
@@ -576,7 +579,7 @@ docker inspect default-nginx --format='{{json .HostConfig.CapDrop}}'
 
 ### Step 3 — See the Effective Capability Bitmask
 
-Every capability has a numeric index. Linux stores them as a bitmask in the process's status file.
+Every capability has a *numeric index*. Linux stores them as a **bitmask** in the process's status file.
 
 bash
 
@@ -588,6 +591,8 @@ docker inspect secure-nginx --format='{{.State.Pid}}'
 # Check its capabilities in the kernel
 cat /proc/$(docker inspect secure-nginx --format='{{.State.Pid}}')/status | grep Cap
 ```
+
+[[Studying/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 3 — See the Effective Capability Bitmask Step 3 — See the Effective Capability Bitmask - explanation|ch5 - lab apply - See the Effective Capability Bitmask - explanation]]
 
 **Expected output for `secure-nginx` (only NET_BIND_SERVICE):**
 
@@ -616,6 +621,8 @@ CapAmb:	0000000000000000
 ---
 
 ### Step 4 — Decode the Bitmask with `capsh`
+
+> `CAPSH` : capsh - capability shell wrapper
 
 bash
 
@@ -685,6 +692,8 @@ ping -c 1 8.8.8.8
 exit
 ```
 
+
+
 ---
 
 ## What the Fields Mean
@@ -729,3 +738,7 @@ Table
 | Set UID/GID             | `SETUID`, `SETGID` |
 | Load kernel modules     | `SYS_MODULE`       |
 | Trace/debug processes   | `SYS_PTRACE`       |
+
+---
+---
+---
