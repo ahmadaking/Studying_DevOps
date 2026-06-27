@@ -742,3 +742,391 @@ Table
 ---
 ---
 ---
+
+
+
+# [3] Lab: PostgreSQL with Persistent Storage (on lesson 5)
+
+### Step 1: Create Volume and Database
+
+bash
+
+```bash
+docker volume create pg-data
+
+docker run -d \
+  --name db-lab \
+  -v pg-data:/var/lib/postgresql/data \
+  --env POSTGRES_USER=lab \
+  --env POSTGRES_PASSWORD=lab123 \
+  --env POSTGRES_DB=labdb \
+  postgres:15-alpine
+```
+
+### Step 2: Create Some Data
+
+bash
+
+```bash
+docker exec -it db-lab psql -U lab -d labdb -c "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT);"
+docker exec -it db-lab psql -U lab -d labdb -c "INSERT INTO users (name) VALUES ('Ahmad');"
+docker exec -it db-lab psql -U lab -d labdb -c "SELECT * FROM users;"
+```
+
+### Step 3: Destroy and Recreate Container
+
+bash
+
+```bash
+# Create volume
+docker volume create postgres-data
+
+# Run container with correct env vars
+docker run -d \
+  --name db-lab \
+  --network my-app-network \
+  -v postgres-data:/var/lib/postgresql/data \
+  --env POSTGRES_USER=lab \
+  --env POSTGRES_PASSWORD=secret123 \
+  --env POSTGRES_DB=labdb \
+  postgres:15-alpine
+
+# Wait for initialization (CRITICAL — don't rush this)
+sleep 15
+
+# Check logs — should show "initializing" NOT "Skipping"
+docker logs db-lab --tail 20
+
+
+docker exec -it db-lab-new psql -U lab -d labdb -c "SELECT * FROM users;"
+# → Ahmad is still there!
+```
+
+```
+
+root@ahmadubuntu:/home/ahmad# docker exec -it db-lab psql -U lab -d labdb -c "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT);"
+CREATE TABLE
+root@ahmadubuntu:/home/ahmad# docker exec -it db-lab psql -U lab -d labdb -c "INSERT INTO users (name) VALUES ('Ahmad');"
+INSERT 0 1
+root@ahmadubuntu:/home/ahmad# docker exec -it db-lab psql -U lab -d labdb -c "SELECT * FROM users;"
+ id | name  
+----+-------
+  1 | Ahmad
+(1 row)
+
+root@ahmadubuntu:/home/ahmad# docker exec -it db-lab psql -U lab -d labdb -c "\du"
+                                   List of roles
+ Role name |                         Attributes                         | Member of 
+-----------+------------------------------------------------------------+-----------
+ lab       | Superuser, Create role, Create DB, Replication, Bypass RLS | {}
+
+root@ahmadubuntu:/home/ahmad# docker exec -it db-lab psql -U lab -d labdb -c "\l"
+                                             List of databases
+   Name    | Owner | Encoding |  Collate   |   Ctype    | ICU Locale | Locale Provider | Access privileges 
+-----------+-------+----------+------------+------------+------------+-----------------+-------------------
+ labdb     | lab   | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            | 
+ postgres  | lab   | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            | 
+ template0 | lab   | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            | =c/lab           +
+           |       |          |            |            |            |                 | lab=CTc/lab
+ template1 | lab   | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            | =c/lab           +
+           |       |          |            |            |            |                 | lab=CTc/lab
+(4 rows)
+
+
+root@ahmadubuntu:/home/ahmad# docker exec db-lab ls -la /var/lib/postgresql/
+total 12
+drwxrwxrwt    1 postgres postgres      4096 Jun 16 23:02 .
+drwxr-xr-x    1 root     root          4096 Jun 16 23:02 ..
+drwx------   19 postgres postgres      4096 Jun 25 19:55 data
+```
+### Step 4: Inspect the Volume
+
+bash
+
+```bash
+docker volume inspect pg-data
+sudo ls /var/lib/docker/volumes/pg-data/_data/
+```
+
+```
+root@ahmadubuntu:/home/ahmad# docker volume inspect postgres-data 
+[
+    {
+        "CreatedAt": "2026-06-25T19:54:50Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/postgres-data/_data",
+        "Name": "postgres-data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+
+
+root@ahmadubuntu:/home/ahmad# ls /var/lib/docker/volumes/postgres-data/_data
+base    pg_commit_ts  pg_hba.conf    pg_logical    pg_notify    pg_serial     pg_stat      pg_subtrans  pg_twophase  pg_wal   postgresql.auto.conf  postmaster.opts
+global  pg_dynshmem   pg_ident.conf  pg_multixact  pg_replslot  pg_snapshots  pg_stat_tmp  pg_tblspc    PG_VERSION   pg_xact  postgresql.conf       postmaster.pid
+```
+
+---
+
+## Summary Table
+
+Table
+
+| Storage        | Persistence   | Speed       | Security | Portability | Use Case             |
+| :------------- | :------------ | :---------- | :------- | :---------- | :------------------- |
+| Writable layer | ❌ Lost on rm  | Medium      | Low      | High        | Nothing important    |
+| Bind mount     | ✅ Host disk   | Medium      | Low      | Low         | Development, configs |
+| Named volume   | ✅ Docker disk | Medium      | Medium   | High        | Databases, state     |
+| tmpfs          | ❌ RAM only    | **Fastest** | **High** | High        | Temp, secrets, cache |
+
+---
+---
+
+# [4] Lab: Resource Limits in Action (on lesson 6)
+
+## Step 1: Create a Memory Hog
+
+bash
+
+```bash
+# Run without limits (DANGEROUS on small hosts)
+docker run -d --name hog alpine sh -c "apk add stress-ng && stress-ng --vm 1 --vm-bytes 2G --timeout 60s"
+
+# Watch it consume memory
+docker stats hog
+```
+
+## Step 2: Run with Memory Limit
+
+bash
+
+```bash
+docker rm -f hog
+
+docker run -d --name hog-limited --memory 256m --memory-swap 256m alpine sh -c "apk add stress-ng && stress-ng --vm 1 --vm-bytes 2G --timeout 60s"
+
+# Watch it get OOM killed
+docker stats hog-limited
+docker logs hog-limited
+docker inspect hog-limited --format='{{.State.OOMKilled}}'
+# → true
+```
+
+## Step 3: CPU Throttling
+
+bash
+
+```bash
+# Run CPU stress without limit
+docker run -d --name cpu-hog alpine sh -c "apk add stress-ng && stress-ng --cpu 4 --timeout 60s"
+docker stats cpu-hog
+# → CPU usage: ~400% (all cores)
+
+# Run with limit
+docker rm -f cpu-hog
+docker run -d --name cpu-hog-limited --cpus 0.5 alpine sh -c "apk add stress-ng && stress-ng --cpu 4 --timeout 60s"
+docker stats cpu-hog-limited
+# → CPU usage: ~50% (throttled)
+```
+
+---
+
+## Summary Table
+
+Table
+
+|Resource|Docker Flag|Exceeds Limit|K8s Equivalent|
+|:--|:--|:--|:--|
+|CPU|`--cpus`|Throttled (slower)|`limits.cpu`|
+|Memory|`--memory`|OOM killed|`limits.memory`|
+|Swap|`--memory-swap`|OOM killed (if equal to memory)|N/A|
+|PIDs|`--pids-limit`|Can't fork more|N/A|
+|Disk read|`--device-read-bps`|Throttled|N/A|
+|Disk write|`--device-write-bps`|Throttled|N/A|
+
+---
+
+## Break down each line of this memory stress test lab.
+### Line 1: The Command
+
+bash
+
+```bash
+docker run -d --name hog alpine sh -c "apk add stress-ng && stress-ng --vm 1 --vm-bytes 2G --timeout 60s"
+```
+
+Table
+
+|Part|Meaning|
+|:--|:--|
+|`docker run`|Create and start a new container|
+|`-d`|**Detached** — run in background, don't attach to terminal|
+|`--name hog`|Name the container "hog" for easy reference|
+|`alpine`|Use the **Alpine Linux** image (tiny, ~5MB)|
+|`sh -c "..."`|Run a shell command string|
+|`apk add stress-ng`|Install the **stress-ng** tool (Alpine package manager)|
+|`&&`|Run next command only if first succeeds|
+|`stress-ng`|The stress testing tool|
+|`--vm 1`|Create **1 virtual memory stressor** (one memory allocation worker)|
+|`--vm-bytes 2G`|Allocate **2 gigabytes** of RAM per worker|
+|`--timeout 60s`|Run for **60 seconds**, then exit|
+
+**What it does:** Creates a container that allocates and hammers 2GB of RAM for 60 seconds.
+
+---
+
+### Line 2: Monitor
+
+bash
+
+```bash
+docker stats hog
+```
+
+Table
+
+|Part|Meaning|
+|:--|:--|
+|`docker stats`|Show real-time resource usage of running containers|
+|`hog`|Target container name|
+
+**What it shows:**
+
+plain
+
+```plain
+CONTAINER ID   NAME   CPU %   MEM USAGE / LIMIT   MEM %   NET I/O   BLOCK I/O   PIDS
+abc123...      hog    0.00%   2.0GiB / 7.7GiB     26.0%   0B / 0B   0B / 0B     2
+```
+
+Table
+
+|Column|Meaning|
+|:--|:--|
+|`CPU %`|Percentage of host CPU used|
+|`MEM USAGE / LIMIT`|RAM used vs. total available to container|
+|`MEM %`|Percentage of limit used|
+|`NET I/O`|Network traffic|
+|`BLOCK I/O`|Disk read/write|
+|`PIDS`|Number of processes|
+
+---
+
+### What You See Without Limits
+
+plain
+
+```plain
+MEM USAGE / LIMIT: 2.0GiB / 7.7GiB
+MEM %: 26%
+```
+
+- Container uses **2GB** because that's what `stress-ng` requested
+    
+- If your host has 8GB, it uses 26%
+    
+- If you had **less than 2GB free**, it would use swap or trigger OOM killer
+    
+
+---
+
+### The Danger
+
+Table
+
+|Scenario|What Happens|
+|:--|:--|
+|Host has 4GB RAM, 3GB free|Stress uses 2GB, host has 1GB left — slow but survives|
+|Host has 2GB RAM, 1GB free|Stress tries 2GB, host swaps heavily, becomes unresponsive|
+|Host has 1GB RAM|Stress tries 2GB, **OOM killer** kills random processes|
+
+**That's why the comment says "DANGEROUS on small hosts."**
+
+---
+
+### The Full Lab Flow
+
+plain
+
+```plain
+Step 1: Run hog without limits
+    │
+    ▼
+┌─────────────────────────────────────────┐
+│  Container "hog"                        │
+│  stress-ng allocates 2GB RAM            │
+│  No limit = can consume freely          │
+│                                         │
+│  docker stats shows:                    │
+│  MEM USAGE: 2.0GiB                      │
+│  No throttling, no killing              │
+└─────────────────────────────────────────┘
+    │
+    ▼
+Step 2: Run hog WITH --memory 256m
+    │
+    ▼
+┌─────────────────────────────────────────┐
+│  Container "hog-limited"                │
+│  stress-ng tries 2GB                    │
+│  Hits 256MB limit → OOM killed          │
+│                                         │
+│  docker stats shows:                    │
+│  Container disappears                   │
+│  docker inspect shows OOMKilled: true   │
+└─────────────────────────────────────────┘
+```
+
+---
+
+### Quick Test
+
+bash
+
+```bash
+# Run the hog
+docker run -d --name hog alpine sh -c "apk add stress-ng && stress-ng --vm 1 --vm-bytes 2G --timeout 60s"
+
+# Watch it (press Ctrl+C to exit stats)
+docker stats hog
+
+# After 60 seconds, check if it survived
+docker ps -a | grep hog
+docker inspect hog --format='{{.State.ExitCode}}'
+# → 0 (success, exited cleanly after timeout)
+```
+
+---
+
+### Then Compare With Limit
+
+bash
+
+```bash
+# Run with 256MB limit
+docker run -d --name hog-limited --memory 256m --memory-swap 256m alpine sh -c "apk add stress-ng && stress-ng --vm 1 --vm-bytes 2G --timeout 60s"
+
+# Watch it get killed
+docker stats hog-limited
+# → Container disappears from stats
+
+# Check what happened
+docker inspect hog-limited --format='{{.State.OOMKilled}}'
+# → true
+```
+
+---
+
+### Bottom Line
+
+Table
+
+|Without `--memory`|With `--memory 256m`|
+|:--|:--|
+|Uses what it asks for (2GB)|Killed at 256MB|
+|Can destabilize host|Host protected|
+|Clean exit after 60s|OOM killed mid-run|
+
+---

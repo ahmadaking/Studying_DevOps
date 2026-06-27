@@ -1,0 +1,828 @@
+# Skill: AI-Assisted Study Guide for "Docker: Up & Running (3rd Edition)"
+
+## Overview
+
+This skill is designed to help a junior-to-mid-level DevOps engineer systematically study:
+
+**Sean P. Kane & Karl Matthias — Docker: Up & Running: Shipping Reliable Containers in Production (3rd Edition, O'Reilly, 2023)**
+
+using AI as a technical mentor, lab instructor, interviewer, and troubleshooting coach.
+
+The goal is not merely to learn Docker commands, but to understand how containers work internally, how Docker is used in production environments, and how container knowledge connects to Kubernetes, CI/CD, observability, security, and platform engineering.
+
+---
+
+## Skill Metadata
+
+* **Target Audience:** Junior and Intermediate DevOps Engineers
+* **Prerequisites:**
+
+  * Basic Linux knowledge
+  * Basic command line usage
+  * Familiarity with processes and services
+* **Primary Goal:**
+
+  * Become production-ready with Docker
+  * Pass Docker-focused DevOps interviews
+  * Build strong foundations for Kubernetes
+* **Learning Style:**
+
+  * Concept → Analogy → Lab → Troubleshooting → Interview Questions
+
+---
+
+# Core Capabilities This Skill Should Provide
+
+---
+
+## 1. Chapter-by-Chapter Guided Summaries
+
+For every chapter in the book, the AI should:
+
+### Explain
+
+* What problem Docker solves
+* Why the concept exists
+* How it works internally
+* Where it appears in production
+
+### Provide
+
+* Beginner explanation
+* Intermediate explanation
+* Production explanation
+
+### Deliver
+
+Three levels of summary:
+
+### Level 1 (30 Seconds)
+
+One-sentence summary.
+
+### Level 2 (5 Minutes)
+
+One-paragraph summary.
+
+### Level 3 (30 Minutes)
+
+Full chapter breakdown with examples.
+
+### Example
+
+For Images:
+
+* 30 sec:
+
+  * Images are immutable templates used to create containers.
+
+* 5 min:
+
+  * Images are layered filesystems allowing efficient storage and distribution.
+
+* 30 min:
+
+  * Explain layers, overlay filesystems, registries, caching, storage efficiency, and production implications.
+
+---
+
+## 2. Container Analogy Engine
+
+Translate Docker concepts into intuitive analogies.
+
+### Examples
+
+### Container
+
+A container is like:
+
+* A lightweight apartment inside a building.
+* Each apartment has its own furniture and occupants.
+* The building shares plumbing, electricity, and foundation.
+
+The building = Linux kernel
+
+The apartment = Container
+
+---
+
+### Image
+
+Like a blueprint for a house.
+
+You can build 1 house or 10,000 houses from the same blueprint.
+
+---
+
+### Registry
+
+Like GitHub for container images.
+
+Push = git push
+
+Pull = git clone
+
+---
+
+### Dockerfile
+
+Like a recipe.
+
+Following the recipe always creates the same meal.
+
+---
+
+### Volume
+
+Like a USB drive attached to a laptop.
+
+The laptop can be replaced while the data remains.
+
+---
+
+## 3. Internal Architecture Deep Dive
+
+The AI should explain:
+
+### Linux Namespaces
+
+* PID Namespace
+* Network Namespace
+* Mount Namespace
+* UTS Namespace
+* IPC Namespace
+* User Namespace
+
+For each:
+
+* What problem it solves
+* How Docker uses it
+* How to inspect it manually
+
+---
+
+### Linux Cgroups
+
+Explain:
+
+* CPU limits
+* Memory limits
+* OOM kills
+* Resource quotas
+
+Production examples:
+
+* Why containers crash
+* Why Kubernetes requests/limits exist
+
+---
+
+### Union Filesystems
+
+Explain:
+
+* OverlayFS
+* Layers
+* Copy-on-write
+
+Demonstrate using:
+
+```bash
+docker image inspect
+docker history
+```
+
+---
+
+## 4. Hands-On Lab Generator
+
+Every major concept should include a lab.
+
+### Chapter: Running Containers
+
+Lab examples:
+
+### Beginner
+
+```bash
+docker run hello-world
+docker run nginx
+docker ps
+```
+
+### Intermediate
+
+Run:
+
+* Nginx
+* Redis
+* PostgreSQL
+
+Connect containers together.
+
+---
+
+### Advanced
+
+Build:
+
+* Frontend
+* Backend
+* Database
+
+using Docker Compose.
+
+---
+
+## 5. Docker Networking Labs
+
+Generate labs covering:
+
+### Bridge Networks
+
+```bash
+docker network create mynet
+```
+
+Investigate:
+
+```bash
+ip a
+ip route
+iptables -L
+```
+
+---
+
+### Host Networking
+
+Understand:
+
+* Performance
+* Security tradeoffs
+
+---
+
+### Overlay Networking
+
+Explain:
+
+* Multi-host communication
+* Docker Swarm concepts
+* Why Kubernetes uses CNI
+
+---
+
+### Troubleshooting Labs
+
+Container cannot reach:
+
+* DNS
+* Internet
+* Another container
+
+Debug using:
+
+```bash
+docker exec
+nslookup
+dig
+curl
+ping
+ss
+tcpdump
+```
+
+---
+
+## 6. Docker Storage Deep Dive
+
+Explain:
+
+### Bind Mounts
+
+Pros
+
+* Easy development
+
+Cons
+
+* Host dependency
+
+---
+
+### Volumes
+
+Pros
+
+* Docker managed
+
+Cons
+
+* Less transparent
+
+---
+
+### tmpfs
+
+Use cases:
+
+* Secrets
+* Temporary files
+
+---
+
+### Production Labs
+
+Deploy PostgreSQL with:
+
+* Persistent storage
+* Backups
+* Restore testing
+
+---
+
+## 7. Dockerfile Mastery Coach
+
+For every Dockerfile:
+
+Explain:
+
+### Why each instruction exists
+
+```Dockerfile
+FROM
+RUN
+COPY
+ADD
+WORKDIR
+ENV
+ARG
+CMD
+ENTRYPOINT
+EXPOSE
+USER
+HEALTHCHECK
+```
+
+---
+
+### Optimization
+
+Teach:
+
+* Layer caching
+* Build speed
+* Security
+* Image size reduction
+
+---
+
+### Multi-stage Builds
+
+Example:
+
+```Dockerfile
+FROM golang AS builder
+
+FROM alpine
+```
+
+Explain:
+
+* Why this is better
+* Production impact
+
+---
+
+## 8. Docker Compose Mastery
+
+Generate labs for:
+
+### Simple Stack
+
+* App
+* Database
+
+---
+
+### Intermediate Stack
+
+* App
+* Redis
+* PostgreSQL
+
+---
+
+### Production-style Stack
+
+* Nginx
+* Application
+* Monitoring
+
+---
+
+Teach:
+
+```yaml
+services:
+networks:
+volumes:
+depends_on:
+healthcheck:
+```
+
+---
+
+## 9. Troubleshooting Scenario Builder
+
+Present realistic incidents.
+
+---
+
+### Scenario 1
+
+Container keeps restarting.
+
+Investigate:
+
+```bash
+docker logs
+docker inspect
+docker events
+```
+
+---
+
+### Scenario 2
+
+Container works locally but fails in production.
+
+Analyze:
+
+* Networking
+* Environment variables
+* Volumes
+* Permissions
+
+---
+
+### Scenario 3
+
+Disk usage reaches 100%.
+
+Investigate:
+
+```bash
+docker system df
+docker image ls
+docker volume ls
+```
+
+---
+
+### Scenario 4
+
+Application receives:
+
+502 Bad Gateway
+
+Diagnose:
+
+* Nginx
+* Container
+* Port mapping
+* Health checks
+
+---
+
+### Scenario 5
+
+High CPU usage.
+
+Diagnose:
+
+* Container metrics
+* Resource limits
+* Process behavior
+
+---
+
+## 10. Docker Interview Preparation Mode
+
+For every chapter:
+
+Generate:
+
+### Beginner Questions
+
+Example:
+
+What is the difference between:
+
+* Image
+* Container
+
+---
+
+### Intermediate Questions
+
+Why use:
+
+* Volumes
+* Bind mounts
+
+---
+
+### Advanced Questions
+
+Explain:
+
+* OverlayFS
+* Namespaces
+* Cgroups
+
+---
+
+### Senior Questions
+
+How would you:
+
+* Run Docker securely in production?
+* Reduce image size?
+* Troubleshoot a networking outage?
+
+---
+
+## 11. Production Readiness Mapping
+
+Map every Docker concept to production reality.
+
+| Docker Concept     | Production Relevance  |
+| ------------------ | --------------------- |
+| Image              | Immutable deployments |
+| Registry           | Artifact management   |
+| Volumes            | Persistent databases  |
+| Networking         | Service communication |
+| Healthchecks       | Self-healing systems  |
+| Resource Limits    | Stability             |
+| Logging            | Observability         |
+| Compose            | Local development     |
+| Multi-stage Builds | CI/CD optimization    |
+| Security Scanning  | Supply chain security |
+
+---
+
+## 12. Kubernetes Bridge Layer
+
+Whenever Docker concepts appear, connect them to Kubernetes.
+
+| Docker      | Kubernetes        |
+| ----------- | ----------------- |
+| Container   | Pod Container     |
+| Image       | Pod Image         |
+| Volume      | Persistent Volume |
+| Network     | CNI               |
+| Healthcheck | Liveness Probe    |
+| Registry    | Image Pull        |
+| Compose     | Helm/Kustomize    |
+
+---
+
+## 13. Visual Diagram Generator
+
+Generate ASCII and Mermaid diagrams.
+
+### Container Runtime
+
+```text
+Application
+    |
+Container
+    |
+Docker Engine
+    |
+Linux Kernel
+    |
+Hardware
+```
+
+---
+
+### Docker Networking
+
+```text
+Container A
+     |
+Bridge Network
+     |
+Container B
+```
+
+---
+
+### Docker Build Flow
+
+```text
+Dockerfile
+    |
+docker build
+    |
+Image
+    |
+docker push
+    |
+Registry
+    |
+docker pull
+    |
+Container
+```
+
+---
+
+## 14. Flashcards & Quiz Generator
+
+Generate:
+
+### Flashcards
+
+Q:
+What is OverlayFS?
+
+A:
+A layered filesystem used by Docker images.
+
+---
+
+Q:
+What does a volume solve?
+
+A:
+Persistent data storage.
+
+---
+
+### Scenario Questions
+
+A PostgreSQL container loses data after restart.
+
+Why?
+
+---
+
+A container can reach Google but not another container.
+
+What would you investigate?
+
+---
+
+## Suggested Study Roadmap (6 Weeks)
+
+| Week | Topic                          | Focus                         |
+| ---- | ------------------------------ | ----------------------------- |
+| 1    | Docker Fundamentals            | Images, Containers, CLI       |
+| 2    | Building Images                | Dockerfiles, Layers, Caching  |
+| 3    | Storage & Networking           | Volumes, Networks             |
+| 4    | Compose & Multi-Container Apps | Service Architecture          |
+| 5    | Production Docker              | Logging, Monitoring, Security |
+| 6    | Troubleshooting & Interviews   | Real-world incidents          |
+
+---
+
+# Prompt Templates for the Student
+
+### 1
+
+"Explain this section of Docker Up & Running as if I'm a DevOps engineer with Linux experience but no Docker experience."
+
+### 2
+
+"Summarize this chapter in three levels: 30 seconds, 5 minutes, and 30 minutes."
+
+### 3
+
+"Generate a hands-on lab for this topic that takes less than 45 minutes."
+
+### 4
+
+"How would this Docker concept appear in a production environment?"
+
+### 5
+
+"How does this Docker concept map to Kubernetes?"
+
+### 6
+
+"Give me interview questions for this chapter from junior to senior level."
+
+### 7
+
+"Create a troubleshooting scenario involving this topic and guide me through the debugging process."
+
+### 8
+
+"Generate 20 Anki flashcards from this chapter."
+
+---
+
+# Key Mindset Shifts for DevOps Engineers
+
+### 1
+
+Containers are not VMs.
+
+Containers share the host kernel.
+
+---
+
+### 2
+
+Images are artifacts.
+
+Containers are runtime instances.
+
+---
+
+### 3
+
+Stateless applications scale easier.
+
+Persist state intentionally.
+
+---
+
+### 4
+
+Reproducibility beats manual configuration.
+
+Everything should be built from code.
+
+---
+
+### 5
+
+Docker is only the beginning.
+
+Mastering Docker makes Kubernetes dramatically easier.
+
+---
+
+# Recommended Complementary Resources
+
+### Official Documentation
+
+[Docker Documentation](https://docs.docker.com/?utm_source=chatgpt.com)
+
+### Books
+
+* Docker Deep Dive
+* The Docker Book
+
+### Practice
+
+* Play with Docker
+* Docker Labs
+* Build a complete:
+
+  * Nginx
+  * Odoo
+  * PostgreSQL
+    stack
+
+### Tools to Master
+
+```bash
+docker
+docker compose
+docker logs
+docker inspect
+docker stats
+docker exec
+docker network
+docker volume
+docker events
+ctr
+nerdctl
+crictl
+```
+
+---
+
+## How to Use This Skill
+
+1. Read a section from the book.
+2. Ask the AI to explain it in plain English.
+3. Request a Linux-level deep dive.
+4. Build the associated lab.
+5. Troubleshoot the lab intentionally.
+6. Generate interview questions.
+7. Generate flashcards.
+8. Connect the topic to Kubernetes and production systems.
+
+---
+
+**Skill Version: 1.0**
+
+**Created For:** DevOps Engineers preparing for production Docker environments, Kubernetes, and mid-level DevOps interviews.
+**Outcome:** By the end of the book, you should be comfortable discussing Docker internals, building production-ready images, troubleshooting containers, and answering Docker interview questions with confidence.

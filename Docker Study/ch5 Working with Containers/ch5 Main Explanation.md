@@ -1,5 +1,5 @@
 
-## Chapter 5 — Lesson List
+# Chapter 5 — Lesson List Overview
 
 Table
 
@@ -57,7 +57,7 @@ Table
 
 سيعلمك الفصل كيف تبني حاويات "نظيفة"؛ لا تحتوي على أدوات إضافية لا يحتاجها التطبيق (Security hardening)، وكيف تتجنب جعل الحاوية تشغل برامج زائدة تستهلك موارد السيرفر.
 
-### كيف سنذاكر هذا الفصل؟
+## كيف سنذاكر هذا الفصل؟
 
 بما أننا أصبحنا "محترفين" في قراءة الـ Logs وتفكيك الـ SHAs، سنتبع في هذا الفصل أسلوب **"التطبيق المباشر"**:
 
@@ -1133,5 +1133,1594 @@ Table
 > You can't change the log driver options after creation. For existing containers, configure the Docker daemon's default log options in `/etc/docker/daemon.json` (affects new containers only), or use `docker update` if the driver supports it. For immediate relief, rotate logs manually or switch to a centralized log driver like `fluentd`.
 
 ---
+---
+
+
+# **Lesson 5: Storage Volumes**
+
+## Level 1 — 30 Seconds
+
+> Docker provides three storage types: 
+> 	- **bind mounts** (host directory into container), 
+> 	- **named volumes** (Docker-managed persistent storage), 
+> 	- and **tmpfs** (RAM-only ephemeral storage). 
+> Containers are stateless by default — data inside them is lost when they stop unless you use volumes.
+
+---
+
+## Level 2 — 5 Minutes
+
+By default, everything written inside a container goes to its writable layer — which is **deleted when the container is removed**. Docker offers three ways to persist or manage data outside this layer: 
+- **bind mounts** link a host directory directly into the container (fast for development, but host-dependent); 
+- **named volumes** are Docker-managed directories in `/var/lib/docker/volumes/` that survive container recreation and *can be shared between containers*; 
+- and **tmpfs mounts** (RAM-only ephemeral storage) store data in host RAM (fast, lost on stop, perfect for sensitive temp files).
+The production rule is: **treat containers as cattle, not pets ==تعامل مع الحاويات كما لو كانت ماشية، وليس كحيوانات أليفة.==** — state goes in volumes, applications go in images.
+
+---
+
+## Level 3 — 30 Minutes Deep Dive
+
+### 1. The Problem: Container Ephemerality
+
+plain
+
+```plain
+┌─────────────────────────────────────────┐
+│  Container starts                         │
+│       │                                   │
+│       ▼                                   │
+│  App writes to /var/lib/postgresql/data   │
+│       │                                   │
+│       ▼                                   │
+│  Container stops                          │
+│       │                                   │
+│       ▼                                   │
+│  docker rm mycontainer                    │
+│       │                                   │
+│       ▼                                   │
+│  💥 Data gone forever                     │
+└─────────────────────────────────────────┘
+```
+
+**Without volumes:** Every container restart = fresh filesystem = lost data.
+
+---
+
+### 2. The Three Storage Types
+
+Table
+
+| Type             | Command                         | Persistence                              | Use Case                    |
+| :--------------- | :------------------------------ | :--------------------------------------- | :-------------------------- |
+| **Bind Mount**   | `-v /host/path:/container/path` | Host filesystem                          | Development, config files   |
+| **Named Volume** | `-v myvolume:/container/path`   | Docker-managed, survives container death | Databases, persistent data  |
+| **tmpfs**        | `--tmpfs /container/path`       | RAM only, lost on stop                   | Temp files, caches, secrets |
+
+---
+
+### 3. Bind Mounts
+
+bash
+
+```bash
+# Mount host directory into container
+docker run -d \
+  -v /home/ahmad/myapp:/app \
+  nginx:alpine
+```
+
+**What happens:**
+
+- `/home/ahmad/myapp` on host ↔ `/app` in container
+- Changes on host are immediately visible in container
+- Changes in container are immediately visible on host
+- File ownership and permissions are preserved
+    
+
+**Pros:**
+
+- Easy development — edit code on host, see changes instantly
+- No Docker volume management needed
+- Direct access to files
+    
+
+**Cons:**
+
+- Host path must exist
+- File permissions can mismatch (host UID vs. container UID)
+- Not portable — path is host-specific
+- Security risk: container can read/write any host path
+    
+
+**Production warning:**
+
+bash
+
+```bash
+# DANGEROUS — container can access entire host filesystem
+```bash
+docker run \
+  -v /:/host-root \        # Bind mount host's root filesystem to /host-root in container
+  ubuntu \                  # Use Ubuntu image
+  ls /host-root/etc/shadow  # List the host's shadow password file
+```
+
+#### What It Does
+
+Table
+
+|Part|Meaning|
+|:--|:--|
+|`-v /:/host-root`|Mount the **host's entire root filesystem** (`/`) at `/host-root` inside the container|
+|`ubuntu`|The container image|
+|`ls /host-root/etc/shadow`|Read the host's password hashes|
+
+**Result:** The container — which should be isolated — can now read **any file on the host**, including sensitive system files.
+
+#### Why It's Dangerous
+
+plain
+
+```plain
+┌─────────────────────────────────────────┐
+│  Container (should be isolated)         │
+│                                         │
+│  /host-root/etc/shadow  ← Host's       │
+│  /host-root/root/.ssh   ← actual       │
+│  /host-root/home/*      ← files!       │
+│                                         │
+│  The container sees EVERYTHING          │
+└─────────────────────────────────────────┘
+```
+
+**An attacker with this could:**
+
+- Read `/etc/shadow` (password hashes)
+    
+- Steal SSH keys from `/root/.ssh/`
+    
+- Modify host system files
+    
+- Install persistence mechanisms on the host
+
+#### The Principle Demonstrated
+
+> **Bind mounts are not sandboxed.** Whatever path you mount, the container gets full access (read-write by default).
+
+bash
+
+```bash
+# Even worse — read-write access to entire host
+docker run -v /:/host-root ubuntu rm /host-root/etc/passwd
+
+# Or backdoor the host
+docker run -v /:/host-root ubuntu sh -c "echo 'backdoor' >> /host-root/etc/crontab"
+```
+
+---
+
+#### How to Protect Against This
+
+Table
+
+|Measure|How|
+|:--|:--|
+|**Never mount `/` or `/etc` or `/root`**|Use specific paths only|
+|**Use read-only mounts when possible**|`-v /host/path:/container/path:ro`|
+|**Run containers as non-root**|`--user 1000:1000`|
+|**Use named volumes instead of bind mounts**|`-v mydata:/data`|
+|**Enable Docker user namespace remapping**|Maps container root to unprivileged host user|
+|**Audit bind mounts**|Review all `-v` flags in your environment|
+
+---
+
+#### Safe vs. Dangerous Bind Mounts
+
+Table
+
+|Safe|Dangerous|
+|:--|:--|
+|`-v $(pwd)/src:/app/src:ro`|`-v /:/host-root`|
+|`-v /home/user/data:/data`|`-v /etc:/etc`|
+|`-v /tmp/logs:/var/log:ro`|`-v /root:/root`|
+
+
+---
+
+### 4. Named Volumes
+
+bash
+
+```bash
+# Create explicitly
+docker volume create pg-data
+
+# Use in container
+docker run -d \
+  -v pg-data:/var/lib/postgresql/data \
+  postgres:15-alpine
+```
+
+**What happens:**
+
+- Docker creates `/var/lib/docker/volumes/pg-data/_data/` on host
+- Mounts it into container at `/var/lib/postgresql/data`
+- Data persists even if container is removed
+- Can be attached to new containers
+
+**Inspect the volume:**
+
+bash
+
+```bash
+docker volume inspect pg-data
+```
+
+JSON
+
+```json
+{
+  "CreatedAt": "2026-06-25T10:00:00Z",
+  "Driver": "local",
+  "Labels": null,
+  "Mountpoint": "/var/lib/docker/volumes/pg-data/_data",
+  "Name": "pg-data",
+  "Options": null,
+  "Scope": "local"
+}
+```
+
+**Pros:**
+
+- Docker-managed — no host path dependencies
+- Portable across systems
+- Can be shared between containers
+- Backup and restore via `docker volume` commands
+    
+
+**Cons:**
+
+- Less transparent ==أقل شفافية== — files hidden in Docker's directory
+- Slightly more complex than bind mounts
+    
+
+---
+
+### 5. tmpfs Mounts
+
+bash
+
+```bash
+docker run -d \
+  --tmpfs /tmp:rw,noexec,nosuid,size=100m \
+  nginx:alpine
+```
+
+**What happens:**
+
+- `/tmp` inside container is backed by host RAM
+- Extremely fast reads/writes
+- Data is lost when container stops
+- No disk I/O
+
+**Use cases:**
+
+- Session caches
+- Temporary build artifacts
+- Sensitive data (never touches disk)
+- PID files, lock files
+
+**Pros:**
+
+- Fastest possible I/O
+- Secure — no disk trace
+- No cleanup needed
+
+**Cons:**
+
+- Limited by available RAM
+- Data lost on container stop
+- Not for persistent data
+
+---
+
+### 6. The Analogy: Moving Boxes
+
+Table
+
+| Storage Type                 | Analogy ==التشبيه==                                                           |
+| :--------------------------- | :---------------------------------------------------------------------------- |
+| **Container writable layer** | Writing on the apartment walls — landlord repaints when you leave             |
+| **Bind mount**               | Bringing your own furniture from home — it's yours, but tied to your house    |
+| **Named volume**             | A storage unit you rent — managed by the building, survives apartment changes |
+| **tmpfs**                    | A whiteboard in your apartment — fast, easy, erased when you leave            |
+
+---
+
+### 7. Production Patterns
+
+```bash
+root@ahmadubuntu:/home/ahmad# docker volume --help
+Usage:  docker volume COMMAND
+
+Manage volumes
+
+Commands:
+  create      Create a volume
+  inspect     Display detailed information on one or more volumes
+  ls          List volumes
+  prune       Remove unused local volumes
+  rm          Remove one or more volumes
+
+Run 'docker volume COMMAND --help' for more information on a command.
+```
+
+#### Pattern 1: Database with Persistent Volume
+
+
+```bash
+docker volume create postgres-data
+
+docker run -d \
+  --name db \
+  --network my-app-network \
+  -v postgres-data:/var/lib/postgresql/data \
+  --env POSTGRES_USER=app \
+  --env POSTGRES_PASSWORD=secret123 \
+  --env POSTGRES_DB=mydb \
+  postgres:15-alpine
+```
+
+**What survives container recreation:**
+
+bash
+
+```bash
+docker rm -f db
+
+docker run -d \
+  --name db-new \
+  --network my-app-network \
+  -v postgres-data:/var/lib/postgresql/data \
+  postgres:15-alpine
+
+# Data is still there!
+```
+
+---
+
+#### Pattern 2: Read-Only Root with Writable Volumes
+
+bash
+
+```bash
+docker run -d \
+  --name secure-db \
+  --read-only \
+  -v postgres-data:/var/lib/postgresql/data \
+  --tmpfs /var/run/postgresql:rw,noexec,nosuid,size=10m \
+  --tmpfs /tmp:rw,noexec,nosuid,size=50m \
+  postgres:15-alpine
+```
+
+Table
+
+|Path|Storage|Why|
+|:--|:--|:--|
+|`/` (root)|Read-only image|Immutable, secure|
+|`/var/lib/postgresql/data`|Named volume|Persistent database files|
+|`/var/run/postgresql`|tmpfs|PID file, socket|
+|`/tmp`|tmpfs|Temporary operations|
+
+---
+
+#### Pattern 3: Development with Bind Mount
+
+bash
+
+```bash
+docker run -d \
+  --name dev-api \
+  -v $(pwd)/src:/app/src \
+  -v $(pwd)/config:/app/config \
+  -p 3000:3000 \
+  node:18-alpine \
+  npm run dev
+```
+
+**Code changes on host → instant reload in container.**
+
+---
+
+### 8. Volume Commands Reference
+
+bash
+
+```bash
+# List volumes
+docker volume ls
+
+# Inspect a volume
+docker volume inspect myvolume
+
+# Create a volume
+docker volume create myvolume
+
+# Remove unused volumes
+docker volume prune
+
+# Remove specific volume
+docker volume rm myvolume
+
+# Backup a volume
+docker run --rm -v myvolume:/data -v $(pwd):/backup alpine tar cvf /backup/backup.tar /data
+
+# Restore a volume
+docker run --rm -v myvolume:/data -v $(pwd):/backup alpine tar xvf /backup/backup.tar -C /
+```
+
+---
+
+### 9. Interview Questions
+
+**Junior:** What's the difference between a bind mount and a named volume?
+
+> A bind mount maps a specific host directory into a container. 
+> A named volume is managed by Docker in its own storage area, is more portable, and survives container recreation.
+
+**Mid-Level:** When would you use `tmpfs` over a named volume?
+
+> `tmpfs` is for ephemeral data that must not touch disk — session caches, temporary files, or sensitive data like decryption keys. Named volumes are for persistent data like databases.
+
+**Mid-Level:** How do you back up a Docker volume?
+
+> Run a temporary container that mounts both the volume and a host directory, then use `tar` to archive the volume contents to the host.
+
+**Senior:** A container with a named volume is running out of disk space. How do you diagnose and fix?
+
+> Check `docker system df -v` to see volume usage. 
+> Inspect the volume's mountpoint. 
+> If the application is logging inside the volume, redirect logs to stdout or a separate logging system. 
+> If data is growing, implement retention policies or scale storage.
+
+---
+---
+---
+
+
+# **Lesson 6: Resource Quotas**
+
+---
+
+## Level 1 — 30 Seconds
+
+> Resource quotas limit what a container can consume — CPU, memory, disk I/O, and PIDs — using Linux cgroups. Without limits, a single container can exhaust the host.
+
+---
+
+## Level 2 — 5 Minutes
+
+Docker uses Linux **cgroups** (control groups) to enforce resource limits. The most common are
+- `--memory` (RAM limit, triggers OOM kill if exceeded) 
+- and `--cpus` (CPU quota, throttles instead of killing). 
+- You can also limit PIDs (`--pids-limit` to prevent fork bombs), 
+- block I/O, 
+- and swap. 
+These map directly to Kubernetes `requests` and `limits`. The key production insight: **always set limits** — without them, one misbehaving container can destabilize the entire host.
+
+---
+
+## Level 3 — 30 Minutes Deep Dive
+
+### 1. Why Resource Limits Matter
+
+plain
+
+```plain
+┌─────────────────────────────────────────┐
+│  Host with 8GB RAM, 4 CPU cores         │
+│                                         │
+│  ┌─────────┐  ┌─────────┐  ┌────────┐   │
+│  │ App A   │  │ App B   │  │ App C  │   │
+│  │ No limit│  │ No limit│  │ No limit│  │
+│  │         │  │         │  │        │   │
+│  │ Memory  │  │ Memory  │  │ Memory │   │
+│  │ leak!   │  │ leak!   │  │ leak!  │   │
+│  │         │  │         │  │        │   │
+│  │ 7GB     │  │ 0.5GB   │  │ 0.5GB  │   │
+│  └─────────┘  └─────────┘  └────────┘   │
+│                                         │
+│  App A consumes almost all RAM          │
+│  Host starts swapping (slow)            │
+│  OOM killer randomly kills processes    │
+│  Entire system unstable                 │
+└─────────────────────────────────────────┘
+```
+
+**With limits:**
+
+plain
+
+```plain
+┌─────────────────────────────────────────┐
+│  Host with 8GB RAM, 4 CPU cores         │
+│                                         │
+│  ┌─────────┐  ┌─────────┐  ┌────────┐ │
+│  │ App A   │  │ App B   │  │ App C  │ │
+│  │ --memory│  │ --memory│  │ --memory│ │
+│  │ 2g      │  │ 2g      │  │ 2g     │ │
+│  │         │  │         │  │        │ │
+│  │ OOM!    │  │ Stable  │  │ Stable │ │
+│  │ Killed  │  │         │  │        │ │
+│  └─────────┘  └─────────┘  └────────┘ │
+│                                         │
+│  App A hits 2GB limit → OOM killed      │
+│  Apps B and C unaffected                │
+│  Host remains stable                    │
+└─────────────────────────────────────────┘
+```
+
+---
+
+### 2. CPU Limits
+
+#### `--cpus` (Simple)
+
+bash
+
+```bash
+docker run -d --cpus 1.5 nginx:alpine
+```
+
+Table
+
+|Value|Meaning|
+|:--|:--|
+|`0.5`|Half a CPU core (50%)|
+|`1.0`|One full CPU core (100%)|
+|`2.0`|Two CPU cores|
+|`1.5`|One and a half cores|
+
+**What happens when exceeded:** Container is **throttled** — it runs slower, not killed.
+
+#### `--cpu-shares` (Relative Weight)
+
+bash
+
+```bash
+docker run -d --cpu-shares 512 nginx:alpine
+docker run -d --cpu-shares 1024 nginx:alpine
+```
+
+Table
+
+|Value|Meaning|
+|:--|:--|
+|`1024`|Default weight|
+|`512`|Half the priority of default|
+|`2048`|Double the priority|
+
+**Only matters when CPU is contended.** If the host has spare CPU, both containers use what they need. If CPU is saturated, weights determine allocation.
+
+#### `--cpu-period` and `--cpu-quota` (Advanced)
+
+bash
+
+```bash
+docker run -d --cpu-period 100000 --cpu-quota 50000 nginx:alpine
+# → 50ms of CPU time per 100ms period = 0.5 CPU
+```
+
+Table
+
+|Flag|Meaning|
+|:--|:--|
+|`--cpu-period`|Time window in microseconds (default 100,000 = 100ms)|
+|`--cpu-quota`|CPU time allowed per period|
+
+**`--cpus` is just a shorthand for these.**
+
+---
+
+### 3. Memory Limits
+
+#### `--memory` (Hard Limit)
+
+bash
+
+```bash
+docker run -d --memory 512m nginx:alpine
+```
+
+Table
+
+|Value|Meaning|
+|:--|:--|
+|`256m`|256 megabytes|
+|`512m`|512 megabytes|
+|`1g`|1 gigabyte|
+|`2g`|2 gigabytes|
+
+**What happens when exceeded:** Container is **OOM killed** — the Linux kernel terminates the process.
+
+#### `--memory-swap` (Swap Limit)
+
+bash
+
+```bash
+docker run -d --memory 512m --memory-swap 1g nginx:alpine
+```
+
+Table
+
+|Setting|Behavior|
+|:--|:--|
+|`--memory 512m --memory-swap 1g`|512MB RAM + 512MB swap = 1GB total|
+|`--memory 512m --memory-swap 512m`|No swap allowed|
+|`--memory 512m --memory-swap -1`|Unlimited swap|
+
+**Production tip:** Set `--memory-swap` equal to `--memory` to disable swap. Swap is slow and unpredictable.
+
+---
+
+### 4. PID Limits
+
+bash
+
+```bash
+docker run -d --pids-limit 100 nginx:alpine
+```
+
+**Prevents fork bombs:**
+
+bash
+
+```bash
+# Without limit:
+:(){ :|:& };:
+# → Spawns unlimited processes, crashes host
+
+# With --pids-limit 100:
+# → Fails at 100 processes, container contained
+```
+
+---
+
+### 5. Block I/O Limits
+
+bash
+
+```bash
+docker run -d \
+  --device-read-bps /dev/sda:10mb \
+  --device-write-bps /dev/sda:10mb \
+  nginx:alpine
+```
+
+**Prevents one container from saturating disk I/O.**
+
+---
+
+### 6. Inspecting Resource Usage
+
+bash
+
+```bash
+# Real-time stats
+docker stats
+
+# Container-specific
+docker stats secure-nginx
+
+# Inspect limits
+docker inspect secure-nginx --format='{{json .HostConfig}}' | jq '.Memory, .CpuQuota, .CpuPeriod, .PidsLimit'
+```
+
+---
+
+### 7. Production Patterns
+
+#### Pattern 1: Web Application
+
+bash
+
+```bash
+docker run -d \
+  --name web \
+  --memory 512m \
+  --memory-swap 512m \
+  --cpus 0.5 \
+  --pids-limit 100 \
+  --restart unless-stopped \
+  -p 8080:80 \
+  nginx:alpine
+```
+
+#### Pattern 2: Database
+
+bash
+
+```bash
+docker run -d \
+  --name db \
+  --memory 2g \
+  --memory-swap 2g \
+  --cpus 1.0 \
+  --pids-limit 200 \
+  --oom-kill-disable \          # Don't OOM kill database (risky)
+  --restart unless-stopped \
+  -v postgres-data:/var/lib/postgresql/data \
+  postgres:15-alpine
+```
+
+**Warning:** `--oom-kill-disable` prevents OOM kill but can cause the host to swap heavily. Use with monitoring.
+
+#### Pattern 3: Batch Job
+
+bash
+
+```bash
+docker run -d \
+  --name batch \
+  --memory 1g \
+  --cpus 2.0 \
+  --pids-limit 50 \
+  --rm \                        # Auto-remove when done
+  my-batch-image
+```
+
+---
+
+### 8. The Kubernetes Mapping
+
+Table
+
+|Docker Flag|Kubernetes Equivalent|
+|:--|:--|
+|`--memory`|`resources.limits.memory`|
+|`--cpus`|`resources.limits.cpu`|
+|`--memory` (without limit)|`resources.requests.memory`|
+|`--cpus` (without limit)|`resources.requests.cpu`|
+
+yaml
+
+```yaml
+# Kubernetes
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "250m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+```
+
+**Requests** = guaranteed minimum (scheduling). **Limits** = maximum allowed (enforcement).
+
+---
+
+### 9. Interview Questions
+
+**Junior:** What happens when a container exceeds its memory limit?
+
+> The Linux OOM killer terminates the container process. Docker may restart it depending on the restart policy.
+
+**Mid-Level:** What's the difference between `--cpus` and `--cpu-shares`?
+
+> `--cpus` is an absolute hard limit (throttling). `--cpu-shares` is a relative weight only effective when CPU is contended.
+
+**Mid-Level:** Why disable swap for containers?
+
+> Swap is disk-based and extremely slow. A container swapping appears to hang while the host thrashes. Better to OOM kill and restart quickly.
+
+**Senior:** A container has `--memory 1g` but `docker stats` shows it using 1.2g. How?
+
+> The container might be using cached pages, shared memory, or kernel memory not counted against the cgroup limit. Or the limit isn't being enforced (check cgroup driver).
+
+**Senior+:** How would you prevent a container from causing a fork bomb?
+
+> Use `--pids-limit` to cap the number of processes. Also use `--ulimit nproc` for additional protection at the user level.
+
+
+### [Q1] **`--cpus` vs. `--cpu-shares` Deep Dive**
+
+
+---
+
+#### The Core Difference
+
+Table
+
+| |`--cpus`|`--cpu-shares`|
+|:--|:--|:--|
+|**Type**|Absolute limit|Relative weight|
+|**Behavior when exceeded**|**Throttled** (capped, cannot go higher)|**Re-prioritized** (can still use 100% if no one else wants it)|
+|**When it matters**|Always|Only when CPU is 100% saturated|
+|**Analogy**|Speed limit on a highway|Priority lane at a toll booth|
+
+---
+
+#### `--cpus` — Absolute Hard Limit
+
+bash
+
+```bash
+docker run -d --cpus 0.5 myapp
+```
+
+**What happens:**
+
+- Container gets **exactly 50% of one CPU core**, maximum
+    
+- Even if the host has 32 idle cores, this container **cannot** use more than 0.5 CPU
+    
+- The kernel **actively throttles** it
+    
+
+plain
+
+```plain
+Host CPU: 4 cores (400% total capacity)
+          │
+          ▼
+┌─────────────────────────────────────────┐
+│  Container A: --cpus 0.5               │
+│  ┌─────────┐                            │
+│  │   50%   │ ← Hard cap, never exceeds  │
+│  │  (0.5)  │                            │
+│  └─────────┘                            │
+│                                         │
+│  Container B: --cpus 2.0                │
+│  ┌─────────────────┐                    │
+│  │      200%       │ ← Hard cap         │
+│  │      (2.0)      │                    │
+│  └─────────────────┘                    │
+│                                         │
+│  Unused capacity: 150%                  │
+│  (A cannot use it — throttled)          │
+└─────────────────────────────────────────┘
+```
+
+**Use case:** Guaranteed resource isolation, predictable billing, noisy neighbor prevention.
+
+---
+
+#### `--cpu-shares` — Relative Weight
+
+bash
+
+```bash
+docker run -d --cpu-shares 512 myapp
+docker run -d --cpu-shares 1024 myapp2
+```
+
+**What happens:**
+
+- Both containers can use **100% CPU** if the host is idle
+    
+- Only when CPU is **saturated** (all cores busy) do shares matter
+    
+- The scheduler divides CPU proportionally
+    
+
+plain
+
+```plain
+Scenario 1: Host CPU idle
+┌─────────────────────────────────────────┐
+│  Container A: --cpu-shares 512          │
+│  ┌─────────────────┐                    │
+│  │      100%       │ ← Uses what it needs│
+│  └─────────────────┘                    │
+│                                         │
+│  Container B: --cpu-shares 1024         │
+│  ┌─────────────────┐                    │
+│  │      100%       │ ← Uses what it needs│
+│  └─────────────────┘                    │
+│                                         │
+│  No contention — shares irrelevant      │
+└─────────────────────────────────────────┘
+
+Scenario 2: Host CPU saturated (both want 100%)
+┌─────────────────────────────────────────┐
+│  Total shares: 512 + 1024 = 1536        │
+│                                         │
+│  Container A: 512/1536 = 33% of CPU     │
+│  ┌─────────┐                            │
+│  │   33%   │                            │
+│  └─────────┘                            │
+│                                         │
+│  Container B: 1024/1536 = 67% of CPU    │
+│  ┌─────────────────┐                    │
+│  │       67%       │                    │
+│  └─────────────────┘                    │
+│                                         │
+│  Shares determine allocation under load │
+└─────────────────────────────────────────┘
+```
+
+**Use case:** Flexible sharing, burst capacity, development environments.
+
+---
+
+#### Visual Comparison
+
+plain
+
+```plain
+┌─────────────────────────────────────────────────────────────┐
+│  TIME ──────────────────────────────────────────────►        │
+│                                                             │
+│  --cpus 0.5                                                 │
+│  ████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│  ↑ Always capped at 50%, even when host is idle            │
+│                                                             │
+│  --cpu-shares 512 (with another container at 1024)         │
+│  ████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░  │
+│  ↑ Uses 100% when idle, drops to ~33% when host saturated │
+│                                                             │
+│  Host CPU usage:                                            │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│  ↑ Idle                                                     │
+│  ████████████████████████████████████████████████████████  │
+│  ↑ Saturated                                                │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+#### Real-World Example
+
+#### Scenario: Two containers on a 4-core host
+
+bash
+
+```bash
+# Container A: Batch processing (needs burst, but low priority)
+docker run -d --name batch --cpu-shares 256 batch-job
+
+# Container B: Web server (needs consistent response time)
+docker run -d --name web --cpus 1.5 web-server
+
+# Container C: Background worker (medium priority)
+docker run -d --name worker --cpu-shares 512 worker-job
+```
+
+Table
+
+|Situation|Behavior|
+|:--|:--|
+|Web traffic spike|`web` gets guaranteed 1.5 CPUs, never throttled|
+|Batch + worker both busy|`batch` gets 1/3 of remaining CPU, `worker` gets 2/3|
+|Web idle, batch running|`batch` can burst to use all available CPU|
+|All three saturated|`web` = 1.5 (hard limit), `worker` = ~1.67, `batch` = ~0.83|
+
+---
+
+#### When to Use Which
+
+Table
+
+|Use `--cpus` (hard limit)|Use `--cpu-shares` (relative)|
+|:--|:--|
+|Production services with SLAs|Development environments|
+|Multi-tenant hosts (prevent noisy neighbors)|CI/CD runners|
+|Billing based on CPU usage|Batch jobs that can wait|
+|Databases (predictable performance)|Background processing|
+|When you need **guaranteed** capacity|When you want **flexible** capacity|
+
+---
+
+#### The Kubernetes Parallel
+
+Table
+
+|Docker|Kubernetes|
+|:--|:--|
+|`--cpus 1.5`|`resources.limits.cpu: "1500m"`|
+|`--cpu-shares 512`|`resources.requests.cpu: "500m"`|
+
+**K8s `requests`** = "I need at least this much" (scheduling, relative weight). **K8s `limits`** = "I cannot exceed this much" (hard cap, throttling).
+
+yaml
+
+```yaml
+resources:
+  requests:
+    cpu: "500m"      # Like --cpu-shares (guaranteed minimum, relative weight)
+  limits:
+    cpu: "1500m"     # Like --cpus (hard maximum)
+```
+
+---
+
+#### Bottom Line
+
+> **`--cpus` is a speed limit — you can never exceed it. `--cpu-shares` is a priority ticket — you get more when traffic is heavy, but you can speed when the road is empty.**
+
+
+---
+---
+
+### [Q2] Does `docker run -d --cpus 0.5 myapp` means if 4 cpu there so myapp will use only 2?
+
+No. `--cpus 0.5` means **0.5 CPU cores total**, not 0.5 of available cores.
+
+---
+
+#### The Math
+
+Table
+
+|Host CPUs|`--cpus 0.5` Means|Max Usage|
+|:--|:--|:--|
+|1 CPU|0.5 of 1 core|50%|
+|4 CPUs|0.5 of 1 core|12.5% of total|
+|8 CPUs|0.5 of 1 core|6.25% of total|
+|32 CPUs|0.5 of 1 core|~1.5% of total|
+
+**It's an absolute value, not a percentage.**
+
+---
+
+#### Visual
+
+plain
+
+```plain
+Host: 4 CPU cores (400% total capacity)
+       │
+       ▼
+┌─────────────────────────────────────────┐
+│  Container: --cpus 0.5                  │
+│  ┌─────────┐                            │
+│  │   50%   │ ← Hard cap: half of 1 core │
+│  │  (0.5)  │                            │
+│  └─────────┘                            │
+│                                         │
+│  Remaining 350%: unused or other apps  │
+│                                         │
+│  Container CANNOT use 2 cores (200%)    │
+│  Even if host is completely idle        │
+└─────────────────────────────────────────┘
+```
+
+---
+
+#### If You Want Proportional
+
+Table
+
+|What You Want|Docker Flag|
+|:--|:--|
+|Half of 1 core|`--cpus 0.5`|
+|2 full cores|`--cpus 2.0`|
+|All 4 cores|`--cpus 4.0`|
+|Half of total cores (on 4-core host)|`--cpus 2.0`|
+
+---
+
+#### The Confusion
+
+You might be thinking of `--cpu-quota` with `--cpu-period`:
+
+bash
+
+```bash
+--cpu-period 100000 --cpu-quota 50000
+# → 50ms per 100ms = 0.5 CPU (same as --cpus 0.5)
+```
+
+Still absolute. Still 0.5 of one core.
+
+---
+
+#### Bottom Line
+
+> **`--cpus 0.5` = exactly 50% of one CPU core, regardless of how many cores the host has. It's not "half of available" or "half of total." It's a fixed number.**
+
+---
+
+
+
+# **Lesson 7: Starting a Container**
+
+## Level 1 — 30 Seconds
+
+> `docker start` launches a previously created container. `docker run` does both `create` + `start`. Foreground (`-a`) attaches your terminal; background (`-d`) detaches it.
+
+---
+
+## Level 2 — 5 Minutes
+
+After `docker create` prepares the container (filesystem, namespaces, cgroups, config), `docker start` actually invokes the runtime (`runc`) to execute the process. 
+You can start in :
+- **foreground** (`docker start -a`, attaches stdout/stderr to your terminal, blocks until exit) 
+- or **background** (default, returns immediately).
+`docker run` is just shorthand for `create` + `start`. 
+The key production insight: orchestrators like Kubernetes separate these phases — the Pod spec is the "create" equivalent, and the kubelet "starts" it on a node.
+
+---
+
+## Level 3 — 30 Minutes Deep Dive
+
+### 1. The Two Commands
+
+Table
+
+|Command|What It Does|Use Case|
+|:--|:--|:--|
+|`docker create IMAGE`|Prepares container, does NOT start|Pre-staging, inspecting config|
+|`docker start CONTAINER`|Starts an existing stopped/created container|Restart after stop, waking up paused containers|
+|`docker run IMAGE`|`create` + `start` in one|Standard development workflow|
+
+bash
+
+```bash
+# Create only
+docker create --name mynginx nginx:alpine
+# → Returns container ID, status "Created"
+
+# Start it
+docker start mynginx
+# → Status changes to "Up"
+
+# Or do both at once
+docker run -d --name mynginx nginx:alpine
+```
+
+---
+
+### 2. Foreground vs. Background
+
+#### Foreground (`docker start -a` or `docker run` without `-d`)
+
+bash
+
+```bash
+docker run nginx:alpine
+# → Terminal shows nginx logs
+# → Blocks until you press Ctrl+C
+# → Container stops when you interrupt
+```
+
+**What happens:**
+
+- Docker attaches your terminal's stdin/stdout/stderr to the container
+- You see the application output in real-time
+- Signals (Ctrl+C = SIGINT) are forwarded to the container's PID 1
+- When the process exits, the container stops
+    
+
+#### Background (`docker run -d` or `docker start` without `-a`)
+
+bash
+
+```bash
+docker run -d nginx:alpine
+# → Returns container ID immediately
+# → Container runs in background
+# → You get your shell back
+```
+
+**What happens:**
+
+- Container's stdout/stderr are captured to Docker's logging system
+- You can check logs later with `docker logs`
+- Container survives your terminal session
+    
+
+---
+
+### 3. Attaching to a Running Container
+
+bash
+
+```bash
+# Start a container in background
+docker run -d --name myapp nginx:alpine
+
+# Attach your terminal to it (foreground)
+docker attach myapp
+# → You see nginx output
+# → Ctrl+C stops the container!
+
+# Detach without stopping: Ctrl+P, Ctrl+Q (not Ctrl+C!)
+```
+
+```bash
+root@ahmadubuntu:/home/ahmad# docker ps
+CONTAINER ID   IMAGE                COMMAND                  CREATED        STATUS        PORTS                                 NAMES
+7454d5d8b6a0   postgres:15-alpine   "docker-entrypoint.s…"   39 hours ago   Up 39 hours   5432/tcp                              db-lab
+1d735dd05987   nginx:alpine         "/docker-entrypoint.…"   2 days ago     Up 2 days     0.0.0.0:80->80/tcp, [::]:80->80/tcp   secure-nginx
+9e5ecbe0aa17   nginx:alpine         "/docker-entrypoint.…"   3 days ago     Up 2 days     80/tcp                                defult-nginx
+
+
+root@ahmadubuntu:/home/ahmad# docker run -d --name myapp nginx:alpine
+bb04dc7297d21e19d43da2995c84e2b4d68632b3b36f88cfc506059579e9b650
+
+# `docker attach myapp `  did not print any logs
+# Nginx was running silently (no new requests, no errors)
+# but with Ctrl+c this appears:
+root@ahmadubuntu:/home/ahmad# docker attach myapp 
+^C2026/06/27 11:18:59 [notice] 1#1: signal 2 (SIGINT) received, exiting
+2026/06/27 11:18:59 [notice] 31#31: exiting
+2026/06/27 11:18:59 [notice] 30#30: exiting
+2026/06/27 11:18:59 [notice] 31#31: exit
+2026/06/27 11:18:59 [notice] 30#30: exit
+2026/06/27 11:18:59 [notice] 1#1: signal 17 (SIGCHLD) received from 30
+2026/06/27 11:18:59 [notice] 1#1: worker process 30 exited with code 0
+2026/06/27 11:18:59 [notice] 1#1: signal 29 (SIGIO) received
+2026/06/27 11:18:59 [notice] 1#1: signal 17 (SIGCHLD) received from 31
+2026/06/27 11:18:59 [notice] 1#1: worker process 31 exited with code 0
+2026/06/27 11:18:59 [notice] 1#1: exit
+```
+
+ **Why No Logs Appeared Before Ctrl+C**
+
+Nginx only logs when:
+- It starts/restarts
+- It receives a request
+- An error occurs
+    
+
+When you attached, nginx was already running and idle. No new logs were being generated.
+
+**To see logs in real-time, you need to generate traffic:**
+
+bash
+
+```bash
+# Terminal 1: Attach
+docker attach myapp
+
+# Terminal 2: Make a request
+curl http://localhost:80
+
+# Terminal 1: You'd see the access log appear
+```
+
+**Warning:** `docker attach` forwards signals. Ctrl+C sends SIGINT to the container's PID 1, which may stop it.
+
+**Safer alternative:**
+
+bash
+
+```bash
+# View logs without attaching
+docker logs -f myapp
+# → Follows output like `tail -f`
+# → Ctrl+C only stops log viewing, NOT the container
+```
+
+---
+
+### 4. The `-a` Flag (Attach Streams)
+
+bash
+
+```bash
+docker run -a stdout -a stderr myapp
+# → Attach only stdout and stderr, NOT stdin
+
+docker run -a stdout myapp
+# → Attach only stdout
+```
+
+Table
+
+|Stream|Flag|Use Case|
+|:--|:--|:--|
+|`stdin`|`-a stdin`|Interactive input (shell, REPL)|
+|`stdout`|`-a stdout`|Output viewing|
+|`stderr`|`-a stderr`|Error logging|
+
+**Default with `docker run`:** All three attached (interactive mode).
+
+**Default with `docker run -d`:** None attached (detached mode).
+
+
+#### The Signal Forwarding
+
+plain
+
+```plain
+Your Terminal
+     │
+     ├──► docker attach myapp
+     │         │
+     │         ▼
+     │    Container's stdin/stdout/stderr
+     │         │
+     Ctrl+C ───┤──► SIGINT sent to nginx PID 1
+               │
+               ▼
+          Nginx receives SIGINT
+               │
+               ├──► Logs: "signal 2 (SIGINT) received, exiting"
+               │
+               ├──► Worker processes exit
+               │
+               └──► Master process exits
+                    │
+                    ▼
+               Container stops
+```
+
+---
+
+### The Key Lesson
+
+Table
+
+|Command|Behavior with Ctrl+C|
+|:--|:--|
+|`docker attach`|**Sends SIGINT to container** — may stop it|
+|`docker logs -f`|**Only stops log viewing** — container keeps running|
+
+**This is why `docker logs -f` is safer for monitoring.**
+
+---
+---
+
+### 5. Interactive Mode (`-i` and `-t`)
+
+bash
+
+```bash
+docker run -it ubuntu bash
+```
+
+Table
+
+|Flag|Meaning|Use Case|
+|:--|:--|:--|
+|`-i`|**Interactive** — keep stdin open|Shell sessions, commands needing input|
+|`-t`|**Tty** — allocate pseudo-terminal|Proper terminal rendering (colors, cursor, etc.)|
+
+**Together (`-it`):** Full interactive terminal experience.
+
+bash
+
+```bash
+# Without -t: no prompt, no colors, raw output
+docker run -i ubuntu bash
+root@abc123:/#    ← no proper prompt rendering
+
+# With -it: proper terminal
+docker run -it ubuntu bash
+root@abc123:/#    ← fully functional terminal
+```
+
+---
+
+### 6. Restarting a Container
+
+bash
+
+```bash
+# Container exited
+docker ps -a | grep myapp
+# → Exited (0) 5 minutes ago
+
+# Start it again
+docker start myapp
+# → Reuses same filesystem, same config, same container ID
+
+# Check it restarted
+docker ps | grep myapp
+```
+
+**What persists across restart:**
+
+- Container ID and name
+- Filesystem changes (unless `--rm` was used)
+- Environment variables
+- Network settings
+- Port mappings
+    
+
+**What does NOT persist:**
+
+- Process state (PID 1 restarts fresh)
+- tmpfs contents
+- Memory contents
+- Open network connections
+    
+
+---
+
+### 7. The `--rm` Flag (Auto-Remove)
+
+bash
+
+```bash
+docker run --rm nginx:alpine
+# → Container is automatically removed when it stops
+```
+
+Table
+
+|Without `--rm`|With `--rm`|
+|:--|:--|
+|Container stays after exit (`docker ps -a`)|Container deleted immediately|
+|Can restart with `docker start`|Cannot restart — gone forever|
+|Filesystem persists for inspection|Lost immediately|
+|Good for debugging, long-running services|Good for one-off tasks, CI/CD|
+
+---
+
+### 8. Production Patterns
+
+#### Pattern 1: One-Off Task
+
+bash
+
+```bash
+docker run --rm alpine sh -c "echo 'Hello from container'"
+# → Runs, prints, exits, container removed
+# → Clean, no cleanup needed
+```
+
+#### Pattern 2: Interactive Debugging
+
+bash
+
+```bash
+docker run -it --rm --network my-app-network alpine sh
+# → Interactive shell inside container network
+# → `--rm` cleans up when you exit
+```
+
+#### Pattern 3: Service with Logs
+
+bash
+
+```bash
+docker run -d --name api -p 3000:3000 myapp
+docker logs -f api
+# → Follow logs in real-time
+# → Container keeps running if you Ctrl+C
+```
+
+#### Pattern 4: Restart Policy (Self-Healing)
+
+bash
+
+```bash
+docker run -d --name api --restart unless-stopped myapp
+# → Auto-restarts on crash
+# → Unless manually stopped
+```
+
+Table
+
+|Policy|Behavior|
+|:--|:--|
+|`no`|Never restart (default)|
+|`on-failure`|Restart if exit code ≠ 0|
+|`always`|Always restart|
+|`unless-stopped`|Always restart, except manual stop|
+
+---
+
+### 9. Interview Questions
+
+**Junior:** What's the difference between `docker run` and `docker start`?
+
+> `docker run` creates a new container and starts it. `docker start` only starts an existing container that was previously created or stopped.
+
+**Mid-Level:** What happens when you press Ctrl+C in `docker attach`?
+
+> Ctrl+C sends SIGINT to the container's PID 1 process. If that process handles it by exiting (like nginx, shell), the container stops. To *detach* without stopping, use Ctrl+P, Ctrl+Q.
+
+**Mid-Level:** Why use `docker logs -f` instead of `docker attach`?
+
+> `docker logs -f` only follows the output stream without forwarding signals. You can safely Ctrl+C to stop viewing logs without affecting the running container. `docker attach` forwards signals and can accidentally stop the container.
+
+**Senior:** A container with `--restart always` keeps restarting in a crash loop. How do you stop it?
+
+> `docker stop` or `docker update --restart no mycontainer` then `docker stop`. `unless-stopped` is better for production because it respects manual stops.
+
+**Senior+:** How would you start 100 containers simultaneously for a load test?
+
+> Use `docker create` for all 100 to pre-stage filesystems and configs, then script `docker start` in parallel. This avoids the filesystem setup latency during the critical start window.
+
+---
+
+## Lab: Container Lifecycle
+
+### Step 1: Create, Inspect, Start
+
+bash
+
+```bash
+# Create but don't start
+docker create --name lifecycle-demo nginx:alpine
+
+# Inspect — status is "Created"
+docker inspect lifecycle-demo --format='{{.State.Status}}'
+# → Created
+
+# Start it
+docker start lifecycle-demo
+
+# Check status
+docker inspect lifecycle-demo --format='{{.State.Status}}'
+# → running
+
+# Stop it
+docker stop lifecycle-demo
+
+# Check status
+docker inspect lifecycle-demo --format='{{.State.Status}}'
+# → exited
+
+# Start again
+docker start lifecycle-demo
+# → Reuses same container, same ID
+```
+
+### Step 2: Foreground vs. Background
+
+bash
+
+```bash
+# Background
+docker run -d --name bg-demo nginx:alpine
+# → Returns immediately, container runs
+
+# Foreground
+docker run --name fg-demo nginx:alpine
+# → Blocks, shows logs, Ctrl+C stops it
+
+# Attach to background container
+docker attach bg-demo
+# → Now you see logs
+# → Ctrl+P, Ctrl+Q to detach without stopping
+```
+
+### Step 3: Interactive Shell
+
+bash
+
+```bash
+# Get a shell inside a container
+docker run -it --rm alpine sh
+
+# Inside container:
+/ # ps aux
+/ # hostname
+/ # exit
+# → Container removed automatically (--rm)
+```
+
+### Step 4: Auto-Remove One-Off
+
+bash
+
+```bash
+# Run a task, auto-cleanup
+docker run --rm alpine echo "Task complete"
+docker ps -a | grep "Task complete"
+# → Nothing — container already removed
+```
+
+---
+
+## Summary Table
+
+Table
+
+|Command|Creates?|Starts?|Attaches?|Auto-Removes?|
+|:--|:--|:--|:--|:--|
+|`docker create`|✅ Yes|❌ No|❌ No|❌ No|
+|`docker start`|❌ No|✅ Yes|❌ No|❌ No|
+|`docker start -a`|❌ No|✅ Yes|✅ Yes|❌ No|
+|`docker run`|✅ Yes|✅ Yes|✅ Yes|❌ No|
+|`docker run -d`|✅ Yes|✅ Yes|❌ No|❌ No|
+|`docker run -it`|✅ Yes|✅ Yes|✅ Yes|❌ No|
+|`docker run --rm`|✅ Yes|✅ Yes|✅ Yes|✅ Yes|
+
 ---
 
