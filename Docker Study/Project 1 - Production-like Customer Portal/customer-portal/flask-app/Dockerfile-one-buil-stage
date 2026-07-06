@@ -1,0 +1,46 @@
+# 6.2 FROM: Use official Python slim image
+FROM python:3.11-slim
+
+# Default to development mode. Override at build time with:
+# docker build --build-arg APP_ENV=production ...
+# phase 6 error solution
+ARG APP_ENV=development
+
+# 6.5 WORKDIR: Set working directory
+WORKDIR /app
+
+# phase 6: error build solution
+# Install system deps based on environment
+RUN if [ "$APP_ENV" = "production" ]; then \
+        apt-get update && \
+        apt-get install -y gcc libpq-dev && \
+        rm -rf /var/lib/apt/lists/*; \
+    fi
+
+
+# 6.4 COPY: Copy requirements first (cache optimization)
+COPY requirements.txt .
+
+# phase 6: error build solution
+# Install Python packages: psycopg2 for production, psycopg2-binary for dev
+RUN if [ "$APP_ENV" = "production" ]; then \
+        pip install --no-cache-dir psycopg2; \
+    else \
+        pip install --no-cache-dir psycopg2-binary; \
+    fi
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 6.4 COPY: Copy application code
+COPY app.py .
+
+# 6.7 EXPOSE: Document the port
+EXPOSE 5000
+
+# 6.9 HEALTHCHECK: Check if Flask is responding
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
+
+# 6.8 CMD: Run with gunicorn (production server)
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "app:app"]
+
