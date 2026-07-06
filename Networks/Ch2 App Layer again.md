@@ -214,9 +214,9 @@ plain
 > 	- **`lsof -i :8069`** shows which process owns a socket. 
 > 	- Socket buffer sizes (`/proc/sys/net/core/rmem_max`, `wmem_max`) directly impact performance. 
 > 	- When a service is "slow," check if sockets are piling up in **`SYN-RECV`** or **`TIME-WAIT`** states. 
-> look to : ![[Studying/Networks/network related reads#[3] The Problem Socket State Bottlenecks|network related reads]]. **In containers**, socket exhaustion (too many connections in `TIME_WAIT`) is a common production issue fixed with `net.ipv4.tcp_tw_reuse`.
+> look to : ![[Studying_DevOps/Networks/network related reads#[3] The Problem Socket State Bottlenecks|network related reads]]. **In containers**, socket exhaustion (too many connections in `TIME_WAIT`) is a common production issue fixed with `net.ipv4.tcp_tw_reuse`.
 > look into:
-> ![[Studying/Networks/network related reads#[3] Socket Exhaustion in Containers Why `TIME_WAIT` Is Worse|network related reads]]
+> ![[Studying_DevOps/Networks/network related reads#[3] Socket Exhaustion in Containers Why `TIME_WAIT` Is Worse|network related reads]]
 
 ---
 
