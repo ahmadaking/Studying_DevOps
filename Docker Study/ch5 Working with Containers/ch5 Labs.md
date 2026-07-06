@@ -293,7 +293,7 @@ docker network create \
 docker network inspect my-app-network
 ```
 
-> look into :  [[Studying/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[6] Subnet in Networks|ch5 Related Side Reading : [6]Subnet in Networks]]
+> look into :  [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[6] Subnet in Networks|ch5 Related Side Reading : [6]Subnet in Networks]]
 
 ---
 
@@ -541,7 +541,7 @@ docker run -d --name default-nginx \
   nginx:alpine
 ```
 
-> go to : [[Studying/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 1 — Run Two Containers for Comparison Step 1 — Run Two Containers for Comparison|drop capablities prblem solve]]
+> go to : [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 1 — Run Two Containers for Comparison Step 1 — Run Two Containers for Comparison|drop capablities prblem solve]]
 
 
 ---
@@ -592,7 +592,7 @@ docker inspect secure-nginx --format='{{.State.Pid}}'
 cat /proc/$(docker inspect secure-nginx --format='{{.State.Pid}}')/status | grep Cap
 ```
 
-[[Studying/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 3 — See the Effective Capability Bitmask Step 3 — See the Effective Capability Bitmask - explanation|ch5 - lab apply - See the Effective Capability Bitmask - explanation]]
+[[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 3 — See the Effective Capability Bitmask Step 3 — See the Effective Capability Bitmask - explanation|ch5 - lab apply - See the Effective Capability Bitmask - explanation]]
 
 **Expected output for `secure-nginx` (only NET_BIND_SERVICE):**
 
@@ -1128,5 +1128,105 @@ Table
 |Uses what it asks for (2GB)|Killed at 256MB|
 |Can destabilize host|Host protected|
 |Clean exit after 60s|OOM killed mid-run|
+
+---
+
+# [5] Hands-On Lab (~20 Minutes) (Lesson 9)
+
+### Step 1: Create a container that handles SIGTERM gracefully
+
+bash
+
+```bash
+# Create a test script that catches SIGTERM
+cat << 'EOF' > graceful.py
+import signal
+import sys
+import time
+
+def handle_sigterm(signum, frame):
+    print("Received SIGTERM. Cleaning up...")
+    # Simulate cleanup: close connections, flush data
+    time.sleep(2)
+    print("Cleanup done. Exiting gracefully.")
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, handle_sigterm)
+print("Running. Waiting for SIGTERM...")
+while True:
+    time.sleep(1)
+EOF
+
+docker run -d --name graceful \
+  -v $(pwd)/graceful.py:/app/graceful.py \
+  python:3.11-alpine python /app/graceful.py
+```
+
+### Step 2: Stop it gracefully
+
+bash
+
+```bash
+# Terminal A: Watch logs
+docker logs -f graceful
+
+# Terminal B: Stop with default timeout
+docker stop graceful
+
+# In Terminal A, you should see:
+# "Received SIGTERM. Cleaning up..."
+# "Cleanup done. Exiting gracefully."
+```
+
+### Step 3: Verify clean exit
+
+bash
+
+```bash
+docker inspect graceful --format='{{.State.ExitCode}}'
+# Should print: 0
+```
+
+### Step 4: Compare with a non-graceful stop
+
+bash
+
+```bash
+# Run the same container
+docker run -d --name graceful2 \
+  -v $(pwd)/graceful.py:/app/graceful.py \
+  python:3.11-alpine python /app/graceful.py
+
+# Kill it immediately (no grace period)
+docker kill graceful2
+
+docker inspect graceful2 --format='{{.State.ExitCode}}'
+# Should print: 137  (128 + 9 = SIGKILL)
+```
+
+### Step 5: Test the PID 1 trap
+
+bash
+
+```bash
+# Using shell form - signals get trapped
+docker run -d --name shell-trap python:3.11-alpine sh -c "python -c 'import time; time.sleep(999)'"
+
+# Try to stop
+time docker stop shell-trap
+# Takes ~10 seconds because sh doesn't forward SIGTERM to python
+
+docker inspect shell-trap --format='{{.State.ExitCode}}'
+# 137 - killed by SIGKILL after timeout
+```
+
+### Step 6: Clean up
+
+bash
+
+```bash
+docker rm -f graceful graceful2 shell-trap
+rm graceful.py
+```
 
 ---

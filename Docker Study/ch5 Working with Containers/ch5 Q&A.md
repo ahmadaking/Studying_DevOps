@@ -845,7 +845,7 @@ Table
 
 # [7] what "--tmpfs" is and what is for?
 
-> Question source  : [[Studying/Docker Study/ch5 Working with Containers/ch5 - lab apply#But Wait — There's Another Problem|But Wait — There's Another Problem]]
+> Question source  : [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 - lab apply#But Wait — There's Another Problem|But Wait — There's Another Problem]]
 
 **`--tmpfs`** mounts a **temporary in-memory filesystem** into your container. Here's the full breakdown:
 
