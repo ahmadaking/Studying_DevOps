@@ -1,6 +1,6 @@
 # [1] Lab: Docker Fundamentals — From Container Creation to Secure Networking
 
-##  [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#1.2 Inspect the Container's Internals|1.2 Inspect the Container's Internals]]
+##  [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#1.2 Inspect the Container's Internals|1.2 Inspect the Container's Internals]]
 
 
 ```bash
@@ -380,7 +380,7 @@ sudo find /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/ 
 ---
 ---
 
-##  [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#3.1 Create a Hardened Container|3.1 Create a Hardened Container]]
+##  [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#3.1 Create a Hardened Container|3.1 Create a Hardened Container]]
 
 ### Command 1
 ```bash
@@ -547,7 +547,7 @@ Table
 |`--memory 256m`|Max 256MB RAM|cgroup `memory.limit_in_bytes`|
 |`--cpus 0.5`|Max 50% of one CPU|cgroup `cpu.cfs_quota_us`|
 
-### [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#Test the hardening|Comman 2 : Test the hardening ]]
+### [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#Test the hardening|Comman 2 : Test the hardening ]]
 
 ```bash
 # Try to write to root filesystem (should fail)
@@ -756,7 +756,7 @@ The extra `--tmpfs /etc/nginx/conf.d` lets the entrypoint script modify the conf
 ----
 ----
 
-## [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#4.2 Deploy a Multi-Container App|4.2 Deploy a Multi-Container App]]
+## [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#4.2 Deploy a Multi-Container App|4.2 Deploy a Multi-Container App]]
 
 ```
 root@ahmadubuntu:/home/ahmad# docker exec api nslookup db
@@ -1697,9 +1697,9 @@ It's the simplest way to verify that **DNS resolution works** AND **network conn
 ---
 ---
 
-# [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#[2] Lab Auditing Container Capabilities|[2] Lab Auditing Container Capabilities]]
+# [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#[2] Lab Auditing Container Capabilities|[2] Lab Auditing Container Capabilities]]
 
-## [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#Step 1 — Run Two Containers for Comparison|Step 1 — Run Two Containers for Comparison]]
+## [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#Step 1 — Run Two Containers for Comparison|Step 1 — Run Two Containers for Comparison]]
 
 ```
 docker run -d --name secure-nginx \
@@ -1914,7 +1914,7 @@ Table
 
 ---
 
-## [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#Step 3 — See the Effective Capability Bitmask|Step 3 — See the Effective Capability Bitmask - explanation]]
+## [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#Step 3 — See the Effective Capability Bitmask|Step 3 — See the Effective Capability Bitmask - explanation]]
 
 ```
 root@ahmadubuntu:/home/ahmad# cat /proc/$(docker inspect defult-nginx --format='{{.State.Pid}}')/status | grep Cap
@@ -1949,7 +1949,7 @@ Table
 
 ---
 
-## [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#Step 5 — Verify Inside the Container|Step 5 — Verify Inside the Container - apply]]
+## [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#Step 5 — Verify Inside the Container|Step 5 — Verify Inside the Container - apply]]
 
 ### 1st responce
 

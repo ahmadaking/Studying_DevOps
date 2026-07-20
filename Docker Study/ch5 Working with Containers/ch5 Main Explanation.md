@@ -682,7 +682,7 @@ docker create \
   nginx:alpine
 ```
 
-read : ![[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[1] What Are Linux Capabilities?]]
+read : ![[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[1] What Are Linux Capabilities?]]
 
 ### 6. The OCI Runtime Spec
 
@@ -787,7 +787,7 @@ docker start <container_id>
 > 	- sets up the OverlayFS filesystem, 
 > 	- configures Linux namespaces and cgroups, 
 > 	- generates an OCI runtime spec (`config.json`), 
-> 	- registers the container in its state store, ![[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Q&A#[2] What Is the "State Store"?|ch5 Q&A]]
+> 	- registers the container in its state store, ![[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Q&A#[2] What Is the "State Store"?|ch5 Q&A]]
 > 	- and returns the container ID — all without invoking the runtime to start the process.
 
 **Senior+:** How would you pre-stage 100 containers on a host for a zero-downtime deployment?
@@ -3159,8 +3159,8 @@ Table
 Stopping a container is not just flipping a power switch. Docker sends the **SIGTERM** signal to the main process (PID 1), giving it a configurable grace period (default 10 seconds) to close connections, flush buffers, and release resources. If the process ignores the signal or gets stuck, Docker escalates to **SIGKILL**, which the kernel enforces immediately and which the process cannot catch or block. How your application handles SIGTERM determines whether you get zero-downtime shutdowns or corrupted data.
 
 see more about Catch :
-- [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[9] "Catching" Signals What Does It Mean?|"Catching" Signals: What Does It Mean?]]
-- [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[Q1] in container , who suppose to create/build handller function ? where it suppose to be found?|Signal Handlers in Containers: Who Creates Them and Where?]]]]
+- [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[9] "Catching" Signals What Does It Mean?|"Catching" Signals: What Does It Mean?]]
+- [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[Q1] in container , who suppose to create/build handller function ? where it suppose to be found?|Signal Handlers in Containers: Who Creates Them and Where?]]]]
 
 ### ⏱️ 30 Minutes — Full Breakdown
 
@@ -3403,8 +3403,8 @@ CMD ["postgres"]
 The script does setup, then executes whatever `CMD` provides (usually `postgres`).
 
 see more:
-- [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[7] What Is `CMD ["postgres"]` in the Postgres Image?|What Is `CMD ["postgres"]` in the Postgres Image?]]
-- [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[8] `gosu` The `su`/`sudo` Replacement for Docker|`gosu`: The `su`/`sudo` Replacement for Docke]]
+- [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[7] What Is `CMD ["postgres"]` in the Postgres Image?|What Is `CMD ["postgres"]` in the Postgres Image?]]
+- [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[8] `gosu` The `su`/`sudo` Replacement for Docker|`gosu`: The `su`/`sudo` Replacement for Docke]]
 
 
 
@@ -3887,7 +3887,7 @@ Everything dies instantly. No cleanup.
 
 ---
 
-[[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Labs#[5] Hands-On Lab (~20 Minutes) (Lesson 9)|Hands-On Lab (~20 Minutes)]]
+[[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Labs#[5] Hands-On Lab (~20 Minutes) (Lesson 9)|Hands-On Lab (~20 Minutes)]]
 
 ---
 ## 9.6 Production Deep Dive
@@ -4218,8 +4218,8 @@ They're two sides of the same coin: **graceful vs. forceful container terminatio
 While `docker stop` asks a container to shut down gracefully via SIGTERM, `docker kill` bypasses all politeness and tells the kernel to destroy the process immediately. The process cannot catch, block, or ignore SIGKILL. This is useful for frozen or zombie containers, but dangerous for stateful apps because open files may be truncated, database transactions aborted mid-flight, and network connections left hanging. You can also use `docker kill` to send _other_ signals via the `--signal` flag.
 
 see more about Catch :
-- [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[9] "Catching" Signals What Does It Mean?|"Catching" Signals: What Does It Mean?]]
-- [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[Q1] in container , who suppose to create/build handller function ? where it suppose to be found?|Signal Handlers in Containers: Who Creates Them and Where?]]
+- [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[9] "Catching" Signals What Does It Mean?|"Catching" Signals: What Does It Mean?]]
+- [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[Q1] in container , who suppose to create/build handller function ? where it suppose to be found?|Signal Handlers in Containers: Who Creates Them and Where?]]
 
 ### ⏱️ 30 Minutes — Full Breakdown
 

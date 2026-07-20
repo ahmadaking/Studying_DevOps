@@ -3592,9 +3592,9 @@ DOCKER_BUILDKIT=1 docker build --secret id=db_pass,src=.env .
 The secret is mounted temporarily and **never appears in layers**.
 
 look into :
-- [[Studying_DevOps/Docker Study/ch6 Exploring Docker/ch6 Related Side Reading#1. DOCKER_BUILDKIT and BuildKit Explained|DOCKER_BUILDKIT and BuildKit Explained]]
-- [[Studying_DevOps/Docker Study/ch6 Exploring Docker/ch6 Related Side Reading#2. BuildKit Secrets Explained|BuildKit Secrets Explained]]
-- [[Studying_DevOps/Docker Study/ch6 Exploring Docker/ch6 Related Side Reading#3. How container will use the pass by BuildKit ?|How container will use the pass]]
+- [[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Related Side Reading#1. DOCKER_BUILDKIT and BuildKit Explained|DOCKER_BUILDKIT and BuildKit Explained]]
+- [[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Related Side Reading#2. BuildKit Secrets Explained|BuildKit Secrets Explained]]
+- [[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Related Side Reading#3. How container will use the pass by BuildKit ?|How container will use the pass]]
 
 
 
@@ -6306,4 +6306,425 @@ Table
 
 
 ---
+---
+
+
+# Chapter 6 — Lesson 12: Image Inspection and History
+
+---
+
+## 12.1 What This Lesson Covers
+
+Understanding what's inside your Docker images after you build them. This is essential for:
+
+- **Debugging** — Why is my image so large?
+    
+- **Security auditing** — What got installed?
+    
+- **Optimization** — Which layers can I shrink?
+    
+- **Troubleshooting** — What command created this layer?
+    
+
+---
+
+## 12.2 `docker history` — See How an Image Was Built
+
+Every `RUN`, `COPY`, `FROM` in your Dockerfile creates a layer. `docker history` shows them.
+
+bash
+
+```bash
+# Basic history
+docker history customer-portal-flask:latest
+
+# Human-readable format
+docker history --format "table {{.ID}}\t{{.CreatedBy}}\t{{.Size}}" customer-portal-flask:latest
+
+# No truncation (see full commands)
+docker history --no-trunc customer-portal-flask:latest
+```
+
+### What You'll See
+
+Table
+
+|Column|Meaning|
+|:--|:--|
+|`IMAGE`|Layer ID (or `<missing>` for intermediate layers)|
+|`CREATED`|How long ago|
+|`CREATED BY`|The Dockerfile instruction that created this layer|
+|`SIZE`|How much this layer added to the image|
+|`COMMENT`|Usually empty|
+
+---
+
+## 12.3 `docker inspect` — Deep Metadata
+
+`docker inspect` returns JSON with everything Docker knows about an image.
+
+bash
+
+```bash
+# Full inspect output
+docker inspect customer-portal-flask:latest
+
+# Specific fields (Go template syntax)
+docker inspect --format='{{.Size}}' customer-portal-flask:latest
+# Returns size in bytes
+
+docker inspect --format='{{.Config.Cmd}}' customer-portal-flask:latest
+# Returns the CMD instruction
+
+docker inspect --format='{{.Config.User}}' customer-portal-flask:latest
+# Returns the USER instruction (e.g., "appuser")
+
+docker inspect --format='{{.Config.ExposedPorts}}' customer-portal-flask:latest
+# Returns exposed ports
+
+docker inspect --format='{{.RootFS.Layers}}' customer-portal-flask:latest
+# Returns layer IDs
+```
+
+---
+
+## 12.4 Practical Exercises
+
+### Exercise 1: Compare Layer Sizes
+
+bash
+
+```bash
+# Flask image layers
+docker history --format "table {{.CreatedBy}}\t{{.Size}}" customer-portal-flask:latest
+
+# Nginx image layers
+docker history --format "table {{.CreatedBy}}\t{{.Size}}" customer-portal-nginx:latest
+
+# Base image for comparison
+docker history --format "table {{.CreatedBy}}\t{{.Size}}" python:3.11-slim
+```
+
+**Questions to answer:**
+
+1. Which layer in your Flask image is the largest?
+    
+2. How much did your application code (`COPY app.py`) add?
+    
+3. How much did the base image (`FROM python:3.11-slim`) contribute?
+    
+
+---
+
+### Exercise 2: Find the User and Command
+
+bash
+
+```bash
+# What user does the Flask container run as?
+docker inspect --format='{{.Config.User}}' customer-portal-flask:latest
+
+# What command runs on startup?
+docker inspect --format='{{.Config.Cmd}}' customer-portal-flask:latest
+
+# What environment variables are set?
+docker inspect --format='{{json .Config.Env}}' customer-portal-flask:latest | python3 -m json.tool
+
+# What health check is configured?
+docker inspect --format='{{json .Config.Healthcheck}}' customer-portal-flask:latest | python3 -m json.tool
+```
+
+---
+
+### Exercise 3: Layer-by-Layer Size Analysis
+
+bash
+
+```bash
+# See which layers add the most size
+docker history --format "{{.Size}}\t{{.CreatedBy}}" customer-portal-flask:latest | sort -hr | head -10
+```
+
+This reveals your biggest opportunities for optimization.
+
+---
+
+### Exercise 4: Compare Multi-Stage vs. Single-Stage
+
+If you still have a single-stage image (or can build one for comparison):
+
+bash
+
+```bash
+# Build a single-stage version for comparison
+# (temporary Dockerfile without the AS builder/runtime split)
+
+docker build -f Dockerfile.singlestage -t customer-portal-flask:single .
+
+# Compare sizes
+docker images customer-portal-flask --format "table {{.Tag}}\t{{.Size}}"
+```
+
+---
+
+## 12.5 Understanding `<missing>` Layers
+
+In `docker history`, you'll see `<missing>` for some layer IDs. This is normal — it means:
+
+- The layer is part of the image's history
+    
+- But it's not present as a standalone image you can reference
+    
+- It was created during build and only exists as part of this image's layer stack
+    
+
+The layers with actual IDs are the ones Docker can cache and reuse across builds.
+
+---
+
+## 12.6 The Layer Stack Visualized
+
+plain
+
+```plain
+Image: customer-portal-flask:latest
+├─ Layer 1: FROM python:3.11-slim (base image layers)
+│   ├─ Layer 1a: Debian slim base
+│   ├─ Layer 1b: Python 3.11 installed
+│   └─ Layer 1c: pip installed
+├─ Layer 2: RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+├─ Layer 3: WORKDIR /app
+├─ Layer 4: COPY --from=builder /root/.local /home/appuser/.local
+├─ Layer 5: RUN chown -R appuser:appgroup /home/appuser/.local
+├─ Layer 6: COPY --chown=appuser:appgroup app.py .
+├─ Layer 7: ENV PATH=... PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+├─ Layer 8: USER appuser
+├─ Layer 9: EXPOSE 5000
+├─ Layer 10: HEALTHCHECK ...
+└─ Layer 11: CMD ["gunicorn", ...]
+```
+
+Each layer is a **delta** — only the changes from the previous layer.
+
+---
+
+## 12.7 Key Insight: Layer Ordering Matters
+
+From the book and your build experience:
+
+> **Order instructions from least-frequently-changing to most-frequently-changing.**
+
+dockerfile
+
+```dockerfile
+# GOOD: requirements.txt rarely changes, app.py changes often
+COPY requirements.txt .          # Layer cached most of the time
+RUN pip install -r requirements.txt  # Layer cached most of the time
+COPY app.py .                    # Layer rebuilds when code changes
+
+# BAD: app.py copied first, invalidates pip install on every code change
+COPY app.py .                    # Changes often → invalidates everything after
+COPY requirements.txt .
+RUN pip install -r requirements.txt  # Rebuilds every time!
+```
+
+This is why your Dockerfile puts `COPY requirements.txt` before `COPY app.py`.
+
+---
+
+## 12.8 Deliverables
+
+Run these commands and note the outputs:
+
+bash
+
+```bash
+# 1. Full layer history of your Flask image
+docker history --format "table {{.CreatedBy}}\t{{.Size}}" customer-portal-flask:latest
+
+# 2. Inspect key fields
+echo "=== USER ==="
+docker inspect --format='{{.Config.User}}' customer-portal-flask:latest
+
+echo "=== CMD ==="
+docker inspect --format='{{.Config.Cmd}}' customer-portal-flask:latest
+
+echo "=== EXPOSED PORTS ==="
+docker inspect --format='{{.Config.ExposedPorts}}' customer-portal-flask:latest
+
+echo "=== ENV VARS ==="
+docker inspect --format='{{json .Config.Env}}' customer-portal-flask:latest | python3 -m json.tool
+
+echo "=== HEALTHCHECK ==="
+docker inspect --format='{{json .Config.Healthcheck}}' customer-portal-flask:latest | python3 -m json.tool
+
+echo "=== TOTAL SIZE (MB) ==="
+docker inspect --format='{{.Size}}' customer-portal-flask:latest | awk '{print $1/1024/1024 " MB"}'
+
+echo "=== ROOTFS LAYERS COUNT ==="
+docker inspect --format='{{len .RootFS.Layers}}' customer-portal-flask:latest
+```
+
+---
+
+## 12.9 What to Look For
+
+Table
+
+|Check|Good Sign|Bad Sign|
+|:--|:--|:--|
+|Layer sizes|Small increments, base image is largest|Single `RUN` layer is huge|
+|`CREATED BY` commands|Clean, specific commands|`bash -c "apt-get update && apt-get install -y ... && ... && ..."` (too much in one layer)|
+|`User` field|`appuser` or `nginx`|Empty (means `root`)|
+|`Healthcheck` present|Yes|No|
+|Number of layers|Reasonable (10-20)|Excessive (50+) or suspiciously few (1-2)|
+
+---
+
+Run the commands above and share:
+
+1. What's the **largest layer** in your Flask image?
+    
+2. How many **total layers** does it have?
+    
+3. What does `docker inspect --format='{{.Config.User}}'` return?
+    
+
+Then we'll do **Lesson 13: Building for Production** with a focus on what actually works (Flask hardening ✅, image scanning, distroless concepts) and **Lesson 14: Wrap-Up** before moving to Chapter 7.
+
+---
+---
+
+# Chapter 6 — Lesson 14: Wrap-Up — Chapter 6 Summary
+
+---
+
+## 14.1 What We Covered in Chapter 6
+
+Table
+
+|Lesson|Topic|Where We Applied It|
+|:--|:--|:--|
+|1|Dockerfile Format|Every phase — syntax, comments, structure|
+|2|`FROM` and Base Images|`python:3.11-slim`, `nginx:1.25-alpine`|
+|3|`RUN`|Installing packages, creating users, conditional logic|
+|4|`COPY` and `ADD`|Copying code, configs, `--chown` for ownership|
+|5|`WORKDIR` and `USER`|`/app` working directory, `appuser` non-root runtime|
+|6|`ENV` and `ARG`|`APP_ENV` build-time variable, `PATH`, `PYTHONUNBUFFERED`|
+|7|`EXPOSE`|Port 5000 (Flask), port 80 (Nginx)|
+|8|`ENTRYPOINT` and `CMD`|Gunicorn as `CMD`, Nginx daemon off|
+|9|`HEALTHCHECK`|Flask `/health`, Nginx `/health`, Postgres `pg_isready`|
+|10|Multi-Stage Builds|Builder + runtime stages, separating build tools from final image|
+|11|Layer Caching and Optimization|`--mount=type=cache`, ordering `COPY requirements.txt` before `COPY app.py`|
+|12|Image Inspection and History|`docker history`, `docker inspect` for debugging|
+|13|Building for Production|Flask hardening (non-root, read-only, capabilities), image scanning concepts|
+
+---
+
+## 14.2 Key Mindset Shifts from This Chapter
+
+Table
+
+|Before Chapter 6|After Chapter 6|
+|:--|:--|
+|"A Dockerfile is just commands"|"A Dockerfile is a build script, security policy, and optimization target"|
+|"Install everything in one layer"|"Separate build tools from runtime, cache aggressively"|
+|"Root inside containers is fine"|"Run as non-root, drop capabilities, read-only filesystem"|
+|"Images are black boxes"|"Inspect layers, understand what each instruction adds"|
+|"Build speed doesn't matter"|"Cache mounts and layer ordering save minutes per build in CI/CD"|
+
+---
+
+## 14.3 What the Project Taught Us Beyond the Book
+
+Table
+
+|Challenge|Lesson Learned|
+|:--|:--|
+|DNS failure in build|Know your dependencies — `psycopg2-binary` vs `psycopg2`|
+|Multi-stage image bigger than single-stage|`python -m venv` duplicates Python; use `pip install --user`|
+|Nginx hardening with `read_only`|Official images have entrypoint assumptions; hardening requires custom entrypoints or dropping official conveniences|
+|`psycopg2` missing after refactor|Don't remove conditional logic when consolidating; `APP_ENV` matters|
+|`chown` permission denied in Nginx|`cap_drop: ALL` + `read_only` + tmpfs = complex interaction; not all official images tolerate hardening|
+
+---
+
+## 14.4 Your Production-Ready Checklist (From Chapter 6)
+
+Table
+
+|Item|Status|Notes|
+|:--|:--|:--|
+|Multi-stage build|✅|Flask: builder + runtime|
+|Non-root user|✅|`appuser` in Flask|
+|Read-only root filesystem|✅|Flask only; Nginx reverted|
+|Capability dropping|✅|`cap_drop: ALL` on Flask|
+|No new privileges|✅|Flask|
+|Health checks|✅|All 4 services|
+|Image inspection|✅|`docker history`, `docker inspect`|
+|BuildKit cache mounts|✅|`apt`, `pip`, `apk` caches|
+|Image scanning|⬜|`docker scout` — pending|
+|Distroless/minimal base|⬜|Concept introduced, not applied|
+
+---
+
+## 14.5 What's Next: Chapter 7 — Docker Compose
+
+The book's Chapter 7 covers:
+
+Table
+
+|Topic|What You'll Learn|
+|:--|:--|
+|Compose file structure|`services`, `networks`, `volumes`, `configs`, `secrets`|
+|Networking deep dive|Custom networks, DNS, service discovery|
+|Volume management|Named volumes, bind mounts, tmpfs, volume drivers|
+|Environment and secrets|`.env` files, `env_file`, Docker secrets|
+|Scaling and profiles|`docker compose up --scale`, profiles for dev/prod|
+|Production patterns|Compose overrides, health check dependencies, restart policies|
+
+**You already practiced most of this in Phase 3 of the project.** Chapter 7 will formalize and deepen your understanding.
+
+---
+
+## 14.6 Suggested Next Steps
+
+Table
+
+|Step|Action|Time|
+|:--|:--|:--|
+|1|Review your current `compose.yaml` against Chapter 7|30 min|
+|2|Add Compose profiles (`dev`, `prod`)|1 hour|
+|3|Add `env_file` support instead of inline environment variables|30 min|
+|4|Add `docker scout` image scanning to the build pipeline|1 hour|
+|5|Create a `Makefile` with common commands (`make up`, `make down`, `make logs`)|30 min|
+
+---
+
+## 14.7 Quick Reference: Commands from Chapter 6
+
+bash
+
+```bash
+# Building
+docker build -t name:tag .
+docker build --no-cache -t name:tag .
+docker compose build --no-cache
+
+# Inspection
+docker history image:tag
+docker inspect image:tag
+docker inspect --format='{{.Config.User}}' image:tag
+
+# Running
+docker compose up -d
+docker compose down
+docker compose ps
+docker compose logs -f service
+
+# Security
+docker run --read-only --cap-drop=ALL image:tag
+docker scout cves image:tag
+```
+
 ---

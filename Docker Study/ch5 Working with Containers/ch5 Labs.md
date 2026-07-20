@@ -293,7 +293,7 @@ docker network create \
 docker network inspect my-app-network
 ```
 
-> look into :  [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 Related Side Reading#[6] Subnet in Networks|ch5 Related Side Reading : [6]Subnet in Networks]]
+> look into :  [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 Related Side Reading#[6] Subnet in Networks|ch5 Related Side Reading : [6]Subnet in Networks]]
 
 ---
 
@@ -541,7 +541,7 @@ docker run -d --name default-nginx \
   nginx:alpine
 ```
 
-> go to : [[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 1 — Run Two Containers for Comparison Step 1 — Run Two Containers for Comparison|drop capablities prblem solve]]
+> go to : [[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 1 — Run Two Containers for Comparison Step 1 — Run Two Containers for Comparison|drop capablities prblem solve]]
 
 
 ---
@@ -592,7 +592,7 @@ docker inspect secure-nginx --format='{{.State.Pid}}'
 cat /proc/$(docker inspect secure-nginx --format='{{.State.Pid}}')/status | grep Cap
 ```
 
-[[Studying_DevOps/Docker Study/ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 3 — See the Effective Capability Bitmask Step 3 — See the Effective Capability Bitmask - explanation|ch5 - lab apply - See the Effective Capability Bitmask - explanation]]
+[[Studying_DevOps/Docker Study/Ch5 Working with Containers/ch5 - lab apply#Studying/Docker Study/ch5 Working with Containers/ch5 Lab Step 3 — See the Effective Capability Bitmask Step 3 — See the Effective Capability Bitmask - explanation|ch5 - lab apply - See the Effective Capability Bitmask - explanation]]
 
 **Expected output for `secure-nginx` (only NET_BIND_SERVICE):**
 
