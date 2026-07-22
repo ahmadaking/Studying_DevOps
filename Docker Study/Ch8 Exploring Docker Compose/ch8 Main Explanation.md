@@ -3613,14 +3613,14 @@ services:
 
 Table
 
-|Key|Meaning|
-|:--|:--|
-|`test`|Command to run. Can be `["CMD", "curl", "-f", "http://localhost"]` or `["CMD-SHELL", "command"]`|
-|`interval`|How often to check (default: 30s)|
-|`timeout`|How long to wait for the command to return (default: 30s)|
-|`retries`|Consecutive failures before marking unhealthy (default: 3)|
-|`start_period`|Grace period during startup when failures don't count (default: 0s)|
-|`disable`|Set to `true` to disable (useful in overrides)|
+| Key            | Meaning                                                                                                         |
+| :------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `test`         | Command to run. Can be `["CMD", "curl", "-f", "http://localhost"]` or `["CMD-SHELL", "command"]`                |
+| `interval`     | How often to check (default: 30s)                                                                               |
+| `timeout`      | How long to wait for the command to return (default: 30s)                                                       |
+| `retries`      | Consecutive failures before marking unhealthy ==الفشل المتكرر قبل تصنيف الحالة على أنها غير صحية== (default: 3) |
+| `start_period` | Grace period during startup when failures don't count (default: 0s)                                             |
+| `disable`      | Set to `true` to disable (useful in overrides)                                                                  |
 
 #### Conditions for `depends_on`
 
@@ -3673,22 +3673,100 @@ services:
 
 Table
 
-|Policy|Behavior|
-|:--|:--|
-|`no`|Never restart (default)|
-|`always`|Always restart if it stops, unless manually stopped|
-|`unless-stopped`|Restart unless manually stopped|
-|`on-failure`|Restart only if the container exits with an error|
+| Policy           | Behavior                                            |
+| :--------------- | :-------------------------------------------------- |
+| `no`             | Never restart (default)                             |
+| `always`         | Always restart if it stops, unless manually stopped |
+| `unless-stopped` | Restart unless manually stopped                     |
+| `on-failure`     | Restart only if the container exits with an error   |
 
 **Interaction with health checks:**
 
 - A health check failure does **not** trigger a restart by itself
-    
 - Health checks are for dependency ordering and load balancer readiness
-    
 - Combine with an external watchdog or orchestrator for restart-on-unhealthy
     
+##### علاقة Restart Policy بالـ Health Check
 
+لنفترض لديك:
+
+```
+healthcheck:
+```
+
+وأصبح الـ Health Check:
+
+```
+healthy
+
+↓
+
+unhealthy
+```
+
+هل يعيد Docker تشغيل الحاوية؟
+
+**الإجابة: لا.**
+
+Docker يغير الحالة فقط:
+
+```
+STATUS
+
+Up 10m (unhealthy)
+```
+
+ولا يوقفها ولا يعيد تشغيلها.
+
+---
+
+###### لماذا؟
+
+لأن Health Check وظيفته أن يقول:
+
+> التطبيق داخل الحاوية لم يعد يعمل كما ينبغي.
+
+وليس:
+
+> اقتل الحاوية.
+
+---
+
+##### من الذي يعيد تشغيل الحاوية إذا أصبحت Unhealthy؟
+
+في البيئات الاحترافية:
+
+- Kubernetes
+- Docker Swarm
+- Nomad
+- أو Watchdog خارجي (مثل systemd أو Monit أو سكربت مراقبة)
+
+هذه الأنظمة تراقب الـ Health Check، وإذا بقيت الحاوية `unhealthy` لفترة معينة، تقوم بإعادة تشغيلها أو استبدالها.
+
+---
+
+##### أي سياسة تستخدم؟
+
+|السيناريو|السياسة المناسبة|
+|---|---|
+|تطوير محلي|`no`|
+|خدمة ويب (Nginx، API، Odoo...)|`unless-stopped`|
+|قواعد بيانات (PostgreSQL، MySQL، Redis...)|`unless-stopped`|
+|مهمة مؤقتة (Batch Job)|`on-failure` أو `no` حسب الحاجة|
+|تريد أن تعود الحاوية دائمًا بعد أي توقف أو إعادة تشغيل للنظام|`always`|
+
+###### ما الذي أستخدمه في أغلب مشاريع DevOps؟
+
+في معظم مشاريع الإنتاج التي تُدار بـ Docker Compose (بدون Kubernetes)، ستجد غالبًا:
+
+```
+restart: unless-stopped
+```
+
+لأنه يحقق توازنًا جيدًا:
+
+- يعيد تشغيل الحاوية إذا تعطلت أو بعد إعادة تشغيل الخادم.
+- لكنه يحترم قرارك إذا أوقفت الحاوية يدويًا لأغراض الصيانة أو الاختبار.
 ---
 
 ## 8.6.2 Analogy Engine
@@ -3715,7 +3793,16 @@ Table
 
 ### 🔴 Production
 
-In production, never rely on `depends_on` for distributed system coordination. It's a single-host, single-startup construct. Use a proper init system or orchestrator that handles retries, backoff, and circuit breaking. Health checks in Compose map to Kubernetes `livenessProbe` and `readinessProbe`. The `livenessProbe` determines if a container should be restarted; the `readinessProbe` determines if it should receive traffic. In Compose, you only get a crude approximation of readiness. For production resilience, implement retry logic in your application code — don't depend on the infrastructure to sequence everything perfectly.
+- In production, never rely on `depends_on` for distributed system coordination. 
+- It's a single-host, single-startup construct. 
+- Use a proper init system or orchestrator that handles :
+	- retries, 
+	- backoff, 
+	- and circuit breaking. 
+- Health checks in Compose map to Kubernetes **`livenessProbe`** and **`readinessProbe`**. 
+- The **`livenessProbe`** determines if a container should be restarted; the **`readinessProbe`** determines if it should receive traffic. 
+- In Compose, you only get a crude approximation of readiness ==لن تحصل إلا على تقدير تقريبي تقريبي للاستعداد.==. 
+- For production resilience ==لضمان مرونة الإنتاج==, implement retry logic in your application code — don't depend on the infrastructure to sequence everything perfectly.
 
 ---
 
@@ -3961,23 +4048,27 @@ cd ~ && rm -rf ~/compose-health-lab
 ### 🟡 Mid-Level
 
 - **Q:** How do you make a service wait until its dependency is actually healthy?
-    
     - **A:** Add a `healthcheck` to the dependency, then use `depends_on: { condition: service_healthy }`.
         
 - **Q:** What is `service_completed_successfully` used for?
-    
     - **A:** For one-off initialization jobs (like database migrations) that must finish before the main application starts.
         
 
 ### 🔴 Senior
 
 - **Q:** Why shouldn't production systems rely solely on `depends_on` for service coordination?
-    
-    - **A:** `depends_on` is single-host, single-startup only. It doesn't handle runtime failures, retries, or distributed systems. Production should use application-level retry logic with exponential backoff, circuit breakers, and an orchestrator that handles health checks across the cluster.
+    - **A:** 
+	    - `depends_on` is single-host, single-startup only. 
+	    - It doesn't handle:
+		    - runtime failures, 
+		    - retries, 
+		    - or distributed systems. 
+		- Production should use application-level retry logic with exponential backoff, circuit breakers, and an orchestrator that handles health checks across the cluster.
         
 - **Q:** What's the difference between a Docker health check and a restart policy?
-    
-    - **A:** A health check determines if a container is healthy/ready. A restart policy determines what to do when a container exits. They are independent — an unhealthy container is not automatically restarted unless something else triggers it.
+    - **A:** A health check determines if a container is healthy/ready. 
+      A restart policy determines what to do when a container exits.
+       They are independent — an unhealthy container is not automatically restarted unless something else triggers it.
         
 
 ---
@@ -4058,11 +4149,23 @@ _Following the book's actual coverage._
 
 ### ⏱️ 30 Seconds
 
-> Docker Compose is for **development and single-node deployments**, not production clustering. However, you can use **multiple Compose files** (`compose.yaml` + `compose.prod.yaml`) to separate environments, **profiles** to toggle optional services, and **overrides** to change behavior without duplicating config. The book's bottom line: master Compose for dev, but migrate to Swarm or Kubernetes for real production.
+> Docker Compose is for **development and single-node deployments**, not production clustering. However, you can use 
+> 	- **multiple Compose files** (`compose.yaml` + `compose.prod.yaml`) to separate environments, 
+> 	- **profiles** to toggle optional services, 
+> 	- and **overrides** to change behavior without duplicating config. 
+> The book's bottom line: master Compose for dev, but migrate to Swarm or Kubernetes for real production.
 
 ### ⏱️ 5 Minutes
 
-> The Compose specification supports merging multiple YAML files, allowing you to maintain a base `compose.yaml` for development and override it with `compose.prod.yaml` for production-specific changes (replicas, resource limits, different environment variables). **Profiles** (introduced in Compose v1.28+) let you define optional services — like debug tools or one-off jobs — that only start when explicitly requested (`--profile debug`). The book also covers `extends` for sharing service definitions across files. Despite these features, the authors emphasize Compose's hard limits: single-host only, no built-in rolling updates, no auto-scaling, and no self-healing across nodes. For production, treat Compose as a development artifact that feeds into a real orchestrator.
+> - The Compose specification supports merging multiple YAML files, allowing you to maintain a base `compose.yaml` for development and override it with `compose.prod.yaml` for production-specific changes (replicas, resource limits, different environment variables). 
+> - **Profiles** (introduced in Compose v1.28+) let you define optional services — like debug tools or one-off jobs — that only start when explicitly requested (`--profile debug`). 
+> - The book also covers **`extends`** for sharing service definitions across files. 
+> - Despite these features ==على الرغم من هذه الميزات==, the authors emphasize Compose's hard limits: 
+> 	- single-host only, 
+> 	- no built-in rolling updates, 
+> 	- no auto-scaling, 
+> 	- and no self-healing across nodes. 
+> - For production, treat Compose as a development artifact that feeds into a real orchestrator.
 
 ### ⏱️ 30 Minutes (Full Breakdown)
 
@@ -4071,16 +4174,11 @@ _Following the book's actual coverage._
 Your `compose.yaml` works great on your laptop, but production needs:
 
 - Different environment variables
-    
 - No bind mounts (development code syncing)
-    
 - Resource limits
-    
 - No build contexts (pre-built registry images)
-    
 - Maybe fewer services (no local mail catcher or debug tools)
     
-
 You don't want to copy-paste the entire file. You want to **layer** changes.
 
 #### Multiple Compose Files (Overrides)
@@ -4162,9 +4260,7 @@ docker compose -f compose.yaml -f compose.prod.yaml up -d
 **Merge rules:**
 
 - Later files override earlier files
-    
 - Lists are **replaced**, not merged (unless you use YAML anchors or `!reset`)
-    
 - You can remove keys by setting them to `null` or using `!reset` (Compose v2+)
     
 
@@ -4219,9 +4315,7 @@ docker compose --profile debug up -d
 **Use cases:**
 
 - Debug sidecars (mailcatcher, adminer, portainer)
-    
 - One-off jobs (migrations, backups, seeders)
-    
 - Optional frontend/backend splits in monorepos
     
 
@@ -4280,12 +4374,443 @@ Use `docker compose -f compose.yaml -f compose.prod.yaml up` to layer production
 
 ### 🟡 Intermediate
 
-Understand merge behavior: later files override earlier ones. Lists are replaced, not appended. Use `!reset` or `null` to remove development-only keys (like `build:` or bind mounts) in production. Profiles are powerful for monorepos where different teams need different subsets of services. However, remember that even with overrides, Compose is still single-host.
+Understand merge behavior: 
+	- later files override earlier ones. 
+	- Lists are replaced, not appended. 
+	- Use `!reset` or `null` to remove development-only keys (like `build:` or bind mounts) in production. 
+	- Profiles are powerful for monorepos where different teams need different subsets of services. 
+However, remember that even with overrides, Compose is still single-host.
 
 ### 🔴 Production
 
-The book is explicit: **Do not run Compose in production expecting Kubernetes features.** Use Compose as a **contract** between dev and ops — the `compose.yaml` defines what the app needs, and the production platform (K8s, ECS, etc.) fulfills that contract. Tools like `kompose` convert Compose to Kubernetes YAML. Docker Swarm can natively deploy a Compose stack with `docker stack deploy`, but even Swarm is being deprecated in favor of Kubernetes. Your production pattern should be: dev runs `docker compose up`, CI builds and tests with Compose, production runs `kubectl apply`.
+- The book is explicit: **Do not run Compose in production expecting Kubernetes features.** Use Compose as a **contract** between dev and ops — the `compose.yaml` defines what the app needs, and the production platform (K8s, ECS, etc.) fulfills that contract. 
+- Tools like `kompose` convert Compose to Kubernetes YAML. 
+- Docker Swarm can natively deploy a Compose stack with `docker stack deploy`, but even Swarm is being deprecated in favor of Kubernetes. 
+- Your production pattern should be: 
+	- dev runs `docker compose up`, 
+	- CI builds and tests with Compose, 
+	- production runs `kubectl apply`.
 
+
+هذه الفقرة تتحدث عن **الدور الحقيقي لـ Docker Compose**، وهي من أهم الأفكار التي يجب أن يفهمها أي DevOps Engineer.
+
+---
+
+#### الفكرة الأساسية
+
+الكتاب يقول:
+
+> **لا تستخدم Docker Compose في الإنتاج (Production) وأنت تتوقع منه إمكانيات Kubernetes.**
+
+أي أن Compose ليس بديلًا لـ Kubernetes.
+
+---
+
+#### لماذا؟
+
+Docker Compose صُمم أساسًا لـ:
+
+- التطوير (Development)
+- الاختبارات (Testing)
+- تشغيل التطبيق محليًا
+
+وليس لإدارة مئات الحاويات على عشرات أو مئات الخوادم.
+
+---
+
+#### ماذا ينقص Compose مقارنة بـ Kubernetes؟
+
+مثلاً:
+
+Compose يستطيع تشغيل:
+
+```
+API
+Database
+Redis
+```
+
+لكن لا يستطيع إدارة أمور مثل:
+
+- Auto Scaling
+- Self Healing
+- Rolling Updates
+- Load Balancing بين عدة Nodes
+- توزيع الحاويات على عدة Servers
+- Service Discovery على مستوى Cluster
+- High Availability
+
+كل هذه وظائف Kubernetes.
+
+---
+
+#### إذًا ما وظيفة Compose؟
+
+الكتاب يقول:
+
+> استخدم Compose كـ **Contract** بين المطور (Developer) وفريق التشغيل (Ops).
+
+أي أن ملف:
+
+```
+compose.yaml
+```
+
+لا يمثل **كيفية تشغيل التطبيق في الإنتاج**،
+
+بل يمثل:
+
+> **ما الذي يحتاجه التطبيق لكي يعمل؟**
+
+---
+
+##### مثال
+
+لديك:
+
+```
+services:
+  api:
+    image: my-api
+    ports:
+      - "8080:8080"
+
+  db:
+    image: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+```
+
+هذا الملف يقول:
+
+التطبيق يحتاج إلى:
+
+- API
+- PostgreSQL
+- Volume
+- المنفذ 8080
+
+ولا يهم من سيحقق هذه المتطلبات.
+
+---
+
+#### من يحقق هذا الـ Contract؟
+
+في بيئة التطوير:
+
+```
+Developer
+
+↓
+
+docker compose up
+```
+
+Compose هو الذي ينشئ:
+
+```
+API
+
+DB
+
+Network
+
+Volumes
+```
+
+---
+
+أما في الإنتاج:
+
+قد يكون لديك Kubernetes.
+
+حينها لا تستخدم Compose لتشغيل التطبيق.
+
+بل تترجم نفس الفكرة إلى Kubernetes.
+
+فيصبح Kubernetes هو الذي يوفر:
+
+- الـ Pods
+- الـ Services
+- الـ Volumes
+- الـ Secrets
+
+---
+
+#### لماذا سماه Contract؟
+
+لأنه يشبه العقد بين طرفين.
+
+المطور يقول:
+
+> تطبيقي يحتاج:
+
+- PostgreSQL
+- Redis
+- منفذ 8080
+- Volume
+
+وفريق الـ Ops يقول:
+
+> حسنًا...
+
+سأوفرها على Kubernetes.
+
+---
+
+#### kompose
+
+يوجد برنامج اسمه:
+
+```
+kompose
+```
+
+وظيفته:
+
+تحويل:
+
+```
+compose.yaml
+```
+
+إلى
+
+```
+deployment.yaml
+
+service.yaml
+
+persistent-volume.yaml
+```
+
+الخاصة بـ Kubernetes.
+
+أي:
+
+```
+compose.yaml
+
+↓
+
+kompose
+
+↓
+
+Kubernetes YAML
+```
+
+هل هو مثالي؟
+
+لا.
+
+هو نقطة بداية فقط.
+
+بعدها غالبًا تحتاج إلى تعديل الملفات يدويًا.
+
+---
+
+#### Docker Swarm
+
+كان Docker يمتلك Orchestrator اسمه:
+
+```
+Docker Swarm
+```
+
+وكان بإمكانك تشغيل Compose عليه مباشرة:
+
+```
+docker stack deploy
+```
+
+بدل:
+
+```
+docker compose up
+```
+
+أي أن نفس ملف Compose تقريبًا يمكن تشغيله على Cluster.
+
+لكن...
+
+اليوم معظم الشركات اتجهت إلى:
+
+```
+Kubernetes
+```
+
+ولهذا أصبح Swarm قليل الاستخدام مقارنةً به، ولم يعد الخيار السائد للمشاريع الجديدة.
+
+---
+
+#### النمط الصحيح للإنتاج
+
+الكتاب يقترح هذا التسلسل:
+
+##### أثناء التطوير
+
+المطور يشغل المشروع:
+
+```
+docker compose up
+```
+
+ويختبر التطبيق.
+
+---
+
+##### أثناء CI
+
+GitHub Actions مثلًا:
+
+```
+Checkout
+
+↓
+
+docker compose build
+
+↓
+
+docker compose up
+
+↓
+
+Run Tests
+
+↓
+
+docker compose down
+```
+
+أي أن الـ CI يستخدم Compose أيضًا.
+
+---
+
+##### عند النشر
+
+لا يستخدم:
+
+```
+docker compose up
+```
+
+بل يستخدم Kubernetes.
+
+مثلاً:
+
+```
+kubectl apply -f deployment.yaml
+```
+
+أو:
+
+```
+helm upgrade
+```
+
+---
+
+#### لماذا هذه الطريقة ممتازة؟
+
+لأن المطور والـ CI يعملان بنفس البيئة تقريبًا.
+
+```
+Developer
+
+↓
+
+Compose
+```
+
+```
+CI
+
+↓
+
+Compose
+```
+
+ثم يأتي Kubernetes ويشغل نفس التطبيق لكن بطريقة مناسبة للإنتاج.
+
+---
+
+#### الشكل الكامل
+
+```
+Developer
+
+        │
+        ▼
+
+docker compose up
+
+        │
+
+Develop & Test
+
+        │
+        ▼
+
+Git Push
+
+        │
+        ▼
+
+GitHub Actions
+
+        │
+        ▼
+
+docker compose build
+
+docker compose up
+
+Run Tests
+
+        │
+        ▼
+
+Build Image
+
+        │
+        ▼
+
+Push Image Registry
+
+        │
+        ▼
+
+Kubernetes
+
+kubectl apply
+
+        │
+        ▼
+
+Pods
+
+Services
+
+Ingress
+
+Volumes
+
+Secrets
+```
+
+---
+
+##### الخلاصة
+
+لا تنظر إلى **Docker Compose** على أنه منصة إنتاج (Production Platform)، بل انظر إليه على أنه **وصفٌ لاحتياجات التطبيق** (Application Specification).
+
+في المشاريع الحديثة يكون النمط المعتاد هو:
+
+- **التطوير المحلي:** `docker compose up`
+- **الاختبارات في CI:** `docker compose up` ثم تشغيل الاختبارات
+- **الإنتاج:** نشر الصور المبنية إلى Kubernetes (أو منصة مشابهة مثل Amazon ECS) التي تتولى تحقيق نفس متطلبات التطبيق مع ميزات الإنتاج مثل التوسع، والتعافي الذاتي، والتحديثات التدريجية.
 ---
 
 ## 8.7.4 Hands-On Lab: Production Patterns
@@ -4546,11 +5071,9 @@ cd ~ && rm -rf ~/compose-prod-lab
 ### 🟡 Mid-Level
 
 - **Q:** What happens when two Compose files define the same service key?
-    
     - **A:** The later file overrides the earlier file. Lists are replaced, not merged.
         
 - **Q:** How would you remove a `build:` key in production using an override file?
-    
     - **A:** Set `build: !reset null` in the override file (Compose v2), or `build: null`.
         
 
