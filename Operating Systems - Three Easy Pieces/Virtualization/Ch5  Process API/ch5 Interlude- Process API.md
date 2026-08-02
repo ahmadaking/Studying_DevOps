@@ -1,5 +1,4 @@
-[Q]
-as a junior devops What will I gain from this chapter?
+# [Q] as a junior devops What will I gain from this chapter?
 
 [A]
 ## 1. Understanding Why Containers Work the Way They Do
@@ -143,9 +142,7 @@ Every time you run `docker run`, `kubectl exec`, or debug a stuck process, you'l
 في نظام UNIX، يتم هذا الأمر عبر "ثالوث" من استدعاءات النظام (System Calls):
 
 1. **`fork()`**: لولادة واستنساخ عملية جديدة.
-    
 2. **`exec()`**: لتحويل العملية المستنسخة إلى برنامج جديد.
-    
 3. **`wait()`**: لجعل الأب ينتظر ابنه حتى ينتهي من العمل.
     
 
@@ -255,7 +252,7 @@ plain
 
 > 💡 **ملحوظة هندسية:** على الرغم من أن الابن استنسخ مساحة الذاكرة (Address space)، والمسجلات (Registers)، ومؤشر البرنامج (PC)، إلا أن النواة غيّرت له فقط القيمة العائدة لكي يتمكن المطور من كتابة كود يفصل بين سلوك الأب وسلوك الابن بسهولة.
 
-## he Key Properties of `fork()`
+## The Key Properties of `fork()`
 
 Table
 

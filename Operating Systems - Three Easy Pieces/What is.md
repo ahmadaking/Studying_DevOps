@@ -1,5 +1,7 @@
 [Online devided Book](https://pages.cs.wisc.edu/~remzi/OSTEP/)
 
+![[Screenshot 2026-07-31 at 4.35.37 AM.png]]
+
 اختر **الإصدار الأحدث المتاح، أي v1.10**.
 
 السبب ليس أن هناك اختلافًا جذريًا في المفاهيم الأساسية (Processes, Threads, Virtual Memory, Scheduling)، فهذه لم تتغير. لكن الإصدارات الأحدث من كتاب Operating Systems: Three Easy Pieces تحتوي عادةً على:

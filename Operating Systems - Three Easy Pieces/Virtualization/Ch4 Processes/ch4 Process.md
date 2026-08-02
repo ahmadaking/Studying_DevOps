@@ -5,16 +5,18 @@
 - **The Core Challenge**: How to provide the illusion of many CPUs when only a few physical CPUs exist? The OS solves this by **virtualizing the CPU** through **time sharing**—rapidly switching between processes so each gets a turn. This lets users run many concurrent processes without worrying about CPU availability, though sharing may reduce individual performance.
     
 - **Two Key Components for CPU Virtualization**:
-    
-    - **Mechanisms** (low-level machinery): The concrete methods/protocols that implement functionality. Example: **context switch**, which allows the OS to stop one program and start another on a CPU.
+    - **Mechanisms** (low-level machinery): 
+      The concrete methods/protocols that implement functionality. 
+      Example: **context switch**, which allows the OS to stop one program and start another on a CPU.
         
-    - **Policies** (high-level intelligence): Algorithms for making OS decisions. Example: a **scheduling policy** decides which program to run next, using:
+    - **Policies** (high-level intelligence): 
+      Algorithms for making OS decisions. 
+      Example: a **scheduling policy** decides which program to run next, using:
 	    - historical data, 
 	    - workload knowledge, 
 	    - and performance goals (e.g., interactive performance vs. throughput).
         
 - **Time Sharing vs. Space Sharing**:
-    
     - **Time sharing**: A resource is used alternately by different entities for short periods (e.g., CPU, network link).
         
     - **Space sharing**: A resource is divided physically among users (e.g., disk blocks assigned to files remain dedicated until freed).
@@ -26,12 +28,13 @@
     في أي لحظة زمنية، يمكننا تلخيص عملية ما من خلال حصر مختلف أجزاء النظام التي تصل إليها أو تؤثر فيها أثناء تنفيذها.
     
 - **Machine State**: To understand what constitutes a process, one must identify what parts of the machine the program can read or update while running:
-    - **Memory**: Instructions and the data the program reads/writes reside in memory. The memory the process can address (its **address space**) is part of the process.
+    - **Memory**: 
+	    - Instructions and the data the program reads/writes reside in memory. 
+	    - The memory the process can address (its **address space**) is part of the process.
         
     - **Registers**: Many instructions explicitly read or update registers, so they are important to execution.
         
     - **Special Registers**:
-        
         - The **program counter (PC)** or **instruction pointer (IP)** indicates the next instruction to execute.
             
         - The **stack pointer** and associated **frame pointer** manage the stack for function parameters, local variables, and return addresses.
@@ -50,7 +53,7 @@
 
 
 
-## 4.2 **Process API**
+## 4.2 **Process API** (Application Programming Interface)
 
 The OS must provide a standard interface for managing processes. These core operations are available in some form on any modern operating system:
 
@@ -60,9 +63,11 @@ The OS must provide a standard interface for managing processes. These core oper
     
 - **Wait**: An interface to pause execution until a process stops running.
     
-- **Miscellaneous Control**: Additional controls beyond kill and wait, such as **suspend** (temporarily stop a process from running) and **resume** (continue a stopped process).
+- **Miscellaneous Control** ==التحكم المتنوع==: Additional controls beyond kill and wait, such as **suspend** (temporarily stop a process from running) and **resume** (continue a stopped process).
     
 - **Status**: Interfaces to retrieve information about a process, such as how long it has run or what state it is currently in.
+
+![[Screenshot 2026-07-31 at 5.04.55 AM.png]]
 
 
 ![[Screenshot 2026-06-02 at 12.17.24 PM.png|376]]
@@ -75,17 +80,25 @@ The OS must provide a standard interface for managing processes. These core oper
 
 The OS transforms a program on disk into a running process through several steps:
 
-1. **Load Code and Static Data**: The OS reads the program's code and static data (e.g., initialized variables) from disk into the process's address space in memory.
+1. **Load Code and Static Data**: 
+   The OS reads the program's code and static data (e.g., initialized variables) from disk into the process's address space in memory.
     - _Early/simple systems_: Load eagerly—all at once before execution.
     - _Modern systems_: Load lazily—pieces of code and data are brought into memory only as needed during execution (relies on paging and swapping).
         
-2. **Allocate and Initialize the Stack**: The OS allocates memory for the program's runtime stack, used for *local variables*, *function parameters*, and *return addresses*. It also initializes the stack with arguments for `main()`, specifically `argc` and the `argv` array.
+2. **Allocate and Initialize the Stack**: 
+   The OS allocates memory for the program's runtime stack, used for *local variables*, *function parameters*, and *return addresses*. 
+   It also initializes the stack with arguments for `main()`, specifically `argc` and the `argv` array.
     
-3. **Allocate the Heap**: The OS may allocate initial memory for the heap, which is used for dynamically allocated data (via `malloc()`/`free()`). The heap starts small and grows as the program requests more memory.
+3. **Allocate the Heap**: 
+   The OS may allocate initial memory for the heap, which is used for dynamically allocated data (via `malloc()`/`free()`). 
+   The heap starts small and grows as the program requests more memory.
     
-4. **I/O Initialization**: The OS performs setup related to input/output. For example, in UNIX systems, each process by default has three open file descriptors for standard input, output, and error.
+4. **I/O Initialization**: 
+   The OS performs setup related to input/output. 
+   For example, in UNIX systems, each process by default has three open file descriptors for standard input, output, and error.
     
-5. **Start Execution**: Finally, the OS transfers control to the program by jumping to the entry point, `main()`, causing the program to begin execution.
+5. **Start Execution**: 
+   Finally, the OS transfers control to the program by jumping to the entry point, `main()`, causing the program to begin execution.
 
 
 ## 4.4 **Process States**
@@ -126,9 +139,7 @@ Two processes run, each using only the CPU with no I/O. Process0 runs to complet
 ![[Screenshot 2026-06-02 at 12.39.49 PM.png|406]]
 
 **OS Scheduling Decisions**
-
 Even in these simple examples, the OS must make key decisions:
-
 - It chooses to run Process1 while Process0 is blocked, improving resource utilization by keeping the CPU busy.
 - It chooses not to switch back to Process0 immediately when its I/O completes (whether this is optimal depends on policy).
 - These decisions are made by the **OS scheduler**, which is discussed in later chapters.
@@ -136,7 +147,8 @@ Even in these simple examples, the OS must make key decisions:
 
 ## 4.5 **Data Structures**
 
-- The OS is a program that uses **key data structures** to track information. To track process states, it maintains:
+- The OS is a program that uses **key data structures** to track information. 
+  To track process states, it maintains:
     
     1. A **process list** (or **task list**) for all ready processes.
     2. **Information tracking** which process is currently running.
@@ -144,12 +156,16 @@ Even in these simple examples, the OS must make key decisions:
 
 - **xv6 Kernel Example** (Figure 4.5): Real operating systems like Linux, Mac OS X, and Windows maintain similar but more complex process structures.
     
-- **Register Context**: The OS tracks the contents of a stopped process's registers. When a process stops, its registers are *saved to memory*; restoring them back into the physical registers allows the OS to resume the process. This technique is known as a **context switch**.
+- **Register Context**: 
+	  - The OS tracks the contents of a **stopped** process's registers. 
+	  - When a process stops, its registers are *saved to memory*; restoring them back into the physical registers allows the OS to resume the process. 
+	  - This technique is known as a **context switch**.
     
 - **Additional Process States** beyond running, ready, and blocked:
-    
     - **Initial state**: The process is being created.
-    - **Final / Zombie state**: The process has exited but has not yet been cleaned up. This state allows the parent process (the one that created it) to examine the child's **return code** to determine if it succeeded (usually returns zero in UNIX-based systems) or failed (non-zero). The parent then calls `wait()` to wait for the child's completion and to signal the OS that it can clean up the data structures for the now-extinct process.
+    - **Final / Zombie state**: 
+	    - The process has exited but has not yet been cleaned up. 
+		- This state allows the parent process (the one that created it) to examine the child's **return code** to determine if it succeeded (usually returns zero in UNIX-based systems) or failed (non-zero). The parent then calls `wait()` to wait for the child's completion and to signal the OS that it can clean up the data structures for the now-extinct process.
         
 
 >**Aside: The Process List**
@@ -161,6 +177,203 @@ Even in these simple examples, the OS must make key decisions:
 > Each entry is found in what is sometimes called a **process control block (PCB)**, which is really just a structure that contains information about a specific process.
 
 
+> From another source:
+
+In an operating system, **data structures for processes** are the internal structures the OS uses to **store, organize, and manage information about processes**. Without these data structures, the OS would not know:
+
+- Which processes exist.
+- Which process is currently running.
+- Which processes are waiting.
+- How much memory each process owns.
+- Which files or resources a process is using.
+
+Here are the most important ones:
+
+### 1. Process Control Block (PCB) ⭐ (Most Important)
+
+The **PCB** is the primary data structure that represents a process.
+
+Every process has exactly **one PCB**.
+
+```
++--------------------------+
+| Process Control Block    |
++--------------------------+
+| Process ID (PID)         |
+| Process State            |
+| Program Counter          |
+| CPU Registers            |
+| Scheduling Information   |
+| Memory Information       |
+| Open Files               |
+| Accounting Information   |
++--------------------------+
+```
+
+Typical fields include:
+
+- **PID** – unique process identifier.
+- **State** – Running, Ready, Waiting, etc.
+- **Program Counter** – next instruction to execute.
+- **CPU Registers** – saved during a context switch.
+- **Memory Management Info** – page table, segment table, memory limits.
+- **Scheduling Info** – priority, CPU time.
+- **I/O Status** – open files, devices.
+- **Accounting Info** – CPU usage, user ID.
+
+The PCB allows the OS to stop one process and later resume it exactly where it left off.
+
+---
+
+### 2. Process Table
+
+The OS stores all PCBs in a **process table**.
+
+```
+Process Table
+
++-------+-------+-------+-------+
+| PCB1  | PCB2  | PCB3  | PCB4  |
++-------+-------+-------+-------+
+```
+
+The kernel uses this table to quickly find any process.
+
+---
+
+### 3. Ready Queue
+
+Processes that are **ready to run** but are waiting for CPU time are placed in the **ready queue**.
+
+```
+Ready Queue
+
++------+    +------+    +------+
+| P3   | -> | P7   | -> | P9   |
++------+    +------+    +------+
+```
+
+The CPU scheduler selects the next process from this queue.
+
+---
+
+### 4. Waiting (Blocked) Queues
+
+Processes waiting for an event (disk I/O, keyboard input, network packet, etc.) are stored in waiting queues.
+
+Example:
+
+```
+Disk Queue
+
+P2 -> P5 -> P8
+
+Printer Queue
+
+P4 -> P10
+```
+
+When the event finishes, the process moves back to the ready queue.
+
+---
+
+### 5. Job Queue
+
+Some operating systems maintain a **job queue**, which contains all submitted processes in the system.
+
+```
+Job Queue
+
+P1
+P2
+P3
+P4
+```
+
+As memory becomes available, jobs move into the ready queue.
+
+---
+
+### 6. Thread Control Block (TCB)
+
+If a process has multiple threads, each thread has its own **Thread Control Block**.
+
+```
+Process
+
+PCB
+ |
+ +-- TCB 1
+ +-- TCB 2
+ +-- TCB 3
+```
+
+The PCB stores process-wide information, while each TCB stores thread-specific information such as:
+
+- Thread ID
+- Registers
+- Stack pointer
+- Thread state
+
+---
+
+### 7. Memory Management Structures
+
+The OS also maintains data structures describing a process's memory.
+
+Examples:
+
+- **Page Table**
+- **Segment Table**
+- **Virtual Memory Areas (VMAs)**
+
+Example:
+
+```
+Process
+
+PCB
+ |
+ +--> Page Table
+        |
+        +--> Frame 5
+        +--> Frame 19
+        +--> Frame 27
+```
+
+These structures translate virtual addresses to physical memory.
+
+---
+
+### 8. Open File Table
+
+Each process keeps track of the files it has opened.
+
+```
+PCB
+ |
+ +--> File Descriptor Table
+
+0 -> stdin
+1 -> stdout
+2 -> stderr
+3 -> notes.txt
+4 -> database.db
+```
+
+---
+
+### How these structures work together
+
+Suppose you start Google Chrome:
+
+1. The OS creates a **PCB**.
+2. It inserts the PCB into the **process table**.
+3. It places the process in the **ready queue**.
+4. The scheduler selects it to run.
+5. If Chrome requests disk data, it moves to a **waiting queue**.
+6. When the disk finishes, it returns to the **ready queue**.
+7. During every context switch, the CPU state is saved in the PCB.
 
 ------
 ----
@@ -168,7 +381,7 @@ Even in these simple examples, the OS must make key decisions:
 
 
 
-## From another resource:
+> From another resource:
 
 # شرح مكونات العملية (Process) وخصائصها
 
