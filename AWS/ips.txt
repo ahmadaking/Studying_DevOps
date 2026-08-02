@@ -1,0 +1,3 @@
+swarm-manager : 13.51.254.233
+swarm-worker1 : 16.192.149.101
+swarm-worker2 : 13.63.171.113

@@ -1,5 +1,8 @@
-[# AWS Solutions Architect Associate Certification (SAA-C03) – Full Course to PASS the Exam](https://www.youtube.com/watch?v=c3Cn4xYfxJY)
-[# AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!](https://www.youtube.com/watch?v=7HKot-brXFE)
+[AWS Solutions Architect Associate Certification (SAA-C03) – Full Course to PASS the Exam](https://www.youtube.com/watch?v=c3Cn4xYfxJY)
+[AWS Solutions Architect Professional (SAP-C02) - devided](https://www.exampro.co/sap-c02)
+
+
+[AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!](https://www.youtube.com/watch?v=7HKot-brXFE)
 
 
 ----
