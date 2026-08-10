@@ -1,7 +1,7 @@
 
 ## 1️⃣ **The Separation of Concerns**
 
-### What Does "Separation of Concerns" Mean?
+### What Does "Separation of Concerns" ==فصل الاهتمامات== Mean?
 
 In the context of Docker Compose, **Separation of Concerns** means each compose file has a **single, clear responsibility**:
 
@@ -42,13 +42,13 @@ services:
 ```
 ### Why This Matters
 
-|Aspect|Without Separation|With Separation|
-|---|---|---|
-|**Maintainability**|🔴 One giant file|🟢 Clean, focused files|
-|**Readability**|🔴 Hard to find settings|🟢 Clear purpose|
-|**Reusability**|🔴 Duplicate configs|🟢 Share base config|
-|**Environment Support**|🔴 Separate files per env|🟢 Extend base + override|
-|**Testing**|🔴 Test entire config|🟢 Test specific overrides|
+| Aspect                  | Without Separation        | With Separation            |
+| ----------------------- | ------------------------- | -------------------------- |
+| **Maintainability**     | 🔴 One giant file         | 🟢 Clean, focused files    |
+| **Readability**         | 🔴 Hard to find settings  | 🟢 Clear purpose           |
+| **Reusability**         | 🔴 Duplicate configs      | 🟢 Share base config       |
+| **Environment Support** | 🔴 Separate files per env | 🟢 Extend base + override  |
+| **Testing**             | 🔴 Test entire config     | 🟢 Test specific overrides |
 
 ---
 
