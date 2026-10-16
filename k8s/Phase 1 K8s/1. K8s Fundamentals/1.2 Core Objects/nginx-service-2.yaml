@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: web-app                  # 4. Service routes traffic ONLY to Pods with this label
+  ports:
+  - protocol: TCP
+    port: 80                    # 5. External door exposed to the cluster/world
+    targetPort: 8080            # 6. Internal door where the traffic is sent (matches containerPort)

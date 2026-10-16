@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  labels:
+    tier: management-group           # ❌ Service IGNORES
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-app                  # 1. Deployment looks for Pods with this label
+  template:
+    metadata:
+      labels:
+        app: web-app                # 2. The Pods are born wearing this label "name tag"
+    spec:
+      containers:
+      - name: web-container
+        image: nginx:1.19
+        ports:
+        - containerPort: 8080       # 3. The app inside the container listens on door 8080

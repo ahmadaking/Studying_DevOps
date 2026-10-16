@@ -1,3 +1,5 @@
+
+
 ## **The Process: A Fundamental OS Abstraction**
 
 - **Definition**: A process is a running program. The program itself is inert—it sits on disk as instructions and static data. The OS brings it to life by loading and executing it.
