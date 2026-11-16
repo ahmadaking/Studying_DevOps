@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+# this is a legacy version of ReplicationController, which is deprecated in favor of Deployment
+# best practice is to use ReplicaSet instead of ReplicationController
+# ReplicationController manage only Pods, created by it, while Deployment manage existing ReplicaSets and Pods or create new ReplicaSets and Pods
+kind: ReplicaSet
+metadata:
+  name: nginx-rs
+  labels:
+    env: demo
+spec:
+  template:
+  # Pod template is used to create the Pods managed by this ReplicationController
+    metadata:
+      labels:
+        env: demo
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable
+          ports:
+            - containerPort: 80
+  replicas: 5
+  selector:
+    matchLabels:
+      env: demo

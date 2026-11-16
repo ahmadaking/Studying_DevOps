@@ -24,15 +24,17 @@ Cluster administrators need to be able to offer a variety of `PersistentVolumes`
 
 See the [detailed walkthrough with working examples](https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/).
 
-## 2. Lifecycle of a volume and claim[](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#lifecycle-of-a-volume-and-claim)
+## 2. Lifecycle of a volume and claim [Source](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#lifecycle-of-a-volume-and-claim)
+
+See: ![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Kubernetes Storage - Full in Arabic#3. أنواع الـ Volumes بالتفصيل|Volumes Types]]
 
 - PVs are **resources** in the cluster. 
 - PVCs are **requests** for those resources and also act as claim checks to the resource ==تعمل بمثابة مؤشرات للتحقق من استحقاق المورد.==. 
 
 The interaction between PVs and PVCs follows this lifecycle:
 
-### 2.1 Provisioning[](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#provisioning)
-
+### 2.1 Provisioning[Source](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#provisioning)
+See: ![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Termenologies#2. Provisioning|Termenologies]]
 There are two ways PVs may be provisioned: **statically** or **dynamically**.
 
 #### 2.1.1 Static[](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#static)
@@ -43,11 +45,12 @@ They exist in the Kubernetes API and are available for consumption.
 
 #### 2.1.2 Dynamic[](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#dynamic)
 
-When none of the static PVs the administrator created match a user's `PersistentVolumeClaim`, the cluster may try to dynamically provision a volume specially for the PVC. 
-This provisioning is based on `StorageClasses`: the PVC must request a [storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/) and the **administrator must have created and configured that class** for dynamic provisioning to occur. Claims that request the class `""` effectively disable dynamic provisioning for themselves.
+- When none of the static PVs the administrator created match a user's `PersistentVolumeClaim`, the cluster may try to dynamically provision a volume specially for the PVC. 
+- This provisioning is based on `StorageClasses`: the PVC must request a [storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/) and the **administrator must have created and configured that class** for dynamic provisioning to occur. 
+- Claims that request the class `""` effectively disable dynamic provisioning for themselves.
 
-To enable dynamic storage provisioning based on storage class, the **cluster administrator needs to enable** the **`DefaultStorageClass`** [admission controller](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#defaultstorageclass) on the API server. 
-This can be done, for example, by ensuring that `DefaultStorageClass` is among the comma-delimited, ordered list of values for the `--enable-admission-plugins` flag of the API server component. For more information on API server command-line flags, check [kube-apiserver](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/) documentation.
+- To enable dynamic storage provisioning based on storage class, the **cluster administrator needs to enable** the **`DefaultStorageClass`** [admission controller](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/#defaultstorageclass) on the API server. 
+- This can be done, for example, by ensuring that `DefaultStorageClass` is among the comma-delimited, ordered list of values for the `--enable-admission-plugins` flag of the API server component. For more information on API server command-line flags, check [kube-apiserver](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/) documentation.
 
 ### 2.2 Binding==الربط==[](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#binding)
 

@@ -18,7 +18,7 @@
 
 ## Storage
 
-- [[Volumes]]
+- [[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Volumes]]
 - [[PV]]
 - [[PVC]]
 - [[StorageClass]]

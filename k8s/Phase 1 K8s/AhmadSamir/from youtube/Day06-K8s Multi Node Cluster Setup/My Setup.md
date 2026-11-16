@@ -1,0 +1,1 @@
+![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/from youtube/Day06-K8s Multi Node Cluster Setup/Screenshot 2026-10-19 at 8.05.43 AM.png]]

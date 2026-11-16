@@ -37,7 +37,7 @@ spec:
         image: my-image:latest
 ```
 
-![[Studying_DevOps/k8s/Phase 1 K8s/Ahmadmohey/Deployment/Screenshot 2026-10-14 at 6.55.40 PM.png]]
+![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Screenshot 2026-10-14 at 6.55.40 PM.png]]
 
 # 2. Recreate Deployment Strategy
 
@@ -47,7 +47,7 @@ spec:
 - ****Simplicity:**** The most straightforward strategy to manage, as it avoids the complexity of backward compatibility or traffic splitting between different versions.
 
 
-![[Studying_DevOps/k8s/Phase 1 K8s/Ahmadmohey/Deployment/Screenshot 2026-10-14 at 6.58.02 PM.png]]
+![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Screenshot 2026-10-14 at 6.58.02 PM.png]]
 
 The following YAML can be used to implement this kind of deployment:
 

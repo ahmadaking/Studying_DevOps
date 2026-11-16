@@ -207,7 +207,7 @@ volumes:
 خلينا نفترض إنك بتشغّل PostgreSQL أو Odoo على Kubernetes. قاعدة البيانات محتاجة بياناتها تفضل موجودة حتى لو الـ Pod اتدمر واتعمل واحد جديد.
 
 هنا بيظهر عندنا 3 موارد أساسية:
-![[Studying_DevOps/k8s/Phase 1 K8s/Ahmadmohey/Storage in K8s/Screenshot 2026-10-16 at 8.23.38 PM.png]]
+![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-16 at 8.23.38 PM.png]]
 
 الـ PV والـ PVC بيفصلوا بين تفاصيل توفير التخزين وبين احتياج التطبيق له.
 
@@ -345,7 +345,7 @@ Kubernetes
 بدل ما يكون Kubernetes محتاج كود خاص لكل Storage Provider، الـ CSI بيوفر Interface قياسي يسمح للـ Storage Driver بتنفيذ العمليات المطلوبة.
 
 
-![[Studying_DevOps/k8s/Phase 1 K8s/Ahmadmohey/Storage in K8s/Screenshot 2026-10-16 at 8.25.05 PM.png]]
+![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-16 at 8.25.05 PM.png]]
 
 الـ CSI Driver ممكن يحتوي على مكونات بتتعامل مع الـ Control Plane ومكونات بتشتغل على الـ Nodes. مش كل Driver بيدعم كل العمليات؛ الدعم بيعتمد على الـ Driver والـ Storage Backend.
 
