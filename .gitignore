@@ -1,7 +1,16 @@
 # OS and Editor Files
-.DS_Store
-Thumbs.db
 .vscode/
 .idea/
 .Dockerfile.swp
 aws-devops.pem
+# تجاهل ملفات النظام والمحرر
+.DS_Store
+Thumbs.db
+
+# تجاهل ذاكرة التخزين المؤقت والملفات المؤقتة لـ Obsidian
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.trash/
+
+# تأكد من عدم وجود سطر مثل: attachments/ أو *.png هنا

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+spec:
+  containers:
+  - name: mycontainer
+    image: nginx
+    env:
+      - name: MY_DB_HOST
+        valueFrom:
+          configMapKeyRef:
+            name: host-config
+            key: db_host
+    envFrom:
+      - configMapRef:
+          name: app-config
