@@ -124,7 +124,7 @@
 
 إليك كيف يأتي هذا المفهوم في امتحانات **AWS Certified Cloud Practitioner** و **Solutions Architect**:
 
->[!question] **السؤال الأول: (مستوى Cloud Practitioner)**
+>[!WARNING] **السؤال الأول: (مستوى Cloud Practitioner)**
 **An e-commerce business requires that in the event of a system failure, no more than 15 minutes of transactional data should be lost. Which business continuity metric describes this requirement?**
 >- **A)** Recovery Time Objective (RTO)
 >- **B)** Recovery Point Objective (RPO)
@@ -136,7 +136,7 @@
 > 
 > **السبب:** السؤال يتحدث عن **خسارة البيانات بالزمن (data loss)** $\rightarrow$ هذا هو RPO مباشرة.
 
->[!question] **السؤال الثاني: (مستوى Solutions Architect - سيناريو معمارية)**
+>[!WARNING] **السؤال الثاني: (مستوى Solutions Architect - سيناريو معمارية)**
 **A company is designing a disaster recovery strategy for a critical application. The application must be back online within 10 minutes after an outage occurs, and the company can tolerate a maximum data loss of up to 5 minutes.**
 >
 >**How should the Solutions Architect define the RTO and RPO for this strategy?**
