@@ -184,7 +184,7 @@ spec:
 
 **ماذا يحدث في الكيرنل؟** عندما يتنافس التطبيقان على نفس المعالج، المجدولة تُعطي تطبيق الفواتير **20 ضعف الوقت** الذي تعطيه لتطبيق التقارير تلقائياً (تزامناً مع القاعدة 1 والقاعدة 2 في MLFQ)!
 
-- [[Studying_DevOps/Operating Systems - Three Easy Pieces/Virtualization/Ch8 Multi-level Feedback/ch8 Related Reads#[Q1.] cpu limits Vs cpu request in K8s & Docker|[Q1.] cpu limits Vs cpu request in K8s]]
+- [](ch8%20Related%20Reads.md#[Q1.]%20cpu%20limits%20Vs%20cpu%20request%20in%20K8s%20&%20Docker|[Q1.]%20cpu%20limits%20Vs%20cpu%20request%20in%20K8s)
 ### [Q2.1] انت تقصد cpu: "2" , فكل ما الرقم يكون اصغر ياخد اهمية اعلى؟
 
 **لا، العكس هو الصحيح تماماً!**
@@ -233,11 +233,11 @@ $$1024 \text{ Shares} = 1.0 \text{ CPU Core (1000m)}$$
     إجمالي الأسهم=2048+102=2150 سهم
     
 2. **نسبة الشخص الأول (تطبيق الفواتير):**
-![[Attachment/IMG-20260802150910596.png]]
+![IMG-20260802150910596](Attachment/IMG-20260802150910596.png)
     
 3. **نسبة الشخص الثاني (تطبيق التقارير):**
 
-    ![[Attachment/IMG-20260802150920931.png]]
+    ![IMG-20260802150920931](Attachment/IMG-20260802150920931.png)
 
 ### ⚙️ كيف يطبق الكيرنل (Linux CFS Scheduler) هذه المعادلة؟
 

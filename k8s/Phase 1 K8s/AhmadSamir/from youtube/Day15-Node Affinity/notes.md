@@ -1,4 +1,4 @@
-![[Attachment/IMG-20261113210604558.png]]
+![IMG-20261113210604558](Attachment/IMG-20261113210604558.png)
 # 1. Taints and Tolerations limitations that led to Affinity
 
 سؤالك مهم؛ لأن فهم العلاقة بين Taints & Tolerations و Node Affinity هو اللي هيخليك تفهم ليه Kubernetes عنده أكتر من آلية للتحكم في الـ Scheduling.
@@ -312,7 +312,7 @@ schedulerName: foo-scheduler
 
 يعني لازم الشرطين يتحققوا مع بعض.
 
-![[Attachment/IMG-20261113203359469.png]]
+![IMG-20261113203359469](Attachment/IMG-20261113203359469.png)
 ### 4. نقطة مهمة في النص
 
 الوثائق بتقول:
@@ -385,7 +385,7 @@ schedulerName: foo-scheduler
 
 مثال:
 
-![[Attachment/IMG-20261113203638368.png]]
+![IMG-20261113203638368](Attachment/IMG-20261113203638368.png)
 
 الـ Frontend ممكن تستخدم:
 
@@ -418,7 +418,7 @@ affinity:
 
 [The Power of Spreading: Kubernetes Pod Anti-Affinity Sample Use Cases and Demo](https://images.openai.com/static-rsc-4/E-k7ylyhKnhm-CL3KPO0m46gK012BAGBY74R0fSepgjDLIfz6Qo9cOyAvs0YharFF90ElmB11OeciGhQ2JBy2XOaphx2ZSwm_YQpTMwm1Z7Ap1uweELIqCYTJhEXsUJNSFsmqGvhfS_esQZB4sugsR4ecCTBOW7C-YqiulsMkho?purpose=inline)
 
-![[Attachment/IMG-20261113203740519.png]]
+![IMG-20261113203740519](Attachment/IMG-20261113203740519.png)
 
 ممكن تستخدم:
 
@@ -481,7 +481,7 @@ topologyKey: topology.kubernetes.io/zone
 مثال عملي:
 
 عندك 3 Nodes:
-![[Attachment/IMG-20261113203824242.png]]
+![IMG-20261113203824242](Attachment/IMG-20261113203824242.png)
 
 - مع `topologyKey: kubernetes.io/hostname`، الـ Pod ممكن تتجمع مع Backend على نفس الـ Node.
     
@@ -572,7 +572,7 @@ schedulerName: foo-scheduler
 
 ## اختبر فهمك
 
-![[Attachment/IMG-20261113205449767.png]]
+![IMG-20261113205449767](Attachment/IMG-20261113205449767.png)
 
 
 أنصحك تركز في اللاب القادم على `podAntiAffinity`؛ لأنه من أكثر المفاهيم اللي بتوضح الفرق بين اختيار الـ Node بناءً على خصائصها، واختيارها بناءً على الـ Pods الموجودة عليها بالفعل.
@@ -612,7 +612,7 @@ affinity:
 الـ Scheduler هيعمل Filtering للـ Nodes:
 
 
-![[Attachment/IMG-20261113210047229.png]]
+![IMG-20261113210047229](Attachment/IMG-20261113210047229.png)
 
 الـ Scheduler مش هيختار Node B حتى لو مواردها أفضل.
 
@@ -652,7 +652,7 @@ affinity:
 بدلًا من ذلك، هيحسب Scores للـ Nodes، ويعطي أولوية للـ Nodes اللي تحقق التفضيل.
 
 
-![[Attachment/IMG-20261113210214577.png]]
+![IMG-20261113210214577](Attachment/IMG-20261113210214577.png)
 
 
 الأرقام للتوضيح فقط وليست نتائج فعلية من Kubernetes.
@@ -731,7 +731,7 @@ podAntiAffinity:
         topologyKey: kubernetes.io/hostname
 ```
 
-![[Attachment/IMG-20261113210636381.png]]
+![IMG-20261113210636381](Attachment/IMG-20261113210636381.png)
 
 >[!Question]
 >يعنى هيتجاهل الpreffered ولن يتجاهل الrequired for existing pods?
@@ -792,7 +792,7 @@ podAntiAffinity:
 
 بدل ما تخلط كل الـ Pods والـ Services مع بعضها، تعمل Namespace لكل بيئة:
 
-![[Attachment/IMG-20261114220801180.png]]
+![IMG-20261114220801180](Attachment/IMG-20261114220801180.png)
 
 ## 2. إيه الموارد اللي ممكن تكون داخل Namespace؟
 

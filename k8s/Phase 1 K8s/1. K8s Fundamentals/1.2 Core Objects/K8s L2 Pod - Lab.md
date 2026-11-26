@@ -51,7 +51,7 @@ Minikube doesn’t install the CLI tool, but it does create its configuration fi
 
 The architecture of the system, which is shown in the next figure, is practically identical to the one in Docker Desktop.
 
-![[Attachment/IMG-20260914171820420.png]]
+![IMG-20260914171820420](Attachment/IMG-20260914171820420.png)
 The Control Plane components run in containers in the VM or directly in your host OS if you used the `--vm-driver none` option to create the cluster. 
 The `Kubelet` runs directly in the VM’s or your host’s operating system. It runs the applications you deploy in the cluster via the Docker Daemon.
 
@@ -118,7 +118,7 @@ CONTAINER ID   IMAGE                                 COMMAND                  CR
  An alternative to Minikube, although not as mature, is _kind_ (Kubernetes-in-Docker). Instead of running Kubernetes in a virtual machine or directly on the host, kind runs each Kubernetes cluster node inside a container. 
 Unlike Minikube, this allows it to create ***multi-node clusters*** by starting several containers. The actual application containers that you deploy to Kubernetes then run within these node containers. The system is shown in the next figure.
 
-![[Attachment/IMG-20260914203026131.png]]
+![IMG-20260914203026131](Attachment/IMG-20260914203026131.png)
 
 > [!quote]
  In the previous chapter I mentioned that a process that runs in a container actually runs in the host OS. This means that when you run Kubernetes using kind, all Kubernetes components run in your host OS. The applications you deploy to the Kubernetes cluster also run in your host OS. 
@@ -314,7 +314,7 @@ You’ve specified three things here:
 	- processes, 
 	- network interfaces 
 	- and other resources.
-- Containers that are part of the same pod think that they’re the only ones running on the computer. They don’t see the processes of any other pod, even if located on the same node.![[Attachment/IMG-20260914211149724.png]]
+- Containers that are part of the same pod think that they’re the only ones running on the computer. They don’t see the processes of any other pod, even if located on the same node.![IMG-20260914211149724](Attachment/IMG-20260914211149724.png)
 
 ### LISTING PODS
 
@@ -407,14 +407,14 @@ Events:
 ```
 
 ### UNDERSTANDING WHAT HAPPENS BEHIND THE SCENES
-![[Attachment/IMG-20260914212139523.png]]
+![IMG-20260914212139523](Attachment/IMG-20260914212139523.png)
 
 
 
 # Deployment
 ## Creating Deployment
 
-![[Studying_DevOps/k8s/Phase 1 K8s/1. K8s Fundamentals/1.2 Core Objects/Q & Ans#1.3.5 creating deployment|Q & Ans]]
+![](Q%20&%20Ans.md#1.3.5%20creating%20deployment|Q%20&%20Ans)
 
 
 ## Debugging Pods
@@ -505,7 +505,7 @@ node-lab                      1/1     Running   0              5d2h
 Let us create a Configuration for deployment:
 
 
-![[Attachment/IMG-20260920174030284.yaml|IMG-20260920174030284]]
+![IMG-20260920174030284](Attachment/IMG-20260920174030284.yaml)
 
 
 ```bash
@@ -552,9 +552,9 @@ nginx-dep1         1/1     1            1           72m
 nginx-deployment   2/2     2            2           2m18s
 ```
 
-![[Attachment/IMG-20260920175545128.png]]
+![IMG-20260920175545128](Attachment/IMG-20260920175545128.png)
 
 
 
-![[Attachment/IMG-20260920175631405.png]]
+![IMG-20260920175631405](Attachment/IMG-20260920175631405.png)
 

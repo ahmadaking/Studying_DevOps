@@ -1,3 +1,8 @@
+---
+aliases:
+  - 📘 Chapter 10 — Lesson 10.1 Docker Swarm Mode [V1].md
+title: 📘 Chapter 10 — Lesson 10.1 Docker Swarm Mode [V1].md
+---
 ## 10.1.0 What This Lesson Covers
 
 Table

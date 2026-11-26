@@ -3592,9 +3592,9 @@ DOCKER_BUILDKIT=1 docker build --secret id=db_pass,src=.env .
 The secret is mounted temporarily and **never appears in layers**.
 
 look into :
-- [[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Related Side Reading#1. DOCKER_BUILDKIT and BuildKit Explained|DOCKER_BUILDKIT and BuildKit Explained]]
-- [[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Related Side Reading#2. BuildKit Secrets Explained|BuildKit Secrets Explained]]
-- [[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Related Side Reading#3. How container will use the pass by BuildKit ?|How container will use the pass]]
+- [](ch6%20Related%20Side%20Reading.md#1.%20DOCKER_BUILDKIT%20and%20BuildKit%20Explained|DOCKER_BUILDKIT%20and%20BuildKit%20Explained)
+- [](ch6%20Related%20Side%20Reading.md#2.%20BuildKit%20Secrets%20Explained|BuildKit%20Secrets%20Explained)
+- [](ch6%20Related%20Side%20Reading.md#3.%20How%20container%20will%20use%20the%20pass%20by%20BuildKit%20?|How%20container%20will%20use%20the%20pass)
 
 
 

@@ -12,4 +12,4 @@ Topics discussed:
 	5. Initial Conceptual Design of COMPANY Database.
 	
 
-![[Attachment/IMG-20261012192349621.png]]
+![IMG-20261012192349621](Attachment/IMG-20261012192349621.png)

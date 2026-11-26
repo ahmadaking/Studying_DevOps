@@ -116,5 +116,5 @@ A ConfigMap **must live inside a namespace** (it's a namespaced resource). So th
 &gt; **Namespace = who owns it. ConfigMap = what settings it uses.**
 
 %% Connections %%
-[[Studying_DevOps/k8s/Phase 1 K8s/Nana Course/7. Namespaces - Organizing Components|7. Namespaces - Organizing Components]]
+[7. Namespaces - Organizing Components](7.%20Namespaces%20-%20Organizing%20Components.md)
 

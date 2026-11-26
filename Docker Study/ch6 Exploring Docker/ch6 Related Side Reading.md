@@ -4,7 +4,7 @@
 
 
 
-![[Studying_DevOps/Docker Study/Ch6 Exploring Docker/ch6 Main Explanation#6.6.8 Production Deep Dive|Passing Secrets Safely]]
+![](ch6%20Main%20Explanation.md#6.6.8%20Production%20Deep%20Dive|Passing%20Secrets%20Safely)
 
 ## 1.1 What Is Docker BuildKit?
 

@@ -19,7 +19,7 @@ Why does Kubernetes Service exist?
 ويرتبط بـ:
 
 ```
-[[L04 - Service]]
-[[Kubernetes Networking]]
+[L04 - Service](L04%20-%20Service)
+[Kubernetes Networking](Kubernetes%20Networking)
 ```
 

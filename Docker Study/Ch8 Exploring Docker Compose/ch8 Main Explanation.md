@@ -1102,7 +1102,7 @@ _Following the book's actual coverage._
 
 Containers are ephemeral. When a container is removed, its writable layer is deleted. If your database runs in a container, you need the data to survive restarts, updates, and re-creations. Compose provides a declarative way to attach persistent storage to services.
 
---> better explanation : [[Studying_DevOps/Docker Study/Ch8 Exploring Docker Compose/ch8 Related Side Reading#[Q2.] Docker Volumes and Mount types|Docker Volumes and Mount types]]
+--> better explanation : [](ch8%20Related%20Side%20Reading.md#[Q2.]%20Docker%20Volumes%20and%20Mount%20types|Docker%20Volumes%20and%20Mount%20types)
 #### Named Volumes
 
 yaml
@@ -1755,7 +1755,7 @@ Compose merges the files. Values in the later file override the earlier file.
 
 عندما تكتب متغيرًا مثل `${DB_PASSWORD}` داخل `compose.yaml`، فإن Docker Compose يبحث عن قيمته بالترتيب التالي من الأعلى أولوية إلى الأقل:
 
-![[Attachment/IMG-20260720145100147.png]]
+![IMG-20260720145100147](Attachment/IMG-20260720145100147.png)
 
 أي إذا كان نفس المتغير موجودًا في أكثر من مكان، فإن الرقم الأصغر هو الذي يفوز.
 
@@ -2030,21 +2030,21 @@ services:
 
 #### أولوية القيم
 
-![[Attachment/IMG-20260720145319516.png]]
+![IMG-20260720145319516](Attachment/IMG-20260720145319516.png)
 
 #### فرق مهم
 
-![[Attachment/IMG-20260720145333810.png]]
+![IMG-20260720145333810](Attachment/IMG-20260720145333810.png)
 #### زمن التوفر
 
-![[Attachment/IMG-20260720145346244.png]]
+![IMG-20260720145346244](Attachment/IMG-20260720145346244.png)
 
 #### الأسرار
 
-![[Attachment/IMG-20260720145405294.png]]
+![IMG-20260720145405294](Attachment/IMG-20260720145405294.png)
 
 #### الملفات المتعددة
-![[Attachment/IMG-20260720145416916.png]]
+![IMG-20260720145416916](Attachment/IMG-20260720145416916.png)
 
 أفضل ممارسة عملية:
 

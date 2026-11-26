@@ -18,26 +18,26 @@ Multi-Container Pods are often used with sidecar containers, which work alongsid
 - In most scenarios, you’ll work with single-container Pods, because that’s the core Kubernetes fundamental.
 
 
-![[Attachment/IMG-20261014203832852.png]]
+![IMG-20261014203832852](Attachment/IMG-20261014203832852.png)
 
 
-![[Attachment/IMG-20261014204617476.png]]
+![IMG-20261014204617476](Attachment/IMG-20261014204617476.png)
 
-![[Attachment/IMG-20261014203851714.png]]
+![IMG-20261014203851714](Attachment/IMG-20261014203851714.png)
 
 # Design-patterns Of Multi Containers Pods
 
 ### Sidecar Container Pattern
 The sidecar container aims to add or augment an existing container's functionality without changing the container. In comparison to the init container from the previous article, the sidecar container starts and runs simultaneously as your application container. The sidecar is just a second container you have in your container list, and the startup order is not guaranteed.
 
-![[Attachment/IMG-20261015123950260.png]]
+![IMG-20261015123950260](Attachment/IMG-20261015123950260.png)
 
 A simpler idea might be having a sidecar container (`log-collector`) that collects and stores application container's logs. That way, as an application developer, you don't need to worry about collecting and storing logs. You only need to write logs to a location (a volume, shared between the containers) where the sidecar container can collect them and send them to further processing or archive them.
 
 ###  Ambassador Design Pattern
 The ambassador container pattern aims to hide the primary container's complexity and provide a unified interface through which the primary container can access services outside of the Pod.
 
-![[Attachment/IMG-20261015123727511.png]]
+![IMG-20261015123727511](Attachment/IMG-20261015123727511.png)
 
 These outside or external services might present different interfaces and have other APIs. Instead of writing the code inside the main container that can deal with these external services' multiple interfaces and APIs, you implement it in the ambassador container. The ambassador container knows how to talk to and interpret responses from different endpoints and pass them to the main container. The main container only needs to know how to talk to the ambassador container. You can then re-use the ambassador container with any other container that needs to talk to these services while maintaining the same internal interface.
 

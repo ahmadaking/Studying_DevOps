@@ -265,7 +265,7 @@ trivy image myapp:1.0.0
 **What to do with scan results:**
 
 - Fail CI builds on CRITICAL/HIGH CVEs (==Common Vulnerabilities and Exposures==) ==**الثغرات الأمنية والتعرّضات الشائعة**.==
-	> [[Studying_DevOps/Docker Study/Ch9 The Path to Production Containers/ch9 Related Side Reading#[1.] CVEs|What is CVEs?]]
+	> [](ch9%20Related%20Side%20Reading.md#[1.]%20CVEs|What%20is%20CVEs?)
 - Establish a base image update cadence (monthly minimum) ==**ضع جدولًا منتظمًا لتحديث الصور الأساسية (Base Images)، بحيث يتم التحديث مرة واحدة على الأقل كل شهر.**==
 ```
 لماذا يجب تحديثها؟
@@ -395,7 +395,7 @@ Multi-stage builds separate compile-time dependencies from runtime. Distroless i
 - The "path to production" is a supply chain: 
 	- source code → reproducible build → vulnerability scan → signed artifact → immutable registry tag → hardened runtime. 
 - Each step must be auditable. 
-- Use ***cosign*** or **Docker Content Trust** for image signing.  [[Studying_DevOps/Docker Study/Ch9 The Path to Production Containers/ch9 Related Side Reading#[2.] What is `cosign`?|What is `cosign`]] , [[Studying_DevOps/Docker Study/Ch9 The Path to Production Containers/ch9 Related Side Reading#[3.] What is `Docker Content Trust` | What is `Docker Content Trust`?]]
+- Use ***cosign*** or **Docker Content Trust** for image signing.  [](ch9%20Related%20Side%20Reading.md#[2.]%20What%20is%20`cosign`?|What%20is%20`cosign`) , [](ch9%20Related%20Side%20Reading.md#[3.]%20What%20is%20`Docker%20Content%20Trust`%20|%20What%20is%20`Docker%20Content%20Trust`?)
 - Implement admission controllers (OPA/Kyverno in Kubernetes) to reject pods that run as root, use `:latest`, or lack resource limits. 
 - The book's core message: convenience and security are in tension — production chooses security.
 
@@ -895,7 +895,7 @@ The book's pipeline (page 232) explicitly warns: _"Always pass the precise Docke
 
 **6. The Book's Framing: Where This Fits in Production**
 
-![[Attachment/IMG-20260721122148649.png]]
+![IMG-20260721122148649](Attachment/IMG-20260721122148649.png)
 
 The book describes a **concern stack** (Figure 9-1, page 221). Docker handles the bottom layers; the platform (K8s/Swarm) handles the top. **Packaging and Delivery** is the layer where your hardened image lives.
 
@@ -1296,7 +1296,7 @@ _Main content: Securing the running container. Book content woven in as conceptu
 #### The Book's Foundation: Standardized Job Control
 
 The book places **job control** at the bottom of the production concern stack (Figure 9-1, page 221):
-![[Attachment/IMG-20260721122148649.png]]
+![IMG-20260721122148649](Attachment/IMG-20260721122148649.png)
 > _"The Docker engine provides a strong set of primitives around job control — for example, `docker container start`, `docker container stop`, `docker container run`, and `docker container kill` — which map to most of the critical steps in the lifecycle of an application."_
 
 **Why this matters for hardening:** 
@@ -2687,7 +2687,7 @@ _Main content: Production observability patterns. Book content woven in as aid: 
 ### ⏱️ 5 Minutes
 
 > The book divides observability into **logging** and **monitoring**. 
-> - For logging, Docker collects stdout/stderr, but by default it stays local. The platform (K8s/Swarm) or a log driver (Fluentd, CloudWatch) centralizes it. The application only needs to emit structured logs to stdout — the 12-factor approach [[Studying_DevOps/Docker Study/Ch9 The Path to Production Containers/ch9 Related Side Reading#[4.] 12-Factor App| 12-Factor App]] . 
+> - For logging, Docker collects stdout/stderr, but by default it stays local. The platform (K8s/Swarm) or a log driver (Fluentd, CloudWatch) centralizes it. The application only needs to emit structured logs to stdout — the 12-factor approach [](ch9%20Related%20Side%20Reading.md#[4.]%2012-Factor%20App|%2012-Factor%20App) . 
 > 
 > - For monitoring, Docker's standardized health checks simplify application health assessment. The book mentions Prometheus and APM vendors (Datadog, New Relic, Honeycomb) as platforms that aggregate container metrics.
 > 	- In dynamic systems, monitoring moves from human-paged response to automated platform intervention — though humans remain the final line of defense. 
@@ -3284,9 +3284,9 @@ plain
 
 - **Vulnerability scan:** Trivy/Clair scan the image; fail on CRITICAL/HIGH
     
-- **Lint:** [[Studying_DevOps/Docker Study/Ch9 The Path to Production Containers/ch9 Related Side Reading#[5.] Hadolint|Hadolint]] checks Dockerfile best practices
+- **Lint:** [](ch9%20Related%20Side%20Reading.md#[5.]%20Hadolint|Hadolint) checks Dockerfile best practices
     
-- **Sign:** [[Studying_DevOps/Docker Study/Ch9 The Path to Production Containers/ch9 Related Side Reading#Cosign|Cosign]]/Notary signs the image for integrity
+- **Sign:** [](ch9%20Related%20Side%20Reading.md#Cosign|Cosign)/Notary signs the image for integrity
     
 - **Size check:** Reject images over threshold (e.g., 200MB)
     
@@ -6047,7 +6047,7 @@ _Main content: seccomp, AppArmor/SELinux, rootless containers, and supply chain 
 > 		- and scanning for CVEs at every stage. 
 > The book's warning that "convenience and security are in tension ==تتعارض الراحة والأمان.== — production chooses security" is the guiding principle.
 
-![[Attachment/IMG-20260721122148649.png]]
+![IMG-20260721122148649](Attachment/IMG-20260721122148649.png)
 ### ⏱️ 30 Minutes (Full Breakdown)
 
 #### The Book's Foundation: Security in the Concern Stack

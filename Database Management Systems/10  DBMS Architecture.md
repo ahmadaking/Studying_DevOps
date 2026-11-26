@@ -5,4 +5,4 @@ Topics discussed:
 	1. a. Two-Tier Client/Server Architecture. 
 	2. b. Three-Tier Client/Server Architecture.
 	   
-![[Attachment/IMG-20261012144125960.png]]
+![IMG-20261012144125960](Attachment/IMG-20261012144125960.png)

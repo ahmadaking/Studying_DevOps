@@ -40,7 +40,7 @@ In conclusion, there is no single best software process; the choice depends on t
 [Q] 
 
 اشرح الFigure 2.13 Static workflows in the Rational Unified Process
-اللى فى الكتاب![[Attachment/IMG-20260508002359793.png]]
+اللى فى الكتاب![IMG-20260508002359793](Attachment/IMG-20260508002359793.png)
 
 يعتبر الـ **Rational Unified Process (RUP)** نموذجاً حديثاً (نسبياً) في هندسة البرمجيات، ويتميز بأنه "مدفوع بحالات الاستخدام" (Use-case driven) و "متمحور حول الهندسة المعمارية" (Architecture-centric).
 

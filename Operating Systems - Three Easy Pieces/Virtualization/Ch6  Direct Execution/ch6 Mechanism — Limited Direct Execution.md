@@ -273,9 +273,9 @@ plain
 ```
 
 
-[[Studying_DevOps/Operating Systems - Three Easy Pieces/Virtualization/Ch6  Direct Execution/ch6 Related Reads#[Q3.] Trap Table Are the function code is actually located at that address within the kernel memory.|[Q3.] Trap Table : Are the function code is actually located at that address within the kernel memory?]]
+[](ch6%20Related%20Reads.md#[Q3.]%20Trap%20Table%20Are%20the%20function%20code%20is%20actually%20located%20at%20that%20address%20within%20the%20kernel%20memory.|[Q3.]%20Trap%20Table%20:%20Are%20the%20function%20code%20is%20actually%20located%20at%20that%20address%20within%20the%20kernel%20memory?)
 
-[[Studying_DevOps/Operating Systems - Three Easy Pieces/Virtualization/Ch6  Direct Execution/ch6 Related Reads#[Q4.] System Call Numbers & Trap Table / IDT|[Q4.] System Call Numbers & Trap Table / IDT]]
+[](ch6%20Related%20Reads.md#[Q4.]%20System%20Call%20Numbers%20&%20Trap%20Table%20/%20IDT|[Q4.]%20System%20Call%20Numbers%20&%20Trap%20Table%20/%20IDT)
 ### The Trap Table / Interrupt Vector Table (IVT) / Interrupt Descriptor Table (IDT)
 
 At boot time, the OS tells the hardware:
@@ -498,7 +498,7 @@ Step 6: return-from-trap
 1. **Hardware save** (during trap/interrupt): User registers → kernel stack
 2. **Software save** (during context switch): Kernel registers → process structure
 
-[[Studying_DevOps/Operating Systems - Three Easy Pieces/Virtualization/Ch6  Direct Execution/ch6 Related Reads#[Q5.] Context Switch - more details|[Q5.] Context Switch - more details]]
+[](ch6%20Related%20Reads.md#[Q5.]%20Context%20Switch%20-%20more%20details|[Q5.]%20Context%20Switch%20-%20more%20details)
 
 
 لأن المهندسين أدركوا أنه لا يمكن الوثوق بكود المبرمجين أبداً، تدخل مهندسو الهاردوير لإنقاذ الموقف بابتكار تقنية سحرية غيرت وجه الحوسبة للأبد وهي: **مؤقت المقاطعة (The Timer Interrupt)**.
@@ -569,7 +569,7 @@ Step 6: return-from-trap
 - **حالات السباق (Race Conditions):** عندما يشتكي المستخدمون من أن هناك فاتورة تم دفعها مرتين في النظام في نفس اللحظة، أو أن المخزون أصبح بالسالب. هذا يحدث لأن اثنين من الـ Workers حاولا تعديل نفس الصف في قاعدة البيانات (PostgreSQL) في نفس الميكرو ثانية ولم يكن هناك "قفل" (Lock) يحمي البيانات.
     
 - **مشاكل الـ Deadlocks (الاختناق المتبادل):** عندما يتجمد السيرفر وتجد أن استهلاك المعالج 0% ورغم ذلك لا يعمل شيء! ستكتشف أن عملية (A) تمسك بقفل وتنتظر عملية (B)، والعملية (B) تمسك بقفل وتنتظر عملية (A). كلاهما ينتظر الآخر للأبد.
-[[Studying_DevOps/Operating Systems - Three Easy Pieces/Virtualization/Ch6  Direct Execution/ch6 Related Reads#[Q6.] Race Conditions - Deadlocks Examples and Solutions|[Q6.] Race Conditions - Deadlocks Examples and Solutions]]
+[](ch6%20Related%20Reads.md#[Q6.]%20Race%20Conditions%20-%20Deadlocks%20Examples%20and%20Solutions|[Q6.]%20Race%20Conditions%20-%20Deadlocks%20Examples%20and%20Solutions)
 
 
 ---

@@ -26,7 +26,7 @@ See the [detailed walkthrough with working examples](https://kubernetes.io/docs/
 
 ## 2. Lifecycle of a volume and claim [Source](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#lifecycle-of-a-volume-and-claim)
 
-See: ![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Kubernetes Storage - Full in Arabic#3. أنواع الـ Volumes بالتفصيل|Volumes Types]]
+See: ![](Kubernetes%20Storage%20-%20Full%20in%20Arabic.md#3.%20أنواع%20الـ%20Volumes%20بالتفصيل|Volumes%20Types)
 
 - PVs are **resources** in the cluster. 
 - PVCs are **requests** for those resources and also act as claim checks to the resource ==تعمل بمثابة مؤشرات للتحقق من استحقاق المورد.==. 
@@ -34,7 +34,7 @@ See: ![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Kubernetes Sto
 The interaction between PVs and PVCs follows this lifecycle:
 
 ### 2.1 Provisioning[Source](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#provisioning)
-See: ![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Termenologies#2. Provisioning|Termenologies]]
+See: ![](Termenologies.md#2.%20Provisioning|Termenologies)
 There are two ways PVs may be provisioned: **statically** or **dynamically**.
 
 #### 2.1.1 Static[](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#static)

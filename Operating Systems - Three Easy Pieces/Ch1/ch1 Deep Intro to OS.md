@@ -2,7 +2,7 @@
 
 > 📚 OSTEP Code Repository: [GitHub - ostep-code - Intro chapter](https://github.com/remzi-arpacidusseau/ostep-code/tree/master/intro)
 
-![[Attachment/IMG-20260906150505293.pdf|IMG-20260906150505293]]
+![IMG-20260906150505293](Attachment/IMG-20260906150505293.pdf)
 ---
 
 

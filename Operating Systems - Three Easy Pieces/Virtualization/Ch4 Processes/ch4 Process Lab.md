@@ -866,7 +866,7 @@ odoo-bin gevent -c config.conf
 ---
 
 # 🧱 Odoo Architecture عندك (Full View)
-![[Attachment/IMG-20260603165840376.png]]
+![IMG-20260603165840376](Attachment/IMG-20260603165840376.png)
 
 ---
 
@@ -1070,7 +1070,7 @@ Architecture عندك هي:
 
 -----
 
-![[Attachment/IMG-20260611160337819.png]]
+![IMG-20260611160337819](Attachment/IMG-20260611160337819.png)
 
 هناك عناصر لم تشرحها 
 موجودة لدى فى نظامى

@@ -12,24 +12,24 @@ Before going into the details of kubectl, here is a list of the K8s components t
 ## 2.  What is `minikube`  & `kubectl` ?
 
 ### 2.1  `minikube`
-![[Attachment/IMG-20260920161542228.png]]
+![IMG-20260920161542228](Attachment/IMG-20260920161542228.png)
 
-![[Attachment/IMG-20260920161603974.png]]
+![IMG-20260920161603974](Attachment/IMG-20260920161603974.png)
 
 
 ### 2.3 `kubectl`
 
 - Command line tool for k8s cluster
 
-![[Attachment/IMG-20260920161944508.png]]
+![IMG-20260920161944508](Attachment/IMG-20260920161944508.png)
 
-![[Attachment/IMG-20260920162001046.png]]
+![IMG-20260920162001046](Attachment/IMG-20260920162001046.png)
 
-![[Attachment/IMG-20260920162024680.png]]
+![IMG-20260920162024680](Attachment/IMG-20260920162024680.png)
 
 - `kubectl` is used to interact with `minikube` and also with cloud cluster
 
-![[Attachment/IMG-20260920162158052.png]]
+![IMG-20260920162158052](Attachment/IMG-20260920162158052.png)
 
 
 

@@ -109,7 +109,7 @@ flowchart TB
 
 _Conceptual architecture; not every component is required for basic networking._
 
-See more: [[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/from youtube/Day26-Network_Policies/Calico High-Level Architecture|Calico High-Level Architecture]]
+See more: [Calico High-Level Architecture](Calico%20High-Level%20Architecture.md)
 
 ---
 

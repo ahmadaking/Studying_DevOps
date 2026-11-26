@@ -158,7 +158,7 @@ Storage
 > Docker يشغل الـcontainer، Kubernetes يدير الـworkload والـplatform المحيطة به.
 
 وفي Kubernetes الحديثة، الـcontainer runtime مش لازم يكون Docker؛ Kubernetes يتعامل مع runtimes متوافقة مع **CRI**  (Container Runtime Interface) مثل containerd وCRI-O. 
-see more information : ![[Studying_DevOps/k8s/Phase 1 K8s/1. K8s Fundamentals/1.1 Kubernetes Architecture/CRI|CRI]]
+see more information : ![CRI](CRI.md)
 
 
 
@@ -292,9 +292,9 @@ Actual = 3
 
 دلوقتي نبدأ الـarchitecture.
 
-![[Attachment/IMG-20260811222910391.png]]
+![IMG-20260811222910391](Attachment/IMG-20260811222910391.png)
 
-![[Attachment/IMG-20260811222934811.png]]
+![IMG-20260811222934811](Attachment/IMG-20260811222934811.png)
 
 Kubernetes عنده **Cluster**.
 
@@ -315,7 +315,7 @@ Kubernetes عنده **Cluster**.
 ```
 
 
-![[Attachment/IMG-20260811222228956.png]]
+![IMG-20260811222228956](Attachment/IMG-20260811222228956.png)
 
 عندنا نوعين أساسيين:
 
@@ -352,7 +352,7 @@ Controller Manager
 ## 9. kube-apiserver - The Front Door of the Cluster
 
 ده أهم component في Kubernetes architecture.
-![[Attachment/IMG-20260811222415698.png]]
+![IMG-20260811222415698](Attachment/IMG-20260811222415698.png)
 
 فكر فيه كأنه:
 
@@ -582,7 +582,7 @@ Worker Node
 └── kube-proxy
 ```
 
-![[Attachment/IMG-20260811224927370.png]]
+![IMG-20260811224927370](Attachment/IMG-20260811224927370.png)
 
 ---
 

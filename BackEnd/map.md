@@ -21,13 +21,13 @@ tags:
 
 ## 📌 Table of Contents
 
-- [[#🏗️ الشكل النهائي|الشكل النهائي]]
-- [[#⏱️ المدة والتوزيع|المدة والتوزيع]]
-- [[#🗺️ خريطة المراحل|خريطة المراحل]]
-- المراحل: [[#المرحلة 0 — Python Refresh|0]] · [[#المرحلة 1 — HTTP + REST|1]] · [[#المرحلة 2 — FastAPI|2]] · [[#المرحلة 3 — Pydantic|3]] · [[#المرحلة 4 — PostgreSQL|4]] · [[#المرحلة 5 — SQLAlchemy|5]] · [[#المرحلة 6 — Authentication & Authorization|6]] · [[#المرحلة 7 — Redis|7]] · [[#المرحلة 8 — Celery + Background Jobs|8]] · [[#المرحلة 9 — pytest|9]] · [[#المرحلة 10 — Docker|10]] · [[#المرحلة 11 — Kubernetes|11]] · [[#المرحلة 12 — GitHub Actions|12]] · [[#المرحلة 13 — AWS|13]]
-- [[#🎯 المشروع النهائي|المشروع النهائي]]
-- [[#📅 الجدول الزمني الواقعي|الجدول الزمني]]
-- [[#✅ Progress Tracker|Progress Tracker]]
+- [الشكل النهائي](#🏗️%20الشكل%20النهائي)
+- [المدة والتوزيع](#⏱️%20المدة%20والتوزيع)
+- [خريطة المراحل](#🗺️%20خريطة%20المراحل)
+- المراحل: [0](#المرحلة%200%20—%20Python%20Refresh) · [1](#المرحلة%201%20—%20HTTP%20+%20REST) · [2](#المرحلة%202%20—%20FastAPI) · [3](#المرحلة%203%20—%20Pydantic) · [4](#المرحلة%204%20—%20PostgreSQL) · [5](#المرحلة%205%20—%20SQLAlchemy) · [6](#المرحلة%206%20—%20Authentication%20&%20Authorization) · [7](#المرحلة%207%20—%20Redis) · [8](#المرحلة%208%20—%20Celery%20+%20Background%20Jobs) · [9](#المرحلة%209%20—%20pytest) · [10](#المرحلة%2010%20—%20Docker) · [11](#المرحلة%2011%20—%20Kubernetes) · [12](#المرحلة%2012%20—%20GitHub%20Actions) · [13](#المرحلة%2013%20—%20AWS)
+- [المشروع النهائي](#🎯%20المشروع%20النهائي)
+- [الجدول الزمني](#📅%20الجدول%20الزمني%20الواقعي)
+- [Progress Tracker](#✅%20Progress%20Tracker)
 
 ---
 
@@ -604,10 +604,10 @@ enterprise-service-platform/
 
 ## 🔗 Related Notes
 
-- [[Customer Portal]]
-- [[Kubernetes Study Notes]]
-- [[System Design Notes]]
-- [[Interview Prep]]
+- [Customer Portal](Customer%20Portal)
+- [Kubernetes Study Notes](Kubernetes%20Study%20Notes)
+- [System Design Notes](System%20Design%20Notes)
+- [Interview Prep](Interview%20Prep)
 
 ## 📓 Weekly Log
 

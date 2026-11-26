@@ -7,7 +7,7 @@ status: in-progress
 priority: high
 lesson: L02
 topics: Pod
-prerequisites: "[[Studying_DevOps/k8s/Phase 1 K8s/1. K8s Fundamentals/1.1 Kubernetes Architecture/K8s L1 - Arch|K8s L1 - Arch]]"
+prerequisites: "[K8s L1 - Arch](../1.1%20Kubernetes%20Architecture/K8s%20L1%20-%20Arch.md)"
 ---
 > [!info] This chapter covers
 > - Understanding how and when to group containers
@@ -20,7 +20,7 @@ prerequisites: "[[Studying_DevOps/k8s/Phase 1 K8s/1. K8s Fundamentals/1.1 Kubern
 دلوقتي ندخل أول Kubernetes object فعلي، والـ**Pod** مهم جدًا لأن معظم باقي الـKubernetes concepts هتتبني عليه.
 
 ---
-![[Attachment/IMG-20260811232010927.png]]
+![IMG-20260811232010927](Attachment/IMG-20260811232010927.png)
 
 ## 1. قبل Kubernetes: الـContainer
 
@@ -118,7 +118,7 @@ Pod
 	- all of them run on the same worker node
 	- a single pod instance never spans multiple nodes. Figure 5.2 will help you visualize this information.
 
-![[Attachment/IMG-20260914214623205.png]]
+![IMG-20260914214623205](Attachment/IMG-20260914214623205.png)
 
 ### 3.1 Understanding why we need pods
 #### 3.1.1 UNDERSTANDING WHY ONE CONTAINER SHOULDN’T CONTAIN MULTIPLE PROCESSES
@@ -155,7 +155,7 @@ Containers normally have their own Linux **namespaces**, but Kubernetes can conf
 Sharing these namespaces makes processes in a Pod appear to be running together, even though they are actually running in separate containers.
 
 In contrast, each container always has its own **Mount namespace** and therefore its own filesystem. If containers need to share files, a **Volume** can be added to the Pod and mounted into both containers. They still have separate Mount namespaces, but both access the same shared volume.
-![[Attachment/IMG-20260914215754134.png]]
+![IMG-20260914215754134](Attachment/IMG-20260914215754134.png)
 
 
 ### 3.2 Organizing containers into pods
@@ -209,7 +209,7 @@ This is especially important for **stateful back-ends such as databases**, which
 
 The following figure illustrates what was just explained.
 
-![[Attachment/IMG-20260914222329777.png]]
+![IMG-20260914222329777](Attachment/IMG-20260914222329777.png)
 
 ---
 
@@ -401,7 +401,7 @@ Examples:
 
 Sidecars consume additional resources, but they can be easier and faster than modifying **legacy applications**, especially when the code is difficult to modify, the build environment is complicated, or the source code is unavailable.
 
-![[Attachment/IMG-20260914222540173.png]]
+![IMG-20260914222540173](Attachment/IMG-20260914222540173.png)
 
 ##### الفكرة الأساسية
 
@@ -435,7 +435,7 @@ Internet
 │                                │
 └────────────────────────────────┘
 ```
-![[Attachment/IMG-20260914223125132.png]]
+![IMG-20260914223125132](Attachment/IMG-20260914223125132.png)
 الـNode.js يعرف HTTP فقط.
 
 بدل ما تعدّل الكود عشان تضيف HTTPS:
@@ -465,7 +465,7 @@ Internet
    Web Server     Downloader
     Primary        Sidecar
 ```
-![[Attachment/IMG-20260914223223737.png]]
+![IMG-20260914223223737](Attachment/IMG-20260914223223737.png)
 
 
 الـDownloader يجيب الملفات → يحطها في الـVolume → Web Server يقدمها.
@@ -858,8 +858,8 @@ State
 Conditions
 Events
 ```
-![[Attachment/IMG-20260913161025609.png]]
-![[Attachment/IMG-20260913161132987.png]]
+![IMG-20260913161025609](Attachment/IMG-20260913161025609.png)
+![IMG-20260913161132987](Attachment/IMG-20260913161132987.png)
 
 والـ**Events** تحديدًا مهمة جدًا في troubleshooting.
 
@@ -1083,7 +1083,7 @@ This creates a temporary Pod containing `curl`, executes the request, then remov
 
 During development, the easiest way to access a specific Pod is **`kubectl port-forward`**. It creates a local proxy that forwards a port on your computer to a port in the a specific Pod.
 
-![[Attachment/IMG-20260915112531337.png]]
+![IMG-20260915112531337](Attachment/IMG-20260915112531337.png)
 
 ```
 kubectl port-forward kubia 8080:8080
@@ -1118,7 +1118,7 @@ Pod's localhost / loopback
 Container
 ```
  it’s also the most complex method in terms of what happens underneath.
-![[Attachment/IMG-20260915112608308.png]]
+![IMG-20260915112608308](Attachment/IMG-20260915112608308.png)
 
 
 Therefore, `port-forward` is **excellent for development and troubleshooting**, but it is not representative of normal Pod-to-Pod networking. Communication passes through several components, so if anything is broken in the communication path, can prevent access even when the Pod itself is reachable through normal networking.
@@ -1287,7 +1287,7 @@ Node.js
 ```
 kubectl logs nginx-pod
 ```
-![[Attachment/IMG-20260913161316346.png]]
+![IMG-20260913161316346](Attachment/IMG-20260913161316346.png)
 لو عندك أكثر من container:
 
 ```
@@ -1368,9 +1368,9 @@ Failed
 Unknown
 ```
 
-![[Attachment/IMG-20260811233604021.png]]
+![IMG-20260811233604021](Attachment/IMG-20260811233604021.png)
 
-![[Attachment/IMG-20260913162435835.png]]
+![IMG-20260913162435835](Attachment/IMG-20260913162435835.png)
 
 
 ---

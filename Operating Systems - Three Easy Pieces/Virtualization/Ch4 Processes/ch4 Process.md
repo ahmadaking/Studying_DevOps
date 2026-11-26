@@ -69,10 +69,10 @@ The OS must provide a standard interface for managing processes. These core oper
     
 - **Status**: Interfaces to retrieve information about a process, such as how long it has run or what state it is currently in.
 
-![[Attachment/IMG-20260731050500519.png]]
+![IMG-20260731050500519](Attachment/IMG-20260731050500519.png)
 
 
-![[Attachment/IMG-20260602121728061.png|376]]
+![376](Attachment/IMG-20260602121728061.png)
 
 
 
@@ -128,7 +128,7 @@ A process can be in one of three states at any given time (a concept arising fro
 **Example 1: CPU-Only Workload (Figure 4.3)**
 
 Two processes run, each using only the CPU with no I/O. Process0 runs to completion while Process1 remains ready. After Process0 finishes, Process1 runs to completion.
-![[Attachment/IMG-20260602123932271.png|375]]
+![375](Attachment/IMG-20260602123932271.png)
 
 
 **Example 2: CPU and I/O Workload (Figure 4.4)**
@@ -138,7 +138,7 @@ Two processes run, each using only the CPU with no I/O. Process0 runs to complet
 - While Process1 runs, the I/O completes, moving **Process0 to ready**.
 - Process1 finishes, then Process0 runs again and completes.
 
-![[Attachment/IMG-20260602123951904.png|406]]
+![406](Attachment/IMG-20260602123951904.png)
 
 **OS Scheduling Decisions**
 Even in these simple examples, the OS must make key decisions:

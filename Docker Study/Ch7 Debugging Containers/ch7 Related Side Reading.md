@@ -607,7 +607,7 @@ docker logs test-structured | jq .
 
 # [Q3. ] Deep Dive — Why OOM Kills Happen Before `docker stats` Shows 1GB 
 
-## ![[Studying_DevOps/Docker Study/Ch7 Debugging Containers/ch7 Main Explanation#7.5.6 Interview Questions#### 🔴 Senior]]
+## ![](Studying_DevOps/Docker%20Study/Ch7%20Debugging%20Containers/ch7%20Main%20Explanation#7.5.6%20Interview%20Questions####7.5.6%20Interview%20Questions####%20🔴%20Senior)
 
 
 ## 7.5.6.1 The Core Paradox

@@ -195,7 +195,7 @@ curl: (6) Could not resolve host: svc-test
 ```
 
 We can also do this by fully qualified names, but if we access the services inside the same namespace , we can access using service name
-![[Attachment/IMG-20261018192158148.png]]
+![IMG-20261018192158148](Attachment/IMG-20261018192158148.png)
 
 ```
 # cat /etc/resolv.conf

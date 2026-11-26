@@ -460,9 +460,9 @@ Cron: _cron_post_process_after_done() يرحّل فواتير على journal_id 
 
 
 
-![[Attachment/IMG-20260701164524385.jpeg]]
+![IMG-20260701164524385](Attachment/IMG-20260701164524385.jpeg)
 
-![[Attachment/IMG-20260701164524432.jpeg]]
+![IMG-20260701164524432](Attachment/IMG-20260701164524432.jpeg)
 
 
 [A]
@@ -471,7 +471,7 @@ Cron: _cron_post_process_after_done() يرحّل فواتير على journal_id 
 ## المقارنة
 
 
-![[Attachment/IMG-20260701164452173.png]]
+![IMG-20260701164452173](Attachment/IMG-20260701164452173.png)
 
 ---
 
@@ -555,7 +555,7 @@ class PaymentTransaction(models.Model):
 
 ## الفرق الرئيسي بين الحلين
 
-![[Attachment/IMG-20260701164509554.png]]
+![IMG-20260701164509554](Attachment/IMG-20260701164509554.png)
 
 ---
 

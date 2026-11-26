@@ -2099,7 +2099,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "app:app"]
 This is the **main process** of the container. When the container starts, Docker executes this command. If this process exits, the container stops.
 
 ##### Why `gunicorn` and Not `flask run`?
-[[Studying_DevOps/Docker Study/Project 1 - Production-like Customer Portal/Flask#1. WSGI — Web Server Gateway Interface|Waht is `gunicorn`?]]
+[](Flask.md#1.%20WSGI%20—%20Web%20Server%20Gateway%20Interface|Waht%20is%20`gunicorn`?)
 Table
 
 |Server|Use Case|Why Not in Production|
@@ -2278,7 +2278,7 @@ docker compose up --build -d
 
 
 ```
-![[../../../Project 1 - Production-like Customer Portal/Attachment/IMG-20260711173530130.png]]
+![IMG-20260711173530130](../../../Project%201%20-%20Production-like%20Customer%20Portal/Attachment/IMG-20260711173530130.png)
 
 ### Compare Sizes
 

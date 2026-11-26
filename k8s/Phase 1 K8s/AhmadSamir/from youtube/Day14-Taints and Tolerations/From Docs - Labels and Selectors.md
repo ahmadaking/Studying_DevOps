@@ -15,7 +15,7 @@ Labels allow for efficient queries and watches and are ideal for use in UIs and 
 
 ## Motivation[](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#motivation)
 
-Labels enable users to map their own organizational structures onto system objects in a [[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/from youtube/Day14-Taints and Tolerations/Genral notes#1. `A Loosely Coupled Fashion`| loosely coupled fashion]], without requiring clients to store these mappings.
+Labels enable users to map their own organizational structures onto system objects in a [](Genral%20notes.md#1.%20`A%20Loosely%20Coupled%20Fashion`|%20loosely%20coupled%20fashion), without requiring clients to store these mappings.
 
 Service deployments and batch processing pipelines are often multi-dimensional entities (e.g., multiple partitions or deployments, multiple release tracks, multiple tiers, multiple micro-services per tier). Management often requires cross-cutting operations, which breaks encapsulation of strictly hierarchical representations, especially rigid hierarchies determined by the infrastructure rather than by users.
 

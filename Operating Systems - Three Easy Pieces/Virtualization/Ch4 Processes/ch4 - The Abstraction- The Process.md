@@ -1,4 +1,4 @@
-![[Attachment/IMG-20260906172502044.pdf|IMG-20260906172502044]]
+![IMG-20260906172502044](Attachment/IMG-20260906172502044.pdf)
 
 > [!qoute] 
 > To implement virtualization of the CPU, and to implement it well, the OS will need both some **low-level machinery** and some **high-level intelligence**. 

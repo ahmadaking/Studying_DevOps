@@ -70,7 +70,7 @@ python
 
 ```
 # Flattening a 2D matrix into a 1D list
-matrix = [[1, 2], [3, 4], [5, 6]]
+matrix = [1, 2](1,%202)
 flat = [num for row in matrix for num in row]
 # Output: [1, 2, 3, 4, 5, 6]
 ```
