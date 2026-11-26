@@ -1,4 +1,4 @@
-☁ 1:07  Introduction
+# ☁ 1:07  Introduction
 1:07  Is Certified Cloud Practitioner right for me?
 6:10  Exam Guide - Content Outline
 
@@ -11,23 +11,23 @@
 37:28  Types of Cloud Computing
 39:16  Cloud Computing Deployment Models
 
-☁ 44:25  Getting Started
+# ☁ 44:25  Getting Started
 44:25  Create an AWS Account
 57:09  AWS Budget
 1:01:27  AWS Free Tier
 1:04:14  Billing Alarm
 1:08:56  Turning on MFA
 
-☁ 1:14:09  Digital Transformation
+# ☁ 1:14:09  Digital Transformation
 1:14:09  Innovation Waves
 1:16:02  Digital Transformation Checklist
 1:18:11  Evolution of Computing Power
 
-☁ 1:23:23  The Benefits of the Cloud
+# ☁ 1:23:23  The Benefits of the Cloud
 1:23:23  The Benefits of the Cloud
 1:25:16  The Seven Advantages of the Cloud
 
-☁ 1:26:55  AWS Global Infrastructure
+# ☁ 1:26:55  AWS Global Infrastructure
 1:26:55  AWS Global Infrastructure Overview
 1:31:16  Regions
 1:33:41  Regional vs Global Services
@@ -49,7 +49,7 @@
 2:08:17  AWS Ground Station
 2:09:35  AWS Outposts
 
-☁ 2:12:13  Cloud Architecture
+# ☁ 2:12:13  Cloud Architecture
 2:12:13  Cloud Architecture Terminologies
 2:14:00  High Availability
 2:15:02  High Scalability
@@ -63,7 +63,7 @@
 2:24:46  Architectural Diagram Example
 2:31:56  High Availability - Follow Along
 
-☁ 2:35:33  Management and Development Tools
+# ☁ 2:35:33  Management and Development Tools
 2:35:33  AWS API
 2:37:30  AWS API - Follow Along
 2:41:51  AWS Management Console
@@ -90,7 +90,7 @@
 3:58:26  AWS Documentation
 3:59:31  AWS Documentation - Follow Along
 
-☁ 4:01:33  Shared Responsibility Model
+# ☁ 4:01:33  Shared Responsibility Model
 4:01:33  Introduction to Shared Responsibility Model
 4:02:33  AWS Shared Responsibility Model
 4:06:04  Types of Cloud Responsibilities
@@ -98,7 +98,7 @@
 4:14:56  Shared Responsibility Model Alternate
 4:19:17  Shared Responsibility Model Architecture
 
-☁ 4:20:29  Compute
+# ☁ 4:20:29  Compute
 4:20:29  EC2 Overview
 4:22:08  VMs, Containers and Serverless
 4:24:54  Compute - Follow Along
@@ -108,7 +108,7 @@
 5:02:41  Edge Computing - Follow Along
 5:10:27  Cost & Capacity Management
 
-☁ 5:12:18  Storage
+# ☁ 5:12:18  Storage
 5:12:18  Types of Storage Services
 5:14:55  Introduction to S3
 5:16:47  S3 Storage Classes
@@ -118,7 +118,7 @@
 5:40:09  Elastic Block Store (EBS) - Follow Along
 5:42:40  Elastic File System (EFS) - Follow Along
 
-☁ 5:52:46  Databases
+# ☁ 5:52:46  Databases
 5:52:46  What is a Database?
 5:54:16  What is a Data Warehouse?
 5:55:47  What is a Key Value Store?
@@ -129,7 +129,7 @@
 6:10:53  Relational Database Service (RDS) - Follow Along
 6:21:42  Redshift - Follow Along
 
-☁ 6:28:32  Networking
+# ☁ 6:28:32  Networking
 6:28:32  Cloud-Native Networking Services
 6:29:59  Enterprise/Hybrid Networking Services
 6:31:03  Virtual Private Cloud (VPC) & Subnets
@@ -137,7 +137,7 @@
 6:33:59  Security Groups vs NACLs - Follow Along
 6:47:36  AWS CloudFront - Follow Along
 
-☁ 6:50:21  EC2
+# ☁ 6:50:21  EC2
 6:50:21  Introduction to EC2
 6:51:51  EC2 Instance Families
 6:54:32  EC2 Instance Types
@@ -147,7 +147,7 @@
 7:19:23  Elastic IP - Follow Along
 7:28:37  Launch an ASG (Auto-Scaling Group) - Follow Along
 
-☁ 7:42:00  EC2 Pricing Models
+# ☁ 7:42:00  EC2 Pricing Models
 7:42:00  EC2 Pricing Models
 7:44:08  On Demand
 7:45:43  Reserved Instances (RI)
@@ -161,7 +161,7 @@
 7:57:12  Dedicated Instances
 7:59:05  Savings Plan
 
-☁ 8:01:00  Identity
+# ☁ 8:01:00  Identity
 8:01:00  Zero-Trust Model
 8:02:44  Zero-Trust on AWS
 8:06:07  Zero-Trust on AWS with Third-Parties
@@ -179,7 +179,7 @@
 8:41:20  AWS Account Root User
 8:44:42  AWS IAM Identity Center
 
-☁ 8:46:02  Application Integration
+# ☁ 8:46:02  Application Integration
 8:46:02  Introduction to Application Integration
 8:46:45  Queueing and SQS
 8:47:55  Streaming and Kinesis
@@ -191,7 +191,7 @@
 8:57:28  AWS Amplify
 9:00:26  AppSync
 
-☁ 9:03:02  Containers
+# ☁ 9:03:02  Containers
 9:03:02  VMs vs Containers
 9:05:32  What are Microservices?
 9:07:03  Kubernetes
@@ -199,7 +199,7 @@
 9:10:03  Podman
 9:11:06  Container Services
 
-☁ 9:13:54  Governance
+# ☁ 9:13:54  Governance
 9:13:54  Organizations and Accounts
 9:16:30  AWS Control Tower
 9:18:35  AWS Config
@@ -212,21 +212,21 @@
 9:39:17  Cloud Adoption Framework - Follow Along
 9:40:58  Business Centric Services
 
-☁ 9:43:10  Provisioning
+# ☁ 9:43:10  Provisioning
 9:43:10  Provisioning Services
 9:45:54  AWS Elastic Beanstalk
 9:47:25  AWS Elastic Beanstalk - Follow Along
 
-☁ 10:04:02  Serverless
+# ☁ 10:04:02  Serverless
 10:04:02  Serverless Services
 10:06:27  What is Serverless?
 
-☁ 10:08:34  Windows on AWS
+# ☁ 10:08:34  Windows on AWS
 10:08:34  Windows on AWS
 10:10:20  EC2 Windows - Follow Along
 10:15:25  AWS License Manager
 
-☁ 10:17:15  Logging
+# ☁ 10:17:15  Logging
 10:17:15  Logging Services
 10:18:39  AWS CloudTrail
 10:20:16  CloudWatch Alarm
@@ -236,7 +236,7 @@
 10:25:17  CloudWatch Metrics
 10:26:00  AWS CloudTrail - Follow Along
 
-☁ 10:31:09  ML and AI and Big Data
+# ☁ 10:31:09  ML and AI and Big Data
 10:31:09  Introduction to ML and AI
 10:33:00  AI and ML Services
 10:36:23  Big Data and Analytics Services
@@ -253,7 +253,7 @@
 11:08:22  Introduction to Athena
 11:10:59  Introduction to AWS Glue
 
-☁ 11:12:40  AWS Well-Architected Framework
+# ☁ 11:12:40  AWS Well-Architected Framework
 11:12:40  AWS Well-Architected Framework
 11:14:13  General Definitions
 11:15:31  On Architecture
@@ -269,7 +269,7 @@
 11:29:22  Well-Architected Framework and Tool - Follow Along
 11:33:19  AWS Architecture Center
 
-☁ 11:34:23  TCO and Migration
+# ☁ 11:34:23  TCO and Migration
 11:34:23  Total Cost of Ownership (TCO)
 11:37:30  CAPEX vs OPEX
 11:38:57  Shifting IT Personnel
@@ -279,7 +279,7 @@
 11:44:52  VM Import Export
 11:45:45  Database Migration Service (DMS)
 
-☁ 11:47:58  Billing, Pricing and Support
+# ☁ 11:47:58  Billing, Pricing and Support
 11:47:58  AWS Free Services
 11:48:53  AWS Support Plans
 11:53:37  Technical Account Manager (TAM)
@@ -310,7 +310,7 @@
 12:39:23  Programmatic Pricing APIs
 12:40:26  AWS Savings Plan - Follow Along
 
-☁ 12:43:03  Security
+# ☁ 12:43:03  Security
 12:43:03  Defense-In-Depth
 12:44:45  CIA Triad (Confidentiality, Integrity, Availability)
 12:46:18  Vulnerabilities
@@ -342,7 +342,7 @@
 13:28:02  AWS Audit Manager
 13:29:34  AWS Firewall Manager
 
-☁ 13:31:24  Variation Study
+# ☁ 13:31:24  Variation Study
 13:31:24  Know Your Initialisms
 13:34:09  AWS Config vs AWS AppConfig
 13:35:04  SNS vs SQS
