@@ -1,6 +1,6 @@
 [Online devided Book](https://pages.cs.wisc.edu/~remzi/OSTEP/)
 
-![[Screenshot 2026-07-31 at 4.35.37 AM.png]]
+![[Attachment/IMG-20260731043544791.png]]
 
 اختر **الإصدار الأحدث المتاح، أي v1.10**.
 

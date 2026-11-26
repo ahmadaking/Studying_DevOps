@@ -29,7 +29,7 @@ Considering your background (Linux, PostgreSQL, Odoo, GitHub Actions), I'd avoid
 ## Architecture
 
 
-![[Screenshot 2026-07-03 at 8.55.01 PM.png]]
+![[../../../Project 1 - Production-like Customer Portal/Attachment/IMG-20260703205504831.png]]
 
 ---
 
@@ -90,7 +90,7 @@ Visualize the database.
 ---
 
 # Directory Layout
-![[Screenshot 2026-07-03 at 8.56.20 PM.png]]
+![[../../../Project 1 - Production-like Customer Portal/Attachment/IMG-20260703205623529.png]]
 
 ---
 

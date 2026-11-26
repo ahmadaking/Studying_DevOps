@@ -2,7 +2,7 @@
 
 
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/img-2026-11-26_00-45-26.png]]
+![[Attachment/IMG-20261126004524451.png]]
 
 نموذج الحلزوني (Spiral Model) هو نموذج لدورة حياة تطوير البرمجيات (SDLC) يجمع بين طبيعة النماذج التكرارية (مثل النماذج الأولية) والمنهجيات المنظمة (مثل نموذج الشلال)، مع التركيز بشكل كبير على إدارة المخاطر.
 
@@ -10,7 +10,7 @@
 
 إليك شرح تفصيلي ومصور لمراحل هذا النموذج.
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/img-2026-11-26_00-48-04.png]]
+![[Attachment/IMG-20261126004802815.png]]
 
 الشكل الحلزوني بيتوسع من المركز للخارج، وده معناه إن كل دورة بتضيف شغلًا جديدًا وبتستهلك وقتًا وتكلفة إضافية.
 
@@ -27,15 +27,15 @@
 ## **المراحل الأربعة بالتفصيل**
 
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 12.55.52 AM.png]]
+![[Attachment/IMG-20261126005556416.png]]
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 12.56.05 AM.png]]
+![[Attachment/IMG-20261126005608477.png]]
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 12.56.18 AM.png]]
+![[Attachment/IMG-20261126005621550.png]]
 
 
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 12.56.29 AM.png]]
+![[Attachment/IMG-20261126005632396.png]]
 
 ---
 ## ** مثال عملي: بناء نظام بنكي**
@@ -75,10 +75,10 @@
 
 ## **ليه نستخدم Spiral Model بدل Waterfall؟**
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/img-2026-11-26_01-02-13.png|410]]![[Studying_DevOps/Software Engineering/ITI Cource/attachments/img-2026-11-26_01-02-26.png|411]]
+![[Attachment/IMG-20261126010211259.png|410]]![[Attachment/IMG-20261126010225772.png|411]]
 
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.03.03 AM.png]]
+![[Attachment/IMG-20261126010306967.png]]
 
 ##  العلاقة بين النموذج الحلزوني والنماذج الأولية (Prototyping)
 

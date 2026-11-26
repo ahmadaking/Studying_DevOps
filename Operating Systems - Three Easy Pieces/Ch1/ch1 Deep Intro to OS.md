@@ -2,7 +2,7 @@
 
 > 📚 OSTEP Code Repository: [GitHub - ostep-code - Intro chapter](https://github.com/remzi-arpacidusseau/ostep-code/tree/master/intro)
 
-![[Studying_DevOps/Operating Systems - Three Easy Pieces/Ch1/OSTEP-ch1.pdf.pdf|OSTEP-ch1.pdf]]
+![[Attachment/IMG-20260906150505293.pdf|IMG-20260906150505293]]
 ---
 
 

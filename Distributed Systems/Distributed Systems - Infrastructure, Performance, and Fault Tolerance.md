@@ -100,7 +100,7 @@ This **MIT lecture transcript** provides a foundational overview of **distribute
 
 ---
 ---
-![[Screenshot 2026-05-30 at 9.59.30 PM.png]]
+![[Attachment/IMG-20260530215936511.png]]
 ### ليه هذا الكورس تحديدًا مهم لك كـ DevOps؟
 
 معظم DevOps engineers يستخدمون أدوات زي Kubernetes وetcd وKafka وRedis يوميًا دون أن يعرفوا المبادئ اللي بُنيت عليها. هذا الكورس هو الفرق بين شخص "يشغّل الأدوات" وشخص "يفهم ليه الأدوات بتتصرف كده."

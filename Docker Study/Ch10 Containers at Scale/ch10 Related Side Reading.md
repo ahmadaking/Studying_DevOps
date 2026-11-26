@@ -240,7 +240,7 @@ networks:
 ### How It Works
 
 
-![[Screenshot 2026-07-28 at 7.42.34 PM.png]]
+![[Attachment/IMG-20260728194236398.png]]
 
 ### Bridge Network Characteristics
 
@@ -272,7 +272,7 @@ networks:
 ## 🔍 **Overlay Network (Production/Swarm)**
 
 ### How It Works
-![[Screenshot 2026-07-28 at 7.41.14 PM.png]]
+![[Attachment/IMG-20260728194118358.png]]
 ### Overlay Network Characteristics
 
 |Characteristic|Explanation|
@@ -504,7 +504,7 @@ name: portal_backend_prod      # ← Clear purpos
 
 ## 🚀 **Migration Path**
 
-![[Screenshot 2026-07-28 at 7.48.36 PM.png]]
+![[Attachment/IMG-20260728194838881.png]]
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## 1. الفكرة اللي هنجربها
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Personal Lab/Screenshot 2026-10-16 at 10.50.13 PM.png]]
+![[Attachment/IMG-20261016225015313.png]]
 
 في الـ Lab ده هنستخدم `hostPath` داخل Minikube عشان نجهّز PV ثابتًا يدويًا. ده مناسب للتعلّم، لكنه مش اختيار مناسب عادةً لتخزين Production موزّع.
 

@@ -460,9 +460,9 @@ Cron: _cron_post_process_after_done() يرحّل فواتير على journal_id 
 
 
 
-![[WhatsApp Image 2026-07-01 at 16.37.04.jpeg]]
+![[Attachment/IMG-20260701164524385.jpeg]]
 
-![[WhatsApp Image 2026-07-01 at 16.36.32.jpeg]]
+![[Attachment/IMG-20260701164524432.jpeg]]
 
 
 [A]
@@ -471,7 +471,7 @@ Cron: _cron_post_process_after_done() يرحّل فواتير على journal_id 
 ## المقارنة
 
 
-![[Screenshot 2026-07-01 at 4.44.49 PM.png]]
+![[Attachment/IMG-20260701164452173.png]]
 
 ---
 
@@ -555,7 +555,7 @@ class PaymentTransaction(models.Model):
 
 ## الفرق الرئيسي بين الحلين
 
-![[Screenshot 2026-07-01 at 4.45.06 PM.png]]
+![[Attachment/IMG-20260701164509554.png]]
 
 ---
 

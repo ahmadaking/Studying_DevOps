@@ -829,7 +829,7 @@ Done
 
 دعنا نفصلها واحدة واحدة.
 
-![[ChatGPT Image Aug 1, 2026, 11_01_00 AM.png]]
+![[Attachment/IMG-20260801110111755.png]]
 
 
 ## أولاً: User Registers
@@ -1456,7 +1456,7 @@ saved_r15
 
 ## لنرسم العملية بالكامل
 
-![[ChatGPT Image Aug 1, 2026, 11_01_00 AM.png]]
+![[Attachment/IMG-20260801110111755.png]]
 
 لدينا:
 

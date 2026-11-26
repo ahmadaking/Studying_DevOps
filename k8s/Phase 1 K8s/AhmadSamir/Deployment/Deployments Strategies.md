@@ -37,7 +37,7 @@ spec:
         image: my-image:latest
 ```
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Screenshot 2026-10-14 at 6.55.40 PM.png]]
+![[Attachment/IMG-20261014185544167.png]]
 
 # 2. Recreate Deployment Strategy
 
@@ -47,7 +47,7 @@ spec:
 - ****Simplicity:**** The most straightforward strategy to manage, as it avoids the complexity of backward compatibility or traffic splitting between different versions.
 
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Screenshot 2026-10-14 at 6.58.02 PM.png]]
+![[Attachment/IMG-20261014185806710.png]]
 
 The following YAML can be used to implement this kind of deployment:
 
@@ -80,4 +80,4 @@ spec:
 - **Granular Routing:*** ==التوجيه الدقيق== Often managed via a service mesh (like Istio) to split traffic based on percentages or specific user attributes.
 - **Small Blast Radius:** Limits the impact of a failed release to a tiny fraction of the user base.
 
-![[Screenshot 2026-10-14 at 7.05.20 PM.png]]
+![[Attachment/IMG-20261014190525911.png]]

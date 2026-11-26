@@ -1,4 +1,4 @@
-![[Studying_DevOps/Operating Systems - Three Easy Pieces/Virtualization/Ch4 Processes/OSTEP-ch4 - The Abstraction- The Process.pdf|OSTEP-ch4 - The Abstraction- The Process]]
+![[Attachment/IMG-20260906172502044.pdf|IMG-20260906172502044]]
 
 > [!qoute] 
 > To implement virtualization of the CPU, and to implement it well, the OS will need both some **low-level machinery** and some **high-level intelligence**. 

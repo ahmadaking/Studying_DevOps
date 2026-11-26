@@ -27,7 +27,7 @@ Before any network request can happen, Kubernetes populates the environment usin
 
 Once the environment is wired, here is the exact step-by-step path a client's request takes to read or write data.
 
-![[Pasted image 20260921112115.png]]
+![[Attachment/IMG-20260921112115782.png]]
 
 ```
    [ Client Browser ]
@@ -103,7 +103,7 @@ A standard multi-tier deployment requires four distinct types of Kubernetes obje
 
 ### Component Breakdown and Request Path
 
-![[Screenshot 2026-09-21 at 12.02.41 PM.png]]
+![[Attachment/IMG-20260921120244911.png]]
 
 #### 1. The Database Layer
 
@@ -123,7 +123,7 @@ The data path flows from these external configuration objects directly into the 
 When the Mongo Express application starts, its internal drivers automatically read these injected environment variables to identify where the database is located and what credentials to use for a successful database handshake.
 
 
-![[Pasted image 20260921120710.png]]
+![[Attachment/IMG-20260921120710345.png]]
 
 #### 4. External Access and Edge Routing (The Ingress Path)
 
@@ -162,7 +162,7 @@ Here is how this entire lifecycle looks in a unified manifest file. Note how `va
 	- ports :
 		- `port` : Service port
 		- `targetPort` : containerPort of Deployment
-![[Studying_DevOps/k8s/Phase 1 K8s/Nana Course/6. Complete Demo Project - Deploying Application in Kubernetes Cluster/mongo.yaml|mongo]]
+![[Attachment/IMG-20260921122210147.yaml|IMG-20260921122210147]]
 
 
 
@@ -173,7 +173,7 @@ Here is how this entire lifecycle looks in a unified manifest file. Note how `va
 - type : `Opaque` - default for arbitrary key-value pairs
 - data : the actual contents in key-value pairs
 
-![[Studying_DevOps/k8s/Phase 1 K8s/Nana Course/6. Complete Demo Project - Deploying Application in Kubernetes Cluster/mongo-secret.yaml|mongo-secret]]
+![[Attachment/IMG-20260921124323933.yaml|IMG-20260921124323933]]
 
 
 - To Encrypt Values, using this method
@@ -194,7 +194,7 @@ cGFzc3dvcmQ=
 
 - Secret can be referenced in Deployment File by this method:
 
-![[Screenshot 2026-09-21 at 12.47.11 PM.png]]
+![[Attachment/IMG-20260921124713817.png]]
 
 Applying, First apply secret object then apply deployment:
 
@@ -350,7 +350,7 @@ mongodb-deployment-7b7d5884bb-t7q77   1/1     Running   0          12m   10.244.
 - Deployment Config File is checked into repository,  Username and Password should not be in the file.
 
 
-![[Screenshot 2026-09-21 at 1.30.37 PM.png]]
+![[Attachment/IMG-20260921133039601.png]]
 
 
 ### Creating ConfigMap File
@@ -360,11 +360,11 @@ mongodb-deployment-7b7d5884bb-t7q77   1/1     Running   0          12m   10.244.
 
 - This `ConfigMap` is used to store configuration data for the MongoDB deployment. It contains a single key-value pair where the key is `database_url` and the value is `mongo-express-service`. This allows other components in the Kubernetes cluster to access the MongoDB service using this configuration.
 
-![[Studying_DevOps/k8s/Phase 1 K8s/Nana Course/6. Complete Demo Project - Deploying Application in Kubernetes Cluster/mongo-configmap.yaml|mongo-configmap]]
+![[Attachment/IMG-20260921134043770.yaml|IMG-20260921134043770]]
 
 
 
-![[Screenshot 2026-09-21 at 1.37.34 PM.png]]
+![[Attachment/IMG-20260921133739880.png]]
 
 - **Service Configuration File:** 
 	- How to make it an External Service?

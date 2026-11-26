@@ -5,4 +5,4 @@ Topics discussed:
 	1. a. Two-Tier Client/Server Architecture. 
 	2. b. Three-Tier Client/Server Architecture.
 	   
-![[Studying_DevOps/Database Management Systems/Screenshot 2026-10-12 at 2.41.23 PM.png]]
+![[Attachment/IMG-20261012144125960.png]]

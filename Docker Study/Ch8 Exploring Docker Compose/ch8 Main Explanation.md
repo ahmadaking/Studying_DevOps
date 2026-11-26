@@ -1755,7 +1755,7 @@ Compose merges the files. Values in the later file override the earlier file.
 
 عندما تكتب متغيرًا مثل `${DB_PASSWORD}` داخل `compose.yaml`، فإن Docker Compose يبحث عن قيمته بالترتيب التالي من الأعلى أولوية إلى الأقل:
 
-![[Screenshot 2026-07-20 at 2.50.57 PM.png]]
+![[Attachment/IMG-20260720145100147.png]]
 
 أي إذا كان نفس المتغير موجودًا في أكثر من مكان، فإن الرقم الأصغر هو الذي يفوز.
 
@@ -2030,21 +2030,21 @@ services:
 
 #### أولوية القيم
 
-![[Screenshot 2026-07-20 at 2.53.16 PM.png]]
+![[Attachment/IMG-20260720145319516.png]]
 
 #### فرق مهم
 
-![[Screenshot 2026-07-20 at 2.53.31 PM.png]]
+![[Attachment/IMG-20260720145333810.png]]
 #### زمن التوفر
 
-![[Screenshot 2026-07-20 at 2.53.43 PM.png]]
+![[Attachment/IMG-20260720145346244.png]]
 
 #### الأسرار
 
-![[Screenshot 2026-07-20 at 2.54.02 PM.png]]
+![[Attachment/IMG-20260720145405294.png]]
 
 #### الملفات المتعددة
-![[Screenshot 2026-07-20 at 2.54.12 PM.png]]
+![[Attachment/IMG-20260720145416916.png]]
 
 أفضل ممارسة عملية:
 

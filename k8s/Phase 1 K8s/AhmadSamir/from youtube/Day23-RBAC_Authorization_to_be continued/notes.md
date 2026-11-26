@@ -19,7 +19,7 @@
 4. نحصل على Certificate موقّعة.
 5. نستخدم الشهادة والـ Private Key في `kubeconfig` للاتصال بالـ Cluster.
 
-![[Screenshot 2026-11-21 at 7.19.06 PM.png]]
+![[Attachment/IMG-20261121191908606.png]]
 
 
 **في CKA ركّز على:** Kubernetes CertificateSigningRequest (CSR) Resource، وإزاي تعمل Approve أو Deny للطلب:
@@ -311,7 +311,7 @@ roleRef:
 
 ## **الفرق بين API Groups و User Groups**
 
-![[Screenshot 2026-11-18 at 12.44.53 AM.png]]
+![[Attachment/IMG-20261118004459523.png]]
 
 ## **المطلوب منك في CKA**
 
@@ -367,7 +367,7 @@ rules:
 
 ## **العلاقة بين Role و RoleBinding**
 
-![[Screenshot 2026-11-18 at 12.47.57 AM.png]]
+![[Attachment/IMG-20261118004759952.png]]
 
 
 

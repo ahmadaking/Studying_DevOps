@@ -4,4 +4,4 @@
 - 
 - 
 - 
-![[Screenshot 2026-10-18 at 8.21.26 PM.png]]
+![[Attachment/IMG-20261018202130448.png]]

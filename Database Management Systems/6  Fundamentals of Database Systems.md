@@ -8,9 +8,9 @@ Topics discussed:
 5. Representational or implementation Data Model. 
 6. Database Schema, Schema Diagram, Schema Construct, and Database State.
 
-![[Studying_DevOps/Database Management Systems/Screenshot 2026-10-12 at 12.57.31 PM.png]]
+![[Attachment/IMG-20261012125735525.png]]
 
-![[Studying_DevOps/Database Management Systems/Screenshot 2026-10-12 at 12.59.34 PM.png]]
+![[Attachment/IMG-20261012125937259.png]]
 
 
-![[Studying_DevOps/Database Management Systems/Screenshot 2026-10-12 at 1.02.19 PM.png]]
+![[Attachment/IMG-20261012130223807.png]]

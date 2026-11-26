@@ -2,7 +2,7 @@
 
 أهم نقطة: الـ Taints أداة للتحكم في الـ Scheduling، لكنها مش كافية لوحدها لضمان توزيع الـ Pods بالشكل اللي إنت عايزه.
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/from youtube/Day14-Taints and Tolerations/Screenshot 2026-10-19 at 2.37.49 PM.png]]
+![[Attachment/IMG-20261019143752765.png]]
 
 ## أهم 5 limitations
 

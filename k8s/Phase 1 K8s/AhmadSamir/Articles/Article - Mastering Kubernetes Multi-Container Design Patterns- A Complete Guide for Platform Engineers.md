@@ -13,7 +13,7 @@ When most developers think about Kubernetes pods, they envision a simple one-to-
 
 As platform engineers, understanding multi-container design patterns is crucial for building resilient, scalable applications. These patterns allow us to separate concerns, enhance modularity, and create reusable components that follow the Unix philosophy of “do one thing and do it well.”
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Pasted image 20261014224836.png]]
+![[Attachment/IMG-20261014224836738.png]]
 				[Single-container vs multi-container pod architecture]
 
 ## Understanding the Pod: Kubernetes’ Fundamental Unit
@@ -26,7 +26,7 @@ Before diving into multi-container patterns, let’s establish a clear understan
 - **Shared Storage**: Containers can share volumes and communicate via the filesystem
 - **Shared Lifecycle**: Containers in a pod are scheduled, started, and stopped together
 - **Atomic Unit**: The pod is the smallest deployable unit in Kubernetes
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Pasted image 20261014224929.png]]
+![[Attachment/IMG-20261014224929420.png]]
 	[pod internals showing shared network namespace, volumes, and multiple containers communicating within the same pod.]
 
 ## The Three Essential Multi-Container Design Patterns
@@ -35,7 +35,7 @@ Before diving into multi-container patterns, let’s establish a clear understan
 
 The sidecar pattern is the most common and versatile multi-container design pattern. It involves deploying a helper container alongside your main application container to extend or enhance its functionality without modifying the primary application.
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Pasted image 20261014225201.png]]
+![[Attachment/IMG-20261014225201025.png]]
 ### Common Sidecar Use Cases:
 
 - **Logging agents** (Fluentd, Logstash, Filebeat)
@@ -52,7 +52,7 @@ The ambassador pattern uses a container to proxy connections from the main appli
 - **Protocol translation**
 - **Circuit breaking and retry logic**
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Pasted image 20261014225351.png]]
+![[Attachment/IMG-20261014225351162.png]]
 
 ### 3. Adapter Pattern: The Translation Layer
 
@@ -62,7 +62,7 @@ The adapter pattern uses a container to transform the output of your main applic
 - **Metrics format conversion**
 - **API response adaptation**
 - **Protocol conversion**
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Deployment/Pasted image 20261014230723.png]]
+![[Attachment/IMG-20261014230723663.png]]
 
 
 ## Hands-On Implementation: Building a Logging Sidecar

@@ -9,6 +9,6 @@ your application, another represents the service provided by a set of these inst
 allows reaching them at a single IP address, and there are many others.
 
 
-![[Screenshot 2026-09-13 at 7.13.06 PM.png]]
+![[Attachment/IMG-20260913191309973.png]]
 
 

@@ -207,7 +207,7 @@ volumes:
 خلينا نفترض إنك بتشغّل PostgreSQL أو Odoo على Kubernetes. قاعدة البيانات محتاجة بياناتها تفضل موجودة حتى لو الـ Pod اتدمر واتعمل واحد جديد.
 
 هنا بيظهر عندنا 3 موارد أساسية:
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-16 at 8.23.38 PM.png]]
+![[Attachment/IMG-20261016202340556.png]]
 
 الـ PV والـ PVC بيفصلوا بين تفاصيل توفير التخزين وبين احتياج التطبيق له.
 
@@ -345,7 +345,7 @@ Kubernetes
 بدل ما يكون Kubernetes محتاج كود خاص لكل Storage Provider، الـ CSI بيوفر Interface قياسي يسمح للـ Storage Driver بتنفيذ العمليات المطلوبة.
 
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-16 at 8.25.05 PM.png]]
+![[Attachment/IMG-20261016202508617.png]]
 
 الـ CSI Driver ممكن يحتوي على مكونات بتتعامل مع الـ Control Plane ومكونات بتشتغل على الـ Nodes. مش كل Driver بيدعم كل العمليات؛ الدعم بيعتمد على الـ Driver والـ Storage Backend.
 
@@ -671,7 +671,7 @@ kubectl describe pvc data-postgres-0
 
 أنصحك تعمل Lab صغير على Minikube أو أي Kubernetes Cluster عندك.
 
-![[Screenshot 2026-10-16 at 8.29.27 PM.png]]
+![[Attachment/IMG-20261016202929947.png]]
 
 ملحوظة: الـ StorageClass والـ CSI capabilities بتختلف من Cluster للتاني. قبل تنفيذ أمثلة الـ Persistent Storage، افحص بيئتك بدل ما تفترض وجود Driver معين.
 

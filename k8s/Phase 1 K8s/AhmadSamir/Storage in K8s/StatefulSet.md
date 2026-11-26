@@ -43,18 +43,18 @@ Pod C
 
 لكن تخيّل إن كل نسخة MongoDB عضو في Replica Set، وكل عضو له بياناته وإعداداته وهويته داخل المجموعة. هنا محتاجين طريقة أوضح للحفاظ على هوية كل نسخة.
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-17 at 11.08.24 PM.png]]
+![[Attachment/IMG-20261017230826846.png]]
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-17 at 11.09.33 PM.png]]
+![[Attachment/IMG-20261017230938526.png]]
 
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-17 at 11.10.50 PM.png]]
+![[Attachment/IMG-20261017231054315.png]]
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Screenshot 2026-10-17 at 11.13.05 PM.png]]
+![[Attachment/IMG-20261017231310654.png]]
 
-![[Screenshot 2026-10-17 at 11.13.58 PM.png]]
+![[Attachment/IMG-20261017231402685.png]]
 
-![[Screenshot 2026-10-17 at 11.14.12 PM.png]]
+![[Attachment/IMG-20261017231415732.png]]
 
 
 ## 3. StatefulSet بيحل المشكلة إزاي؟

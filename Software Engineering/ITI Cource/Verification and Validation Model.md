@@ -1,6 +1,6 @@
 # **Verification and Validation Model**
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/img-2026-11-26_01-05-56.png]]
+![[Attachment/IMG-20261126010554085.png]]
 
 بص، الـ **V-Model (Verification and Validation Model)** من أهم نماذج تطوير البرمجيات والأنظمة، ومرتبط ارتباطًا وثيقًا جدًا بالـ Requirements Engineering.
 
@@ -18,7 +18,7 @@
 ## **يعني إيه V-Model؟**
 
 اسمه V-Model لأن شكل مراحل التطوير والاختبار بيكون شبه حرف V.
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/img-2026-11-26_01-07-09.png]]
+![[Attachment/IMG-20261126010707269.png]]
 
 
 الجانب الشمال بيمثل مراحل التحليل والتصميم (Verification).
@@ -30,7 +30,7 @@
 
 خلينا نقسمه لثلاث مناطق:
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.08.26 AM.png]]
+![[Attachment/IMG-20261126010829437.png]]
 
 فيه أربع مراحل تطوير أساسية، وأمام كل واحدة مرحلة اختبار مقابلة ليها.
 
@@ -38,17 +38,17 @@
 
 **أولًا: الجانب الشمال – Verification**
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.09.53 AM.png]]
+![[Attachment/IMG-20261126010956061.png]]
 
 **ثانيًا: منتصف حرف V – Implementation**
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.10.57 AM.png]]
+![[Attachment/IMG-20261126011100178.png]]
 
 **ثالثًا: الجانب اليمين – Validation**
 
 هنا بنبدأ نختبر النظام، لكن مش اختبار واحد شامل؛ عندنا مستويات مختلفة.
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.11.21 AM.png]]
+![[Attachment/IMG-20261126011123767.png]]
 
 
 ## **أهم نقطة: العلاقة بين كل مرحلة واختبارها**
@@ -130,13 +130,13 @@
 
 
 ## **مميزات وعيوب V-Model**
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.15.31 AM.png]]
+![[Attachment/IMG-20261126011536695.png]]
 
 ## **فين بنستخدم V-Model في الواقع؟**
 
 مناسب جدًا في المشاريع اللي فيها متطلبات واضحة، ودرجة عالية من الاعتمادية، وتكلفة الخطأ فيها كبيرة.
 
-![[Studying_DevOps/Software Engineering/ITI Cource/attachments/Screenshot 2026-11-26 at 1.16.40 AM.png]]
+![[Attachment/IMG-20261126011642327.png]]
 
 
 ## **مقارنة Spiral Model مع V-Model**

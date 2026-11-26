@@ -385,9 +385,9 @@ Content-Length: 6821
 |**404 Not Found**|مش موجود|طلبت صفحة مش موجودة|
 |**500 Server Error**|السيرفر عطل|المحل اشتغل غلط|
 
-![[Pasted image 20260524115028.png]]
+![[Attachment/IMG-20260524115028766.png]]
 
-![[Pasted image 20260524115238.png]]
+![[Attachment/IMG-20260524115238121.png]]
 
 ---
 
@@ -894,7 +894,7 @@ Local DNS يرجع الإجابة لجهازك
 
 #### Recursive — "أنت اتعب عني"
 
-![[Screenshot 2026-05-24 at 12.02.07 PM.png]]
+![[Attachment/IMG-20260524120212775.png]]
 
 ```
 جهازي → Local DNS:  "إيه IP بتاع amazon؟"
@@ -909,7 +909,7 @@ Local DNS → جهازي: "هو 176.32.98.166" ✅
 
 #### Iterative — "اسأل أنت بنفسك"
 
-![[Screenshot 2026-05-24 at 12.00.33 PM.png]]
+![[Attachment/IMG-20260524120042721.png]]
 
 ```
 جهازي → Local DNS: "إيه IP بتاع amazon؟"
@@ -1265,7 +1265,7 @@ DNS runs over **UDP on port 53** for standard queries — it's fast, lightweight
 
 [Q]
 
-![[Screenshot 2026-05-24 at 12.20.23 PM.png]]
+![[Attachment/IMG-20260524122026553.png]]
 
 
 [A]
@@ -1391,7 +1391,7 @@ dig google.com
 
 
 [Q]
-![[Screenshot 2026-05-24 at 12.24.07 PM.png]]
+![[Attachment/IMG-20260524122410219.png]]
 
 
 مذهل! هذه المخرجات التي أمامك هي **درس تطبيقي مثالي** لما ستدرسه في الفصل الثاني من الكتاب عن بروتوكول الـ DNS. أنت الآن ترى "الكواليس" التي تحدث في أجزاء من الثانية.
@@ -1575,12 +1575,12 @@ curl -I -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/53
 
 
 
-![[Screenshot 2026-05-24 at 12.45.09 PM.png]]
+![[Attachment/IMG-20260524124513271.png]]
 
-![[Screenshot 2026-05-24 at 12.45.29 PM.png]]
+![[Attachment/IMG-20260524124532167.png]]
 
 
-![[Screenshot 2026-05-24 at 12.45.41 PM.png]]
+![[Attachment/IMG-20260524124543731.png]]
 
 
 [A]
@@ -1771,7 +1771,7 @@ javaconceptoftheday.com. 12943  IN  A  50.116.94.131
 
 #### الفرق عن الأوامر السابقة
 
-![[Screenshot 2026-05-24 at 12.55.06 PM.png]]
+![[Attachment/IMG-20260524125509339.png]]
 #### ليه TTL مختلف؟
 
 ```

@@ -7,7 +7,7 @@
 ## **مثال عملي**
 
 تخيل نظام E-commerce مكوّن من الخدمات دي:
-![[Screenshot 2026-11-17 at 11.37.37 AM.png]]
+![[Attachment/IMG-20261117113741473.png]]
 
 
 المشكلة بدأت في Payment Service، لكن انتهت بتوقف النظام كله، رغم إن باقي الخدمات كانت سليمة في البداية.
@@ -43,7 +43,7 @@
 
 ## **مثال مهم: Circuit Breaker**
 
-![[Pasted image 20261117113825.png]]
+![[Attachment/IMG-20261117113825407.png]]
 
 الـ Circuit Breaker له 3 حالات:
 

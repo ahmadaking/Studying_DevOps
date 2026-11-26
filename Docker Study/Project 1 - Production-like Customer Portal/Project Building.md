@@ -2278,7 +2278,7 @@ docker compose up --build -d
 
 
 ```
-![[Screenshot 2026-07-11 at 5.35.25 PM.png]]
+![[../../../Project 1 - Production-like Customer Portal/Attachment/IMG-20260711173530130.png]]
 
 ### Compare Sizes
 

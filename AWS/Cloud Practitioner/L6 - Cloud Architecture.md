@@ -30,39 +30,39 @@
 
 
 ## Cloud Architecture Terminologies
-![[Screenshot 2026-07-30 at 3.13.14 PM.png]]
+![[Attachment/IMG-20260730151319303.png]]
 
-![[Screenshot 2026-07-30 at 4.34.28 PM.png]]
+![[Attachment/IMG-20260730163432753.png]]
 
 
 
 ## High Availability
 
-![[Screenshot 2026-07-30 at 4.35.40 PM.png]]
+![[Attachment/IMG-20260730163543851.png]]
 
 ## High Scalability
 
-![[Screenshot 2026-07-30 at 4.36.37 PM.png]]
+![[Attachment/IMG-20260730163642015.png]]
 
 ## High Elasticity
 
-![[Screenshot 2026-07-30 at 4.37.32 PM.png]]
+![[Attachment/IMG-20260730163735454.png]]
 
 
 ## Fault Tolerance
 
-![[Screenshot 2026-07-30 at 4.38.32 PM.png]]
+![[Attachment/IMG-20260730163835720.png]]
 
 
 
 ## High Durability
 
-![[Screenshot 2026-07-30 at 4.39.16 PM.png]]
+![[Attachment/IMG-20260730163919722.png]]
 
 ## Business Continuity Plan
 
 
-![[Screenshot 2026-07-30 at 4.41.06 PM.png]]
+![[Attachment/IMG-20260730164108805.png]]
 
 تنتقل بنا هذه الشريحة إلى أحد أهم المفاهيم في إدارة الأنظمة، الهندسة المعمارية (Architecture)، والتعافي من الكوارث (Disaster Recovery): **خطة استمرارية الأعمال (Business Continuity Plan - BCP)** والعمودين الأساسيين لها: **RPO** و **RTO**.
 
@@ -118,7 +118,7 @@
 
 ### 📊 الرسم البياني الموضّح بالشريحة (Timeline View)
 
-![[Screenshot 2026-07-30 at 4.45.25 PM.png]]
+![[Attachment/IMG-20260730164528114.png]]
 
 >[!warning] 🎯 2. أمثلة وتطبيقات بأسلوب امتحانات AWS
 
@@ -161,7 +161,7 @@
 
 ## Disaster Recovery Options
 
-![[Screenshot 2026-07-30 at 4.49.17 PM.png]]
+![[Attachment/IMG-20260730164919619.png]]
 
 هذه الشريحة هي **الربط المباشر والشديد الأهمية** بين المفهومين اللذين شرحناهما للتو (RPO و RTO) وبين **التكلفة المالية والمعمارية (Cost vs. Time)** في AWS.
 
@@ -270,7 +270,7 @@
 
 
 ## RTO Visualized
-![[Screenshot 2026-07-30 at 5.35.26 PM.png]]
+![[Attachment/IMG-20260730173530088.png]]
 هذه الشريحة تُعتبر من **أذكى وأهم المنحنيات الاقتصادية والهندسية (Cost-Benefit Analysis)** في عالم الـ Cloud Architecture والـ Disaster Recovery!
 
 الهدف منها ليس فقط تعريف **RTO (Recovery Time Objective)**، بل الإجابة على السؤال المعماري الصعب: **كيف تختار الشركة استراتيجية التعافي المناسبة لها مالياً وهندسياً؟**
@@ -366,7 +366,7 @@
 
 ## RPO Visualized
 
-![[Screenshot 2026-07-30 at 5.37.18 PM.png]]
+![[Attachment/IMG-20260730173720789.png]]
 
 تكتمل الصورة الآن! هذه الشريحة هي التوأم المباشر للشريحة السابقة، ولكنها تُركز هذه المرة على **RPO (Recovery Point Objective)** وخسارة البيانات بدلاً من زمن التوقف (RTO).
 
@@ -401,7 +401,7 @@
 
 إذا لاحظت منحنى RPO ستجد فيه **هبوطاً حاداً (Cliff)** بين `Multi-Site` و `Warm Standby / Pilot Light`:
 
-![[Screenshot 2026-07-30 at 5.45.25 PM.png]]
+![[Attachment/IMG-20260730174529062.png]]
 
 
 - الانتقال من **Async (غير متزامن)** إلى **Sync (متزامن لحظي)** هو القفزة الأكبر في التكلفة والتعقيد في معمارية قواعد البيانات!
@@ -460,7 +460,7 @@
 | **RTO**     | **Downtime** (زمن التوقف والتعافي)    | _كم دقيقة/ساعة يستغرق النظام للعودة للعمل؟_ | Route 53 Failover / Auto Scaling / AMIs |
 ## Architectural Diagram Example
 
-![[Screenshot 2026-07-30 at 5.50.01 PM.png]]
+![[Attachment/IMG-20260730175004247.png]]
 
 [CLF-C01 — Architectural diagram example ](https://www.youtube.com/watch?v=qhw95WvSQfQ)
 
@@ -472,7 +472,7 @@
 
 تخيل مستخدماً يفتح متجرك أو تطبيقك من متصفح جهازه:
 
-![[Screenshot 2026-07-30 at 6.04.31 PM.png]]
+![[Attachment/IMG-20260730180434670.png]]
 
 
 ### 🏗️ تفكيك طبقات الرسم المعماري (Layer-by-Layer)
@@ -591,7 +591,7 @@
 
 ## High Availability - Follow Along
 
-![[Screenshot 2026-07-30 at 6.05.22 PM.png]]
+![[Attachment/IMG-20260730180524829.png]]
 
 
 [CLF-C01 — HA Follow Along](https://www.youtube.com/watch?v=Z8Xo9sIlC4M)

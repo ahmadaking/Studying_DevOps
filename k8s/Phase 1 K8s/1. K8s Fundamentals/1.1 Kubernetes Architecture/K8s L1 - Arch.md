@@ -292,9 +292,9 @@ Actual = 3
 
 دلوقتي نبدأ الـarchitecture.
 
-![[Pasted image 20260811222910.png]]
+![[Attachment/IMG-20260811222910391.png]]
 
-![[Pasted image 20260811222934.png]]
+![[Attachment/IMG-20260811222934811.png]]
 
 Kubernetes عنده **Cluster**.
 
@@ -315,7 +315,7 @@ Kubernetes عنده **Cluster**.
 ```
 
 
-![[Pasted image 20260811222228.png]]
+![[Attachment/IMG-20260811222228956.png]]
 
 عندنا نوعين أساسيين:
 
@@ -352,7 +352,7 @@ Controller Manager
 ## 9. kube-apiserver - The Front Door of the Cluster
 
 ده أهم component في Kubernetes architecture.
-![[Pasted image 20260811222415.png]]
+![[Attachment/IMG-20260811222415698.png]]
 
 فكر فيه كأنه:
 
@@ -582,7 +582,7 @@ Worker Node
 └── kube-proxy
 ```
 
-![[Pasted image 20260811224927.png]]
+![[Attachment/IMG-20260811224927370.png]]
 
 ---
 

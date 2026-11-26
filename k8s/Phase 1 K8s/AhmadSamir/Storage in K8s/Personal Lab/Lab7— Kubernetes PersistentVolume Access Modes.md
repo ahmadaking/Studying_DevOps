@@ -318,7 +318,7 @@ nfs
 
 ## 2. مثال: إزاي RWX بتشتغل باستخدام NFS؟
 
-![[Screenshot 2026-10-17 at 10.24.53 PM.png]]
+![[Attachment/IMG-20261017222455636.png]]
 
 
 

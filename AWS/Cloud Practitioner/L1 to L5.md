@@ -34,37 +34,37 @@
 ### What is Cloud Computing?
 * On-demand delivery of IT resources over the internet with pay-as-you-go pricing.
 * Replaces traditional data centers (On-Premises).
-![[Screenshot 2026-07-29 at 8.37.13 PM.png]]
+![[Attachment/IMG-20260729203717164.png]]
 
-![[Screenshot 2026-07-29 at 8.43.03 PM.png]]
-![[Screenshot 2026-07-29 at 8.47.15 PM.png]]
-![[Screenshot 2026-07-29 at 8.50.41 PM.png]]
-![[Screenshot 2026-07-29 at 8.52.38 PM.png]]
+![[Attachment/IMG-20260729204310681.png]]
+![[Attachment/IMG-20260729204719928.png]]
+![[Attachment/IMG-20260729205047645.png]]
+![[Attachment/IMG-20260729205242212.png]]
 
-![[Screenshot 2026-07-29 at 8.56.24 PM.png]]
+![[Attachment/IMG-20260729205629025.png]]
 
-![[Screenshot 2026-07-29 at 8.57.35 PM.png]]
+![[Attachment/IMG-20260729205738508.png]]
 
-![[Screenshot 2026-07-29 at 8.58.19 PM.png]]
-![[Screenshot 2026-07-29 at 8.59.25 PM.png]]
+![[Attachment/IMG-20260729205821947.png]]
+![[Attachment/IMG-20260729205930198.png]]
 
 ### Cloud Service Models
 
 * **IaaS (Infrastructure as a Service):** Highest flexibility; control over OS and networking (e.g., EC2).
 * **PaaS (Platform as a Service):** Focus on code deployment; underlying infrastructure managed by provider (e.g., Elastic Beanstalk).
 * **SaaS (Software as a Service):** Complete end-user application (e.g., Microsoft 365, Dropbox).
-![[Screenshot 2026-07-29 at 9.00.49 PM.png]]
+![[Attachment/IMG-20260729210106680.png]]
 
 ### Cloud Deployment Models
 * **Public Cloud:** Entirely built and managed on cloud provider infrastructure.
 * **Private Cloud / On-Premises:** Internal infrastructure dedicated to a single organization.
 * **Hybrid Cloud:** Connected infrastructure combining On-Premises and Public Cloud.
 
-![[Screenshot 2026-07-29 at 9.02.53 PM.png]]
-![[Screenshot 2026-07-29 at 9.03.37 PM.png]]
+![[Attachment/IMG-20260729210258297.png]]
+![[Attachment/IMG-20260729210343033.png]]
 
 
-![[Screenshot 2026-07-29 at 9.05.08 PM.png]]
+![[Attachment/IMG-20260729210511143.png]]
 
 
 
@@ -90,7 +90,7 @@
 * Shifting legacy infrastructure to cloud-native architectures.
 * Accelerating innovation, experimentations, and reducing time-to-market.
 * Re-architecting applications from monolithic to microservices.
-![[Screenshot 2026-07-29 at 10.39.19 PM.png]]
+![[Attachment/IMG-20260729223924011.png]]
 هذه الشريحة تُشرح فكرة **"موجات الابتكار" (Innovation Waves)** أو ما يُعرف باقتصادياً بـ **"موجات كوندراتيف" (Kondratiev Waves)**، والهدف الأساسي منها في كورس AWS هو إثبات أن **الحوسبة السحابية (Cloud Computing)** ليست مجرد مجال تقني عادي، بل هي **الموجة الاقتصادية والتكنولوجية الكبرى الجديدة** التي تُعيد تشكيل العالم.
 
 إليك تبسيط المفهوم وما تقصده الشريحة بالتفصيل:
@@ -169,7 +169,7 @@
 
 
 
-![[Screenshot 2026-07-29 at 10.45.30 PM.png]]
+![[Attachment/IMG-20260729224533392.png]]
 
 هذه الشريحة تشرح مصطلحاً إدارياً وتجارياً مشهوراً جداً يُدعى **"منصة تحترق" (Burning Platform)**.
 
@@ -228,7 +228,7 @@
 4. **Increased Speed and Agility:** Spin up resources in minutes instead of weeks.
 5. **Stop Spending Money Running Data Centers:** Focus on business logic over hardware maintenance.
 6. **Go Global in Minutes:** Easily deploy workloads globally with minimal latency.
-![[Screenshot 2026-07-29 at 10.53.37 PM.png]]
+![[Attachment/IMG-20260729225340371.png]]
 هذه الشريحة تُعد **من أهم الشرائح الامتحانية في اختباري AWS Cloud Practitioner و Solutions Architect**، لأنها تتناول المزايا الأساسية للحوسبة السحابية (Benefits of Cloud)، والتي تُعد من أسئلة الامتحانات الثابتة.
 
 إليك شرح تفصيلي ومبسط لكل نقطة وردت في الصورة:
@@ -292,7 +292,7 @@
   وجود استراتيجية وخطط مجهزة لإعادة تشغيل النظام وبياناته بسرعة في حال حدوث كوارث طبيعية أو بيئية كبرى أدت لتعطل منطقة بالكامل.
 
 
-![[Screenshot 2026-07-29 at 10.57.00 PM.png]]
+![[Attachment/IMG-20260729225705074.png]]
 هذه الشريحة تلخص **المزايا السبع للحوسبة السحابية (Seven Advantages to Cloud)** برؤية منظمة ومباشرة لمساعدتك في ربط كل المفهوم بكلمة مفتاحية واحدة، وهي ممتازة جداً لمراجعة أسئلة امتحان AWS Cloud Practitioner (CLF-C02).
 
 إليك شرح تفصيلي وتفكيك لكل ميزة من المزايا المذكورة:
@@ -405,7 +405,7 @@
 
 
 
-![[Screenshot 2026-07-29 at 11.01.34 PM.png]]
+![[Attachment/IMG-20260729230137408.png]]
 تدخل هذه الشريحة في **الفصل السادس (06. AWS Global Infrastructure)**، وهي تشرح البنية التحتية العالمية لـ AWS، وكيف تتجمع المكونات المادية الموزعة حول العالم لتعمل كأنها ماليًا وتقنيًا مصدر واحد ضخم للعميل النهائي.
 
 إليك الشرح المباشر وتفكيك المفاهيم والمكونات المذكورة في الشريحة:
@@ -453,7 +453,7 @@
 ---
 ### Global Infrastructure - Regions
 
-![[Screenshot 2026-07-29 at 11.14.49 PM.png]]
+![[Attachment/IMG-20260729231452605.png]]
 #### الشريحة الأولى: ماهية الـ Region واستقلاليته الجغرافية
 
 شرح المفاهيم الموضحة في الصورة الأولى:
@@ -472,7 +472,7 @@
 
 
 
-![[Screenshot 2026-07-29 at 11.15.31 PM.png]]
+![[Attachment/IMG-20260729231533904.png]]
 
 #### الشريحة الثانية: كيف نُمثل الـ Region في المخططات المعمارية؟
 
@@ -484,7 +484,7 @@
 
 
 
-![[Screenshot 2026-07-29 at 11.17.32 PM.png]]
+![[Attachment/IMG-20260729231737538.png]]
 #### الشريحة الثالثة: القواعد والأسس الأربعة لاختيار الـ Region
 
 تُعد الشريحة الثالثة من **أهم شرائح الامتحان** لأنها تفصل القواعد التشغيلية والأسس التي تعتمد عليها في اختيار الـ Region المناسب:
@@ -519,7 +519,7 @@
 ### Global Infrastructure - Regional Vs Global Services
 
 
-![[Screenshot 2026-07-30 at 12.06.43 AM.png]]
+![[Attachment/IMG-20260730000647516.png]]
 
 هذه الشريحة تُعد **واحدة من أهم الخدع الامتحانية** في اختبار AWS، لأنها تشرح الفرق بين نوعين أساسيين من خدمات AWS من حيث:
 - نطاق العمل (Scope): **الخدمات الإقليمية (Regional Services)** 
@@ -598,7 +598,7 @@
 
 ### Global Infrastructure - Availability Zones 
 
-![[Screenshot 2026-07-30 at 12.16.29 AM.png]]
+![[Attachment/IMG-20260730001631677.png]]
 
 هذه الشريحة تشرح بالتفصيل المستوى الأدنى والأهم في البنية التحتية لـ AWS، وهو **مناطق التوفر (Availability Zones - AZs)** وتفاصيل علاقتها بمراكز البيانات (Datacenters).
 
@@ -641,7 +641,7 @@
        (وتليها `us-east-1b`, `us-east-1c` وهكذا).
 
 
-![[Screenshot 2026-07-30 at 12.18.53 AM.png]]
+![[Attachment/IMG-20260730001857380.png]]
 
 #### . القاعدة الذهبية: العلاقة بين الـ Subnet والـ AZ
 
@@ -676,16 +676,16 @@ $$\text{Region} \longrightarrow \text{AZ / Subnet} \longrightarrow \text{EC2 Ins
 
 #### Regions and AZ Visualized
 
-![[Screenshot 2026-07-30 at 12.21.50 AM.png]]
+![[Attachment/IMG-20260730002157324.png]]
 
 ### Selecting Regions and AZs (LAB)
 
-![[Screenshot 2026-07-30 at 12.23.09 AM.png]]
+![[Attachment/IMG-20260730002311941.png]]
 
 
 ### Global Infrastructure - Fault Tolerance 
 
-![[Screenshot 2026-07-30 at 12.38.47 AM.png]]
+![[Attachment/IMG-20260730003849640.png]]
 
 هذه الشريحة تنتقل بنا إلى أحد أهم المفاهيم في هندسة الأنظمة الموزعة وتصميم البنية التحتية المقاومة للأعطال (Fault-Tolerant Infrastructure): **نطاقات ومستويات العطل (Fault Domains & Fault Levels)**.
 
@@ -730,7 +730,7 @@ $$\text{Region} \longrightarrow \text{AZ / Subnet} \longrightarrow \text{EC2 Ins
 >[!tip] 💡 الخلاصة المعمارية:
 إذا وقع حريق أو عطل كهربائي كامل في الـ Fault Domain الأول (`us-east-1a`) — كما يلمح الميم الشهير في الصورة — فإن المعمارية المعتمدة على مناطق توفر متعددة تحمي تطبيقك، لأن العطل **لن ينتقل (Cascade)** إلى الـ Fault Domain الثاني (`us-east-1b`)، وبالتالي يستمر تطبيقك في العمل دون توقف!
 
-![[Screenshot 2026-07-30 at 12.42.47 AM.png]]
+![[Attachment/IMG-20260730004252495.png]]
 
 هذه الشريحة تُكمل وتُعمّق المفهوم السابق، وتستبدل مصطلح **Fault Domain** بالمصطلح الذي تُفضّل AWS استخدامه في وثائقها الرسمية وهو **Failure Zone**.
 
@@ -775,7 +775,7 @@ $$\text{Region} \longrightarrow \text{AZ / Subnet} \longrightarrow \text{EC2 Ins
 
 ### Global Network
 
-![[Screenshot 2026-07-30 at 12.00.59 PM.png]]
+![[Attachment/IMG-20260730120103527.png]]
 
 
 هذه الشريحة تنتقل بنا إلى مستوى آخر أوسع في البنية التحتية، وهو **شبكة AWS العالمية (AWS Global Network)**، وتحديداً كيف تتصل هذه البنية التحتية مع بعضها البعض وعبر العالم.
@@ -920,7 +920,7 @@ $$\text{Region} \longrightarrow \text{AZ / Subnet} \longrightarrow \text{EC2 Ins
 
 ### Point of Presence (PoP)
 
-![[Screenshot 2026-07-30 at 1.35.16 PM.png]]
+![[Attachment/IMG-20260730133520575.png]]
 
 هذه الشريحة تضع **المظلة الكبرى** لكل ما تحدثنا عنه في الشرائح السابقة، وتوضح المصطلح الشامل لمراكز البيانات الطرفية: **Points of Presence (PoP)** والفرق بين مكوناتها.
 
@@ -1025,9 +1025,9 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 ### Global Infrastructure
 
-![[Screenshot 2026-07-30 at 1.35.58 PM.png]]
+![[Attachment/IMG-20260730133601937.png]]
 
-![[Screenshot 2026-07-30 at 1.40.43 PM.png]]
+![[Attachment/IMG-20260730134047664.png]]
 
 هذه الشريحة تُعمّق الفهم الشبكي الأساسي لكيفية ارتباط **Points of Presence (PoPs)** بالإنترنت العالمي وكيف تتصل بها AWS ماديًا مع مزودي الشبكات.
 
@@ -1098,10 +1098,10 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 
 
-![[Screenshot 2026-07-30 at 1.41.07 PM.png]]
+![[Attachment/IMG-20260730134111123.png]]
 
 
-![[Screenshot 2026-07-30 at 1.57.16 PM.png]]
+![[Attachment/IMG-20260730135720328.png]]
 
 تنتقل بنا هذه الشريحة إلى **التطبيق العملي** لشبكة نقاط الحضور (**PoPs / Edge Locations**)، حيث تعرض **الخدمات الثلاث الرئيسية** في AWS التي تعتمد بشكل مباشر على هذه البنية التحتية الطرفية لتوصيل المحتوى بسرعة (**Content Delivery**) أو تسريع عملية رفع البيانات (**Expedited Upload**).
 
@@ -1149,9 +1149,9 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 ---
 ### Direct Connect
 
-![[Screenshot 2026-07-30 at 1.57.47 PM.png]]
+![[Attachment/IMG-20260730135750540.png]]
 
-![[Screenshot 2026-07-30 at 2.00.20 PM.png]]
+![[Attachment/IMG-20260730140043020.png]]
 
 
 هذه الشريحة تشرح واحدة من أهم خدمات الربط الشبكي الهجين (Hybrid Cloud Networking) في AWS، وهي **AWS Direct Connect**.
@@ -1332,7 +1332,7 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
  🗺️ **5.الخريطة الذهنية الربطية (Mental Map)**
 
-![[Screenshot 2026-07-30 at 2.15.57 PM.png]]
+![[Attachment/IMG-20260730141600049.png]]
 
 إليك اختبار قصير مكون من 3 أسئلة، مصمم بأسلوب امتحان **AWS Certified Cloud Practitioner**، ليغطي المفاهيم الأساسية التي ناقشناها.
 
@@ -1386,10 +1386,10 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 
 ### Direct Connect Locations
-![[Screenshot 2026-07-30 at 2.17.23 PM.png]]
+![[Attachment/IMG-20260730141725520.png]]
 
 
-![[Screenshot 2026-07-30 at 2.18.01 PM.png]]
+![[Attachment/IMG-20260730141803829.png]]
 
 هذه الشريحة تُوضح مفهوم **مواقع Direct Connect (Direct Connect Locations)** وكيف تبدو في الواقع العملي، لتكمل الفكرة الهندسية التي ناقشناها سابقاً:
 
@@ -1454,12 +1454,12 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 ### Local Zones
 
-![[Screenshot 2026-07-30 at 2.18.15 PM.png]]
+![[Attachment/IMG-20260730141817568.png]]
 
 
 [AWS Local Zones](https://aws.amazon.com/about-aws/global-infrastructure/localzones/)
 
-![[Screenshot 2026-07-30 at 2.30.29 PM.png]]
+![[Attachment/IMG-20260730143033116.png]]
 
 
 تُوضح الشريحة مفهوم **المناطق المحلية لـ AWS (AWS Local Zones)**، وهو المفهوم الأساسي لتقليل زمن الاستجابة (Latency) للوصول إلى جزء من المليثانية (Single-digit millisecond) في المدن الرئيسية التي لا تحتوي على **Region** كامل من AWS.
@@ -1510,10 +1510,10 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 ### Wavelength Zones
 
-![[Screenshot 2026-07-30 at 2.21.13 PM.png]]
+![[Attachment/IMG-20260730142119071.png]]
 
 
-![[Screenshot 2026-07-30 at 2.31.01 PM.png]]
+![[Attachment/IMG-20260730143104515.png]]
 
 تُوضح الشريحة مفهوم **مناطق AWS Wavelength (AWS Wavelength Zones)**، وهي بنية تحتية مخصصة للربط المباشر مع شبكات الجيل الخامس (5G) لتقديم **زمن استجابة فائقة الانخفاض (Ultra-low latency)** للمستخدمين والأجهزة الذكية.
 
@@ -1557,9 +1557,9 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 ### Data Residency
 
 
-![[Screenshot 2026-07-30 at 2.38.21 PM.png]]
+![[Attachment/IMG-20260730143824115.png]]
 
-![[Screenshot 2026-07-30 at 2.40.45 PM.png]]
+![[Attachment/IMG-20260730144049260.png]]
 تنتقل بنا هذه الشريحة إلى موضوع حاسم جداً في بنية السحابة والأمان القانوني: **إقامة البيانات (Data Residency) والسيادة الرقمية (Data Sovereignty)**.
 
 هذه المفاهيم هي السبب الرئيسي الذي يجعل بعض الحكومات، البنوك، والمؤسسات الصحية تتردد في نقل بياناتها إلى السحابة ما لم تتوفر ضمانات مكانية محددة.
@@ -1704,26 +1704,26 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 ### AWS for Government
 
-![[Screenshot 2026-07-30 at 2.49.43 PM.png]]
+![[Attachment/IMG-20260730144946215.png]]
 
-![[Screenshot 2026-07-30 at 2.55.53 PM.png]]
+![[Attachment/IMG-20260730145556202.png]]
 
 
 ### GovCloud
 
-![[Screenshot 2026-07-30 at 2.56.04 PM.png]]
+![[Attachment/IMG-20260730145608184.png]]
 
-![[Screenshot 2026-07-30 at 2.57.39 PM.png]]
+![[Attachment/IMG-20260730145743751.png]]
 
 ### AWS in China
 
-![[Screenshot 2026-07-30 at 2.57.49 PM.png]]
+![[Attachment/IMG-20260730145752901.png]]
 
-![[Screenshot 2026-07-30 at 2.59.21 PM.png]]
+![[Attachment/IMG-20260730145924162.png]]
 
 
 ### AWS in China Follow Along
-![[Screenshot 2026-07-30 at 2.59.32 PM.png]]
+![[Attachment/IMG-20260730145934927.png]]
 
 
 الشرائح الثلاث تناقش **البيئات المعزولة والخاصة في بنية AWS العالمية (Isolated & Regulated Regions)** لتلبية متطلبات القطاع الحكومي والسيادة الرقمية الصارمة.
@@ -1829,29 +1829,29 @@ $$\text{End User} \longleftrightarrow \text{Edge Location} \longleftrightarrow \
 
 ### Sustainability
 
-![[Screenshot 2026-07-30 at 3.00.44 PM.png]]
+![[Attachment/IMG-20260730150047164.png]]
 
 
-![[Screenshot 2026-07-30 at 3.06.15 PM.png]]
-![[Screenshot 2026-07-30 at 3.06.28 PM.png]]
+![[Attachment/IMG-20260730150619535.png]]
+![[Attachment/IMG-20260730150631616.png]]
 
 
 ### AWS Ground Station
 
-![[Screenshot 2026-07-30 at 3.07.11 PM.png]]
+![[Attachment/IMG-20260730150713732.png]]
 
 
-![[Screenshot 2026-07-30 at 3.08.29 PM.png]]
+![[Attachment/IMG-20260730150834716.png]]
 
 
 
 ### AWS Outouts
-![[Screenshot 2026-07-30 at 3.09.32 PM.png]]
+![[Attachment/IMG-20260730150947280.png]]
 
-![[Screenshot 2026-07-30 at 3.11.06 PM.png]]
+![[Attachment/IMG-20260730151111884.png]]
 
 
-![[Screenshot 2026-07-30 at 3.12.27 PM.png]]
+![[Attachment/IMG-20260730151232372.png]]
 
 **الشرح العميق مع الهيكل الهندسي**، فهاتان الشريحتان تشرحان واحدة من أكثر خدمات الربط الهجين (Hybrid Cloud) تميزاً في AWS: **خدمة AWS Outposts**.
 

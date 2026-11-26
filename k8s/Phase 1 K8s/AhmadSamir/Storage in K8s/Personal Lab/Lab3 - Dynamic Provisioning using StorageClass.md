@@ -4,7 +4,7 @@
 
 ## Lab 3 — Dynamic Provisioning
 
-![[Studying_DevOps/k8s/Phase 1 K8s/AhmadSamir/Storage in K8s/Personal Lab/Screenshot 2026-10-16 at 11.31.40 PM.png]]
+![[Attachment/IMG-20261016233141887.png]]
 
 الفكرة الأساسية: الـ `StorageClass` مش هي التخزين نفسه؛ هي بتحدد طريقة توفيره. والـ Provisioner أو الـ CSI Driver هو اللي ينفذ عملية توفير التخزين حسب النوع المستخدم.
 
