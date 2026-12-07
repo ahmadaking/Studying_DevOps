@@ -1,6 +1,6 @@
 [Online devided Book](https://pages.cs.wisc.edu/~remzi/OSTEP/)
 
-![IMG-20260731043544791](Attachment/IMG-20260731043544791.png)
+![IMG-20260731043544791](../../Attachment/IMG-20260731043544791.png)
 
 اختر **الإصدار الأحدث المتاح، أي v1.10**.
 

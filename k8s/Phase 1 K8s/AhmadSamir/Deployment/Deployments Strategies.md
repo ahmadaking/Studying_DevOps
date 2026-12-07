@@ -37,7 +37,7 @@ spec:
         image: my-image:latest
 ```
 
-![IMG-20261014185544167](Attachment/IMG-20261014185544167.png)
+![IMG-20261014185544167](../../../../../Attachment/IMG-20261014185544167.png)
 
 # 2. Recreate Deployment Strategy
 
@@ -47,7 +47,7 @@ spec:
 - ****Simplicity:**** The most straightforward strategy to manage, as it avoids the complexity of backward compatibility or traffic splitting between different versions.
 
 
-![IMG-20261014185806710](Attachment/IMG-20261014185806710.png)
+![IMG-20261014185806710](../../../../../Attachment/IMG-20261014185806710.png)
 
 The following YAML can be used to implement this kind of deployment:
 
@@ -80,4 +80,4 @@ spec:
 - **Granular Routing:*** ==التوجيه الدقيق== Often managed via a service mesh (like Istio) to split traffic based on percentages or specific user attributes.
 - **Small Blast Radius:** Limits the impact of a failed release to a tiny fraction of the user base.
 
-![IMG-20261014190525911](Attachment/IMG-20261014190525911.png)
+![IMG-20261014190525911](../../../../../Attachment/IMG-20261014190525911.png)

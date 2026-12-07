@@ -1,4 +1,4 @@
-![](Attachments/Screenshot%202026-12-03%20at%202.34.25%20AM.png)https://www.youtube.com/playlist?list=PLOldSEMXUdZvOaKtApX9nGMZ1fcT3gBPd
+![](Attachment/IMG-20261203023427458.png)https://www.youtube.com/playlist?list=PLOldSEMXUdZvOaKtApX9nGMZ1fcT3gBPd
 
 https://youtu.be/7iHl71nt49o?si=5ah7Mfe6h_JD41AR
 
@@ -10,14 +10,14 @@ https://youtu.be/7iHl71nt49o?si=5ah7Mfe6h_JD41AR
 
 أقترح توزيعها على 3 مراحل:
 
-![](Attachments/Screenshot%202026-12-03%20at%202.33.58%20AM.png)
+![](Attachment/IMG-20261203023400520.png)
 
 
 ## **2. ما نسبة أهمية REST API بالنسبة لمسارك؟**
 
 ده تقييمي لأهمية الموضوع في مسارك المهني، وليس نسبة رسمية:
 
-![](Attachments/Screenshot%202026-12-03%20at%202.34.39%20AM.png)
+![](Attachment/IMG-20261203023441761.png)
 
 يعني لو خصصت 100 ساعة لتطوير فهمك للـ Software Engineering، ممكن تخصص 10–15 ساعة منها لـ REST APIs.
 
@@ -76,7 +76,7 @@ https://youtu.be/7iHl71nt49o?si=5ah7Mfe6h_JD41AR
 
 
 
-![](Attachments/file-20261203023505315.png)
+![](Attachment/IMG-20261203023505317.png)
 
 
 [medium.com](https://medium.com/%40efeemmanuel2030/what-is-an-api-exploring-rest-apis-and-django-rest-framework-6b73a334b03f?utm_source=chatgpt.com)

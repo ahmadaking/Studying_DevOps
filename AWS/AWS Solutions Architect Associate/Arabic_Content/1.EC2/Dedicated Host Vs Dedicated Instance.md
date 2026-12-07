@@ -7,7 +7,7 @@
 ## **1. Dedicated Host**
 *Hardware-level control*
 
-![](Attachments/file-20261128225250081.png)
+![](Attachment/IMG-20261128225250084.png)
 
 AWS بتخصص لك Physical Server بالكامل.
 
@@ -35,7 +35,7 @@ Dedicated Host هو الاختيار المناسب.
 ## **2. Dedicated Instance**
 
 *Instance-level isolation*
-![](Attachments/file-20261128225315218.png)
+![](Attachment/IMG-20261128225315220.png)
 
 هنا AWS بتضمن إن الـ EC2 Instances بتاعتك تشتغل على Hardware مخصص لحسابك، لكن AWS هي اللي بتدير توزيعها على الـ Physical Servers.
 

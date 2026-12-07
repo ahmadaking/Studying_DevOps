@@ -1,6 +1,6 @@
 **In this article, I will guide you step-by-step on how to deploy your app and create a CI/CD pipeline using GitHub Actions. We’ll start by dockerizing a ReactJS application using a Dockerfile. After that, I’ll show you how to create a Helm chart for your app. Finally, we’ll set up a CI/CD pipeline with GitHub Actions to automate the deployment process.**
 
-![](Attachments/file-20261203021934828.png)
+![](Attachment/IMG-20261203021934835.png)
 ***CI/CD Pipeline with Docker, GitHub Actions, and Kubernetes using Helm***
 
 ## What We Will Learn:
@@ -88,7 +88,7 @@ helm create my-app
 
 You will get a structure like this
 
-![](Attachments/file-20261203022023484.png)
+![](Attachment/IMG-20261203022023486.png)
 
 > **Templates**: Define the Kubernetes resources (like deployments and services) using Go templating syntax, allowing dynamic configuration based on provided values.
 > 
@@ -105,7 +105,7 @@ You will get a structure like this
 Go to Docker Hub and follow the instructions on how to create an image registry.
 
 
-![](Attachments/file-20261203022039769.png)
+![](Attachment/IMG-20261203022039771.png)
 
 
 Now that everything is set up, your `values.yaml` file should look like this:
@@ -252,7 +252,7 @@ jobs:
 
 Now, let’s push the code to the **main** branch and navigate to the **Actions** section in your GitHub repository.
 
-![](Attachments/file-20261203022100850.png)
+![](Attachment/IMG-20261203022100852.png)
 
 
 

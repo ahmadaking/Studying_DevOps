@@ -4,7 +4,7 @@
 
 # **IAM – Identity and Access Management**
 
-![](Attachments/file-20261128174036541.png)
+![](Attachment/IMG-20261128174036553.png)
 
 **IAM مسؤول عن إدارة الهويات والصلاحيات داخل AWS Account.**
 
@@ -37,7 +37,7 @@
 
 # **IAM Identity Center**
 
-![](Attachments/file-20261128174108343.png)
+![](Attachment/IMG-20261128174108356.png)
 
 **Identity Center**
  مسؤول عن إدارة دخول الأشخاص إلى حسابات AWS المختلفة والتطبيقات المرتبطة به.
@@ -79,7 +79,7 @@
 
 # **الفرق المعماري بين الاثنين**
 
-![](Attachments/Screenshot%202026-11-28%20at%205.41.56%20PM.png)
+![](Attachment/IMG-20261128174158070.png)
 
 
 معلومة مهمة: Identity Center لا يستبدل IAM. هو يستخدم IAM Roles وPolicies خلف الكواليس لتنفيذ الصلاحيات داخل الحسابات.

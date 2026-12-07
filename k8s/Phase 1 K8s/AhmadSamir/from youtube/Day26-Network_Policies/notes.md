@@ -17,7 +17,7 @@
 
 **أمثلة على CNI Plugins**
 
-![IMG-20261121214912838](Attachment/IMG-20261121214912838.png)
+![IMG-20261121214912838](../../../../../../Attachment/IMG-20261121214912838.png)
 
 ### **مثال عملي**
 
@@ -132,7 +132,7 @@ kubectl run nginx --image=nginx
 
 **Overlay Networking**
 
-![IMG-20261121221217511](Attachment/IMG-20261121221217511.png)
+![IMG-20261121221217511](../../../../../../Attachment/IMG-20261121221217511.png)
 
 الـ Pod Traffic بيتغلف داخل Packets جديدة باستخدام تقنية زي VXLAN، وبيتنقل عبر الشبكة الأساسية.
 
@@ -141,7 +141,7 @@ kubectl run nginx --image=nginx
 
 **Underlay Networking**
 
-![IMG-20261121221256379](Attachment/IMG-20261121221256379.png)
+![IMG-20261121221256379](../../../../../../Attachment/IMG-20261121221256379.png)
 
 الـ Pod IPs بتكون قابلة للتوجيه عبر الشبكة الأساسية مباشرة، باستخدام Routing مثل BGP، من غير الحاجة إلى VXLAN Encapsulation.
 
@@ -250,7 +250,7 @@ kubectl run nginx --image=nginx
 
 تخيل عندك Cluster واحد عليه بيئتين:
 
-![645](Attachment/IMG-20261124145414008.png)
+![645](../../../../../../Attachment/IMG-20261124145414008.png)
 
 لاحظ إن ممكن يكون عندك نفس اسم الـ Deployment أو Pod في أكثر من Namespace بدون تعارض.
 
@@ -274,7 +274,7 @@ kubectl get pods -A
 
 كل Context بيتكون من 3 عناصر:
 
-![IMG-20261124145445723](Attachment/IMG-20261124145445723.png)
+![IMG-20261124145445723](../../../../../../Attachment/IMG-20261124145445723.png)
 
 مثال: ممكن يكون عندك أكتر من Cluster:
 

@@ -56,7 +56,7 @@ services:
 
 ### How They Work Together
 
-![IMG-20260728192033611](Attachment/IMG-20260728192033611.png)
+![IMG-20260728192033611](../../../Attachment/IMG-20260728192033611.png)
 
 
 ### Merge Rules (How Docker Combines Them)
@@ -409,7 +409,7 @@ networks:
 
 ## 4️⃣ **The Override Chain**
 
-![IMG-20260728191814827](Attachment/IMG-20260728191814827.png)
+![IMG-20260728191814827](../../../Attachment/IMG-20260728191814827.png)
 
 
 ---

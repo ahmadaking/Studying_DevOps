@@ -2278,7 +2278,7 @@ docker compose up --build -d
 
 
 ```
-![IMG-20260711173530130](../../../Project%201%20-%20Production-like%20Customer%20Portal/Attachment/IMG-20260711173530130.png)
+![IMG-20260711173530130](Attachment/IMG-20260711173530130.png)
 
 ### Compare Sizes
 

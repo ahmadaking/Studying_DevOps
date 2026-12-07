@@ -138,7 +138,7 @@ systemctl
 
 
 
-![](Attachments/file-20261203155923484.png)
+![](Attachment/IMG-20261203155923546.png)
 
 Docker → Promtail → Loki → Grafana
 
@@ -187,7 +187,7 @@ Docker → Promtail → Loki → Grafana
 منشوراته عن HPA وVPA وHorizontal Scaling تجعل Kubernetes موضوعًا يستحق استعدادًا جادًا.
 
 
-![](Attachments/file-20261203155943522.png)
+![](Attachment/IMG-20261203155943524.png)
 
 
 
@@ -396,7 +396,7 @@ Docker → Promtail → Loki → Grafana
 أنا أرشح نخصص 5 أيام للتحضير للمقابلة:
 
 
-![](Attachments/Screenshot%202026-12-03%20at%204.00.15%20PM.png)
+![](Attachment/IMG-20261203160018092.png)
 
 # **6. عندي تصور إضافي عن المقابلة**
 

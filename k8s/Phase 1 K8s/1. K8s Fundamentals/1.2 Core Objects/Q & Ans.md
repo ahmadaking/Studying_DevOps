@@ -31,10 +31,10 @@ If a Pod crashes, it recreates it automatically (self-healing).
   
 That’s production-grade Kubernetes. If you’re deploying real applications, you almost always use Deployments, not Pods directly. Understand the control flow, and Kubernetes stops feeling complex.
 
-![IMG-20260920145821169](Attachment/IMG-20260920145821169.png)
+![IMG-20260920145821169](../../../../../Attachment/IMG-20260920145821169.png)
 
 
-![IMG-20260920154725298](Attachment/IMG-20260920154725298.png)
+![IMG-20260920154725298](../../../../../Attachment/IMG-20260920154725298.png)
 
 
 ### 1.2 Quick Comparison

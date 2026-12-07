@@ -21,7 +21,7 @@
 ## 2. الصورة الكاملة في Kubernetes
 
 
-![IMG-20261016195839186](Attachment/IMG-20261016195839186.png)
+![IMG-20261016195839186](../../../../../Attachment/IMG-20261016195839186.png)
 
 
 خلي بالك: الـ Binding مش معناه إن البيانات اتعمل لها Mount بالفعل داخل الـ Container؛ كل مرحلة ليها وظيفة مختلفة.
@@ -100,7 +100,7 @@ spec:
 بدل ما تنشئ الـ Storage يدويًا، ممكن تطلبه عن طريق `PersistentVolumeClaim (PVC)`.
 الـ Kubernetes يقدر ينشئ لك Storage Volume جديد تلقائيًا عن طريق الـ `StorageClass` والـ CSI driver المناسب.
 
-![IMG-20261016195955205](Attachment/IMG-20261016195955205.png)
+![IMG-20261016195955205](../../../../../Attachment/IMG-20261016195955205.png)
 
 
 ده تسلسل توضيحي شائع، لكن بعض الخطوات ممكن تحصل بترتيب مختلف أو تتداخل حسب إعدادات الـ StorageClass والـ CSI driver.
@@ -150,7 +150,7 @@ spec:
 بدل ما يكون Kubernetes محتاج كود خاص لكل Storage Provider، الـ CSI بيوفر Interface قياسي يسمح للـ Storage Driver بتنفيذ العمليات المطلوبة.
 
 
-![IMG-20261016201147880](Attachment/IMG-20261016201147880.png)
+![IMG-20261016201147880](../../../../../Attachment/IMG-20261016201147880.png)
 
 الـ CSI Driver ممكن يحتوي على مكونات بتتعامل مع الـ Control Plane ومكونات بتشتغل على الـ Nodes. مش كل Driver بيدعم كل العمليات؛ الدعم بيعتمد على الـ Driver والـ Storage Backend.
 

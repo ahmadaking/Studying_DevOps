@@ -366,11 +366,11 @@ aws --version
 
 فيه نقطة مهمة: AWS CloudShell أداة مختلفة عن GitHub Codespaces.
 
-![](Attachments/file-20261128191209473.png)
+![](Attachment/IMG-20261128191209481.png)
 ***AWS CloudShell**
 Terminal داخل AWS Console، ويستخدم بيانات اعتماد جلسة Console.*
 
-![](Attachments/file-20261128191238257.png)
+![](Attachment/IMG-20261128191238258.png)
 ***GitHub Codespaces**
 
 بيئة تطوير مستقلة تستخدم AWS CLI وSSO Profile الذي أعددناه.*

@@ -43,7 +43,7 @@ In-memory data store بيحتفظ بالبيانات في الذاكرة RAM، �
 
 ## **2. فين Redis مهم بالنسبة لمسارك؟**
 
-![](Attachments/Screenshot%202026-12-03%20at%202.38.05%20AM.png)
+![](Attachment/IMG-20261203023807324.png)
 
 
 ## **3. إيه اللي لازم تتعلمه في Redis؟**
@@ -182,7 +182,7 @@ Redis هنا بتوفر Shared State بين كل الـ Instances.
 
 
 
-![](Attachments/Screenshot%202026-12-03%20at%202.38.30%20AM.png)
+![](Attachment/IMG-20261203023832906.png)
 
 |Technology|دورها|
 |---|---|

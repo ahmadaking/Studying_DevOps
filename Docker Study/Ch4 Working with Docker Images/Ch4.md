@@ -799,7 +799,7 @@ RUN dnf install -y httpd
 CMD ["/usr/sbin/httpd", "-DFOREGROUND"]
 ```
 
-![IMG-20260510145640176](Attachment/IMG-20260510145640176.png)
+![IMG-20260510145640176](../../../Attachment/IMG-20260510145640176.png)
 
 لو حاولت مسحها 
 

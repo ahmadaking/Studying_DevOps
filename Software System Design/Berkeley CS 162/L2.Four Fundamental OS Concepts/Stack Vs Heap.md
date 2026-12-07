@@ -4,7 +4,7 @@
 
 
 
-![](Attachments/file-20261130210200306.png)
+![](Attachment/IMG-20261130210200315.png)
 *العلاقة بين Stack وHeap في الذاكرة. المصدر: Made with Google AI*
 
 

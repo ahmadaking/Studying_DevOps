@@ -1,9 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: mongodb-configmap
-data:
-  # This ConfigMap is used to store configuration data for the MongoDB deployment. It contains a single key-value pair where the key is "database_url" and the value is "mongo-express-service". This allows other components in the Kubernetes cluster to access the MongoDB service using this configuration.
-  database_url: "mongodb-service"
-  # Providing a unified fallback string for the modern image entrypoint
-  database_connection_url: "mongodb://admin:password@mongodb-service:27017"

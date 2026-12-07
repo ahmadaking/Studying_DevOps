@@ -1,6 +1,6 @@
-![](Attachments/Screenshot%202026-11-30%20at%202.07.04%20PM.png)>[!question]
+![](Attachment/IMG-20261130140706105.png)>[!question]
 
-![](Attachments/file-20261130123602611.png)
+![](Attachment/IMG-20261130123602619.png)
 
 بص، السلايد دي مهمة جداً لفهم واحدة من أكبر المشاكل اللي واجهت تطور المعالجات (CPU)، واسمها **Power Wall أو مشكلة استهلاك الطاقة والحرارة**.
 
@@ -14,7 +14,7 @@
 
 يعني تخيل التطور ده:
 
-![](Attachments/Screenshot%202026-11-30%20at%2012.36.24%20PM.png)
+![](Attachment/IMG-20261130123627692.png)
 
 النتيجة المتوقعة: معالجات أصغر حجماً، وعدد ترانزستورات أكبر، وقدرات معالجة أعلى.
 
@@ -51,7 +51,7 @@
 ## **3. نفهم الرسم نفسه**
 
 
-![](Attachments/file-20261130123643146.png)
+![](Attachment/IMG-20261130123643147.png)
 
 
 الرسم بيقارن كثافة الطاقة في المعالجات بمصادر حرارية معروفة:
@@ -113,11 +113,11 @@
 
 بدل ما نفضل نزود سرعة Core واحدة، بدأنا نتجه إلى زيادة عدد الأنوية (Cores).
 
-![340](Attachments/file-20261130123706177.png)
+![340](Attachment/IMG-20261130123706179.png)
 ***Single Core**
 
 زيادة سرعة النواة الواحدة باستمرار.*
-![353](Attachments/file-20261130123738993.png)
+![353](Attachment/IMG-20261130123738995.png)
 ***Multi-Core**
 
 توزيع العمل على عدة أنوية بالتوازي.*
@@ -141,7 +141,7 @@
 
 عايزك تخرج من السلايد دي بثلاث أفكار مترابطة:
 
-![](Attachments/Screenshot%202026-11-30%20at%2012.38.14%20PM.png)
+![](Attachment/IMG-20261130123816290.png)
 
 **ملحوظة مهمة جداً:** قانون مور نفسه لم يتوقف فجأة في الألفينات. اللي حصل إن العلاقة بين زيادة الترانزستورات وزيادة أداء المعالج وسرعة تردده لم تعد كما كانت. واستمر تطور كثافة الترانزستورات بعد ذلك، لكن بمعدلات وتحديات مختلفة.
 
@@ -168,11 +168,11 @@ Parallizim must be exploited in all levels
 
 **بدون Parallelism:**
 
-![](Attachments/Screenshot%202026-11-30%20at%202.06.47%20PM.png)
+![](Attachment/IMG-20261130140649270.png)
 
 **باستخدام Parallelism:**
 
-![](Attachments/Screenshot%202026-11-30%20at%202.07.13%20PM.png)
+![](Attachment/IMG-20261130140714854.png)
 
 
 النتيجة: ممكن ننجز نفس الشغل في وقت أقل، بشرط إن المهام قابلة للتنفيذ بالتوازي.
@@ -181,7 +181,7 @@ Parallizim must be exploited in all levels
 
 الدكتور يقصد إن التوازي لازم يكون موجود ومستغل في طبقات مختلفة من الكمبيوتر.
 
-خلينا ناخد أمثلة على المستويات دي:![](Attachments/Screenshot%202026-11-30%20at%202.07.39%20PM.png)
+خلينا ناخد أمثلة على المستويات دي:![](Attachment/IMG-20261130140741708.png)
 
 ## **3. إيه علاقة الكلام ده بمشكلة Moore's Law والـ Power Wall؟**
 
@@ -208,7 +208,7 @@ Parallizim must be exploited in all levels
 
 تخيل عندك Kubernetes Cluster فيه 3 Worker Nodes، وكل Node فيه 8 CPU Cores.
 
-![](Attachments/file-20261130140759093.png)
+![](Attachment/IMG-20261130140759095.png)
 
 لو عندك تطبيق بيستقبل 10,000 Request:
 
@@ -250,7 +250,7 @@ Parallizim must be exploited in all levels
 
 زمان كان عندنا تطور شبه منتظم:
 
-![](Attachments/file-20261130141705324.png)
+![](Attachment/IMG-20261130141705326.png)
 
 
 لكن مع الوصول إلى أبعاد صغيرة جداً، ظهرت تحديات:
@@ -287,7 +287,7 @@ Parallizim must be exploited in all levels
 
 وبالتالي شركات كتير لم تعد قادرة اقتصادياً أو تقنياً على مواكبة أحدث Process Nodes.
 
-![](Attachments/file-20261130141720610.png)
+![](Attachment/IMG-20261130141720611.png)
 
 ### **شوف الانخفاض التاريخي في عدد المنافسين**
 
@@ -295,11 +295,11 @@ Parallizim must be exploited in all levels
 
 أعداد تاريخية للشركات ذات قدرات تصنيع متقدمة، وفق الفترات والعقدة التقنية في تحليل وارد بتقرير للكونجرس الأمريكي.
 
-![](Attachments/Screenshot%202026-11-30%20at%202.17.37%20PM.png)
+![](Attachment/IMG-20261130141738944.png)
 *المصدر: تحليل Kearney وبيانات Yole/Gartner الواردة في تقرير للكونجرس الأمريكي. الأرقام تخص الشركات ذات القدرات المتقدمة في كل فترة، وليست إجمالي شركات صناعة أشباه الموصلات.*
 
 **مين الشركات اللي بتقدر تنافس في التصنيع المتقدم؟**
-![](Attachments/Screenshot%202026-11-30%20at%202.18.01%20PM.png)
+![](Attachment/IMG-20261130141802729.png)
 
 الثلاثة دول هم الأسماء الرئيسية المرتبطة بقدرات تصنيع الـ Leading Edge Logic في هذا السياق.
 
@@ -330,7 +330,7 @@ Parallizim must be exploited in all levels
 
 وده مفهوم 3D Stacking.
 
-![](Attachments/file-20261130141822578.png)
+![](Attachment/IMG-20261130141822580.png)
 
 تخيل إن عندك 3 شرائح منفصلة:
 
@@ -360,7 +360,7 @@ Parallizim must be exploited in all levels
 
 ### **A. TSV – Through-Silicon Via**
 
-![](Attachments/file-20261130141845677.png)
+![](Attachment/IMG-20261130141845679.png)
 
 
 تخيل إن عندك شريحة Silicon، وعايز توصل الكهرباء والبيانات بين الطبقات اللي فوق بعض.
@@ -373,7 +373,7 @@ Parallizim must be exploited in all levels
 
 ### **B. Hybrid Bonding**
 
-![](Attachments/file-20261130141859071.png)
+![](Attachment/IMG-20261130141859073.png)
 
 دي تقنية أكثر تقدماً في ربط الشرائح.
 
@@ -387,7 +387,7 @@ Applied Materials+1
 
 خلينا نشوف التكنولوجيا دي مستخدمة في منتجات حقيقية.
 
-![](Attachments/Screenshot%202026-11-30%20at%202.19.13%20PM.png)
+![](Attachment/IMG-20261130141916152.png)
 
 ## **6. هل 3D Stacking حل نهائي لمشكلة Moore's Law؟**
 
@@ -405,7 +405,7 @@ Applied Materials+1
 **7. خلينا نربط كل المحاضرة ببعض**
 
 
-![](Attachments/Screenshot%202026-11-30%20at%202.19.35%20PM.png)
+![](Attachment/IMG-20261130141937104.png)
 
 
 ## **8. أهم 4 مصطلحات تحفظهم من الجزء ده**

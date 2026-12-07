@@ -6,7 +6,7 @@
 
 ## **1. الـ AMI بتحتوي على إيه؟**
 
-![](Attachments/file-20261129164753717.png)
+![](Attachment/IMG-20261129164753720.png)
 
 
 [notes.kodekloud.com](https://notes.kodekloud.com/docs/AWS-Certified-Developer-Associate/AWS-Fundamentals/EC2-Basics/page?utm_source=chatgpt.com)
@@ -42,7 +42,7 @@
 بدل ما تكرر كل الإعدادات دي كل مرة، ممكن تعمل Create Image من الـ Instance.
 
 
-![](Attachments/file-20261129164807809.png)
+![](Attachment/IMG-20261129164807811.png)
 
 
 بعد كده تقدر تستخدم نفس الـ AMI لعمل 10 EC2 Instances بنفس الـ Base Configuration.
@@ -83,4 +83,4 @@
 ## **5. AMI Lifecycle**
 
 
-![](Attachments/Screenshot%202026-11-29%20at%204.48.33%20PM.png)
+![](Attachment/IMG-20261129164834879.png)

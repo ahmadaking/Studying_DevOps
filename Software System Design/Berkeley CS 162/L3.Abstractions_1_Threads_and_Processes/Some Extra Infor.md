@@ -35,7 +35,7 @@ def calculate():    x = 10    y = 20    return x + ycalculate()
 
 عند استدعاء `calculate()`، بيتم إنشاء Stack Frame للاستدعاء، وبعد انتهاء الدالة يتم التخلص منه.
 
-![](Attachments/file-20261205133538115.png)
+![](Attachment/IMG-20261205133538121.png)
 
 ## **2. هل 8 MB رقم كبير أم صغير؟**
 

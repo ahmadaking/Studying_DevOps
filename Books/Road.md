@@ -97,7 +97,7 @@ O'Reilly Media+1
 # **2. AWS Cookbook**
 
 
-![](Attachments/file-20261206091028776.png)
+![](Attachment/IMG-20261206091028782.png)
 
 ### **الكتاب بيتكلم عن إيه؟**
 
@@ -186,7 +186,7 @@ Google Books+1
 
 # **3. Terraform: Up and Running – Third Edition**
 
-![](Attachments/file-20261206091153842.png)
+![](Attachment/IMG-20261206091153903.png)
 
 ### **الكتاب بيتكلم عن إيه؟**
 
@@ -272,7 +272,7 @@ AWS-SAA-Examples/
 
 # **4. AWS for Solutions Architects – Second Edition**
 
-![](Attachments/file-20261206091502407.png)
+![](Attachment/IMG-20261206091502460.png)
 
 ### **الكتاب بيتكلم عن إيه؟**
 
@@ -365,7 +365,7 @@ AWS-SAA-Examples/
 
 # **5. Infrastructure as Code – Third Edition**
 
-![](Attachments/file-20261206091612355.png)
+![](Attachment/IMG-20261206091612411.png)
 
 
 ### **الكتاب بيتكلم عن إيه؟**
@@ -440,7 +440,7 @@ O'Reilly Media+1
 
 # **6. Engineering Resilient Systems on AWS**
 
-![](Attachments/file-20261206091633799.png)
+![](Attachment/IMG-20261206091633800.png)
 
 ### **الكتاب بيتكلم عن إيه؟**
 

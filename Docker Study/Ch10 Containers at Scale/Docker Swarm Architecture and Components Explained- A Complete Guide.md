@@ -30,7 +30,7 @@ MetLife’s case study provides valuable insight into this choice. Their enginee
 Press enter or click to view image in full size
 
 ![](https://miro.medium.com/v2/resize:fit:1400/0*xFuNytlif2BcV2si)
-![IMG-20260723112923613](Attachment/IMG-20260723112923613.png)
+![IMG-20260723112923613](../../../Attachment/IMG-20260723112923613.png)
 
 ## 5. Manager Nodes: The Brain of Your Swarm
 
@@ -180,7 +180,7 @@ The control plane orchestrates all cluster operations through several interconne
 
 أي أن المنسّق (Orchestrator) هو من يقرر "نحتاج مهمة جديدة" أولاً، ثم يوزّع المخصصات (IP، الشبكة)، ثم يأتي دور الجدولة والإرسال. سأشرح كل مكوّن بترتيبه الصحيح مع تصحيح بسيط لنص السؤال.
 
-![IMG-20260723114345040](Attachment/IMG-20260723114345040.png)
+![IMG-20260723114345040](../../../Attachment/IMG-20260723114345040.png)
 #### شرح كل مكوّن بالتفصيل
 
 ##### 1. المنسّق (Orchestrator) — نقطة البداية الحقيقية
@@ -590,7 +590,7 @@ Container A     Container B     Container C
 
 المفهومان الثلاثة **ليسوا بدائل لبعضهم البعض** — بل كل واحد يعمل في **طبقة مختلفة** ويخدم غرضًا مختلفًا تمامًا. Overlay Network هو المفهوم الأشمل الذي يعتمد داخليًا على VXLAN للنقل، بينما IPVS مسؤول عن التوازن، لا عن النقل.
 
-![IMG-20260723121320656](Attachment/IMG-20260723121320656.png)
+![IMG-20260723121320656](../../../Attachment/IMG-20260723121320656.png)
 
 
 #### الشرح التفصيلي لكل مفهوم

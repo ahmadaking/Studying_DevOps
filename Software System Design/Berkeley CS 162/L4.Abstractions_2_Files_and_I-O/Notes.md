@@ -1,4 +1,4 @@
-![](Attachments/Screenshot%202026-12-05%20at%203.59.01%20PM.png)![](Attachments/Screenshot%202026-12-05%20at%203.58.48%20PM.png)![](Attachments/Screenshot%202026-12-05%20at%203.56.19%20PM.png)# **POSIX**
+![](Attachments/Screenshot%202026-12-05%20at%203.59.01%20PM.png)![](Attachments/Screenshot%202026-12-05%20at%203.58.48%20PM.png)![](Attachment/IMG-20261205155621540.png)# **POSIX**
  اختصار لـ **Portable Operating System Interface**، وهي مجموعة من المعايير (Standards) التي تحدد طريقة تعامل البرامج مع نظام التشغيل.
 
 بمعنى أبسط: POSIX بتحدد مجموعة من القواعد والواجهات المشتركة، بحيث إن البرنامج المكتوب لنظام متوافق مع POSIX يقدر يتعامل مع أنظمة تشغيل مختلفة بطريقة متقاربة، دون الحاجة لتغيير كل تفاصيل الكود.
@@ -39,7 +39,7 @@
 خلينا نشوف مكانها في الصورة:
 
 
-![](Attachments/Screenshot%202026-12-05%20at%201.53.20%20PM.png)
+![](Attachment/IMG-20261205135325005.png)
 
 ملحوظة مهمة: POSIX API مش هي نفسها System Calls. بعض وظائف POSIX تُنفذ من خلال System Calls، وبعضها توفره مكتبات في User Space.
 
@@ -117,7 +117,7 @@ read(fd, buffer, size);
 
 تخيل عندك Docker Container بتشغّل Web Application:
 
-![](Attachments/Screenshot%202026-12-05%20at%203.28.52%20PM.png)
+![](Attachment/IMG-20261205152854163.png)
 
 لما تنفذ:
 
@@ -284,7 +284,7 @@ while True:
 
 السيناريو المبسط:
 
-![](Attachments/Screenshot%202026-12-05%20at%203.33.42%20PM.png)
+![](Attachment/IMG-20261205153344758.png)
 
 
 في Kubernetes، الـ Default Termination Grace Period عادةً 30 ثانية، ويمكن تغييره باستخدام `terminationGracePeriodSeconds`.

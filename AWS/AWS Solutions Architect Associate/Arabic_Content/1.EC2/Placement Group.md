@@ -7,7 +7,7 @@
 ## **Cluster Placement Group**
 
 *High Network Performance*
-![](Attachments/file-20261128222231932.png)
+![](Attachment/IMG-20261128222231941.png)
 *الفكرة: AWS بتحاول تحط الـ EC2 Instances قريبة جدًا من بعضها على نفس الـ Availability Zone.*
 
 **الهدف:**
@@ -30,7 +30,7 @@
 ## **2. Spread Placement Group**
 
 *High Availability*
-![](Attachments/file-20261128222256935.png)
+![](Attachment/IMG-20261128222256937.png)
 *الفكرة: AWS بتوزّع الـ EC2 Instances على Hardware مختلف، بحيث كل Instance تكون على Rack مختلف قدر الإمكان.*
 
 
@@ -63,7 +63,7 @@
 ## **3. Partition Placement Group**
 
 *Large Distributed Systems*
-![](Attachments/file-20261128222328571.png)
+![](Attachment/IMG-20261128222328572.png)
 
 الفكرة: AWS بتقسّم الـ Instances إلى مجموعات اسمها Partitions.
 
@@ -103,5 +103,5 @@
 
 احفظ القاعدة دي:
 
-![](Attachments/Screenshot%202026-11-28%20at%2010.24.19%20PM.png)
+![](Attachment/IMG-20261128222420602.png)
 

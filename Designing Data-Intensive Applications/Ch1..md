@@ -43,7 +43,7 @@
 
 
 
-![](Attachments/Screenshot%202026-12-03%20at%2012.37.49%20PM.png)
+![](Attachment/IMG-20261203123750461.png)
 
 ليه نستخدم أربع أدوات بدل ما نخلي PostgreSQL تعمل كل حاجة؟
 
@@ -158,7 +158,7 @@ oreilly.com+1
 
 الفصل يناقش قراراً هندسياً مهماً: هل تشغّل وتدير الأنظمة بنفسك، أم تستخدم Cloud Services؟
 
-مثلاً PostgreSQL:![](Attachments/Screenshot%202026-12-03%20at%2012.38.18%20PM.png)
+مثلاً PostgreSQL:![](Attachment/IMG-20261203123823098.png)
 
 هل RDS أفضل دائماً؟ لا.
 
@@ -187,7 +187,7 @@ Managed Services بتقلل عبء التشغيل، لكن ممكن يكون ع�
 
 يعني التطبيق وقاعدة البيانات شغالين على Server واحد، أو على الأقل النظام الأساسي موجود على Machine واحدة.
 
-![](Attachments/file-20261203123848615.png)
+![](Attachment/IMG-20261203123848621.png)
 
 
 مميزاته:
@@ -214,7 +214,7 @@ Managed Services بتقلل عبء التشغيل، لكن ممكن يكون ع�
 
 هنا بتوزع مكونات النظام على عدة Machines.
 
-![](Attachments/file-20261203123926276.png)
+![](Attachment/IMG-20261203123926278.png)
 
 مميزاته:
 
@@ -356,7 +356,7 @@ Managed Services بتقلل عبء التشغيل، لكن ممكن يكون ع�
 
 ## **11. تطبيق عملي بعد الفصل**
 
-عايزك تعمل تمرين على Customer Portal:![](Attachments/Screenshot%202026-12-03%20at%2012.39.54%20PM.png)
+عايزك تعمل تمرين على Customer Portal:![](Attachment/IMG-20261203123956919.png)
 
 خليني أديك نصيحة مهمة:
 
@@ -450,7 +450,7 @@ Managed Services بتقلل عبء التشغيل، لكن ممكن يكون ع�
 
 عايزك تعمل تمرين على Customer Portal:
 
-![](Attachments/Screenshot%202026-12-03%20at%2012.40.44%20PM.png)
+![](Attachment/IMG-20261203124047808.png)
 
 ## **12. خريطة الفصل في ذاكرتك**
 

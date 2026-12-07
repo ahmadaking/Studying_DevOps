@@ -27,7 +27,7 @@ Before any network request can happen, Kubernetes populates the environment usin
 
 Once the environment is wired, here is the exact step-by-step path a client's request takes to read or write data.
 
-![IMG-20260921112115782](Attachment/IMG-20260921112115782.png)
+![IMG-20260921112115782](../../../../../Attachment/IMG-20260921112115782.png)
 
 ```
    [ Client Browser ]
@@ -103,7 +103,7 @@ A standard multi-tier deployment requires four distinct types of Kubernetes obje
 
 ### Component Breakdown and Request Path
 
-![IMG-20260921120244911](Attachment/IMG-20260921120244911.png)
+![IMG-20260921120244911](../../../../../Attachment/IMG-20260921120244911.png)
 
 #### 1. The Database Layer
 
@@ -123,7 +123,7 @@ The data path flows from these external configuration objects directly into the 
 When the Mongo Express application starts, its internal drivers automatically read these injected environment variables to identify where the database is located and what credentials to use for a successful database handshake.
 
 
-![IMG-20260921120710345](Attachment/IMG-20260921120710345.png)
+![IMG-20260921120710345](../../../../../Attachment/IMG-20260921120710345.png)
 
 #### 4. External Access and Edge Routing (The Ingress Path)
 
@@ -162,7 +162,7 @@ Here is how this entire lifecycle looks in a unified manifest file. Note how `va
 	- ports :
 		- `port` : Service port
 		- `targetPort` : containerPort of Deployment
-![IMG-20260921122210147](Attachment/IMG-20260921122210147.yaml)
+![IMG-20260921122210147](../../../../../Attachment/IMG-20260921122210147.yaml)
 
 
 
@@ -173,7 +173,7 @@ Here is how this entire lifecycle looks in a unified manifest file. Note how `va
 - type : `Opaque` - default for arbitrary key-value pairs
 - data : the actual contents in key-value pairs
 
-![IMG-20260921124323933](Attachment/IMG-20260921124323933.yaml)
+![IMG-20260921124323933](../../../../../Attachment/IMG-20260921124323933.yaml)
 
 
 - To Encrypt Values, using this method
@@ -194,7 +194,7 @@ cGFzc3dvcmQ=
 
 - Secret can be referenced in Deployment File by this method:
 
-![IMG-20260921124713817](Attachment/IMG-20260921124713817.png)
+![IMG-20260921124713817](../../../../../Attachment/IMG-20260921124713817.png)
 
 Applying, First apply secret object then apply deployment:
 
@@ -350,7 +350,7 @@ mongodb-deployment-7b7d5884bb-t7q77   1/1     Running   0          12m   10.244.
 - Deployment Config File is checked into repository,  Username and Password should not be in the file.
 
 
-![IMG-20260921133039601](Attachment/IMG-20260921133039601.png)
+![IMG-20260921133039601](../../../../../Attachment/IMG-20260921133039601.png)
 
 
 ### Creating ConfigMap File
@@ -360,11 +360,11 @@ mongodb-deployment-7b7d5884bb-t7q77   1/1     Running   0          12m   10.244.
 
 - This `ConfigMap` is used to store configuration data for the MongoDB deployment. It contains a single key-value pair where the key is `database_url` and the value is `mongo-express-service`. This allows other components in the Kubernetes cluster to access the MongoDB service using this configuration.
 
-![IMG-20260921134043770](Attachment/IMG-20260921134043770.yaml)
+![IMG-20260921134043770](../../../../../Attachment/IMG-20260921134043770.yaml)
 
 
 
-![IMG-20260921133739880](Attachment/IMG-20260921133739880.png)
+![IMG-20260921133739880](../../../../../Attachment/IMG-20260921133739880.png)
 
 - **Service Configuration File:** 
 	- How to make it an External Service?

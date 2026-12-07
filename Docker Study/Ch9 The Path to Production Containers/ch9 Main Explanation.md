@@ -895,7 +895,7 @@ The book's pipeline (page 232) explicitly warns: _"Always pass the precise Docke
 
 **6. The Book's Framing: Where This Fits in Production**
 
-![IMG-20260721122148649](Attachment/IMG-20260721122148649.png)
+![IMG-20260721122148649](../../../Attachment/IMG-20260721122148649.png)
 
 The book describes a **concern stack** (Figure 9-1, page 221). Docker handles the bottom layers; the platform (K8s/Swarm) handles the top. **Packaging and Delivery** is the layer where your hardened image lives.
 
@@ -1296,7 +1296,7 @@ _Main content: Securing the running container. Book content woven in as conceptu
 #### The Book's Foundation: Standardized Job Control
 
 The book places **job control** at the bottom of the production concern stack (Figure 9-1, page 221):
-![IMG-20260721122148649](Attachment/IMG-20260721122148649.png)
+![IMG-20260721122148649](../../../Attachment/IMG-20260721122148649.png)
 > _"The Docker engine provides a strong set of primitives around job control — for example, `docker container start`, `docker container stop`, `docker container run`, and `docker container kill` — which map to most of the critical steps in the lifecycle of an application."_
 
 **Why this matters for hardening:** 
@@ -6047,7 +6047,7 @@ _Main content: seccomp, AppArmor/SELinux, rootless containers, and supply chain 
 > 		- and scanning for CVEs at every stage. 
 > The book's warning that "convenience and security are in tension ==تتعارض الراحة والأمان.== — production chooses security" is the guiding principle.
 
-![IMG-20260721122148649](Attachment/IMG-20260721122148649.png)
+![IMG-20260721122148649](../../../Attachment/IMG-20260721122148649.png)
 ### ⏱️ 30 Minutes (Full Breakdown)
 
 #### The Book's Foundation: Security in the Concern Stack
