@@ -53,13 +53,13 @@ developer-sami ───┘
 
 The lab uses the following default configuration:
 
-|   |   |
-| - | - |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
+| Setting         | Value                               |
+| --------------- | ----------------------------------- |
+| AWS Region      | `eu-central-1`                      |
+| IAM Group       | `developers`                        |
+| IAM Users       | `developer-ahmad`, `developer-sami` |
+| Attached Policy | `ReadOnlyAccess`                    |
+| IaC Tool        | Terraform                           |
 
 Usernames and the AWS region can be customized through input variables.
 
