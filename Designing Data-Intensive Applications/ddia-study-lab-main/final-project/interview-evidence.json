@@ -1,0 +1,358 @@
+{
+  "checked_on": "2026-10-15",
+  "scope": "Public interview reports and officially released exercises — worth a read, but not an exhaustive internet search or a verified question bank.",
+  "reports": [
+    {
+      "id": "I01",
+      "company": "Anthropic",
+      "kind": "official",
+      "role": "Performance Engineer",
+      "date": "2026-01-21",
+      "date_note": [
+        "انتشار رسمی: ۲۱ ژانویهٔ ۲۰۲۶ — و یادت باشه، یه take-home قدیمی بود که منتشر شد.",
+        "Official publication: 21 Jan 2026 — and remember, it was a former take-home that got released."
+      ],
+      "source": "Anthropic Engineering",
+      "url": "https://www.anthropic.com/engineering/AI-resistant-technical-evaluations",
+      "question": [
+        "بهینه‌سازی برنامه روی یه شتاب‌دهندهٔ شبیه‌سازی‌شده؛ با اندازه‌گیریِ چرخه‌ها و تحلیلِ عملکرد.",
+        "Optimize a program on a simulated accelerator, using cycle measurements and performance analysis."
+      ],
+      "mapping": [
+        "به فاز تکمیلی performance و serving مربوطه. ولی حواس‌ت باشه: این یه تمرینِ منتشرشده‌ست، نه کل سؤالِ طراحی پلتفرم ما.",
+        "This lines up with the later performance/serving phase. Mind the scope: it's a released exercise, not the whole platform design prompt behind our project."
+      ],
+      "anchors": [
+        "gateway",
+        "capacity"
+      ],
+      "limit": [
+        "وقوع و انتشار این تمرین رو خود شرکت تأیید کرده. ولی سؤالِ فعلیِ هر تیم رو تأیید نمی‌کنه، و این رو هم تأیید نمی‌کنه که با پروژهٔ ما جورِ جور است.",
+        "The company confirms the exercise and its release. It doesn't confirm what any team asks today, and it doesn't make this a perfect match for our project."
+      ],
+      "short_title": [
+        "بهینه‌سازی شتاب‌دهندهٔ شبیه‌سازی‌شده",
+        "Simulated-accelerator optimization"
+      ]
+    },
+    {
+      "id": "I02",
+      "company": "Anthropic",
+      "kind": "candidate",
+      "role": "Senior / Staff SWE · Inferencing",
+      "date": null,
+      "date_note": [
+        "مصاحبه: ۲۰۲۵، طبق عنوان منبع. روز دقیقش مشخص نیست.",
+        "Interview: 2025, according to the source title. The exact day isn't specified."
+      ],
+      "source": "Aced / Exponent · candidate account",
+      "url": "https://www.aced.io/experiences/anthropic-staff-software-engineer-interview-9bfb57",
+      "question": [
+        "طراحی API برای batch inference روی خوشهٔ GPU. گزارش، تمرکزش روی خود API و صف و زمان‌بندی دور یه مدلِ جعبه‌سیاه می‌مونه.",
+        "Designing a batch-inference API across a GPU cluster. The account keeps the focus on the API, the queue, and the scheduling around a black-box model."
+      ],
+      "mapping": [
+        "Gateway، صف و ظرفیت. ولی یه زمان‌بند چند GPU، بیرون از scope نسخهٔ اول ماست.",
+        "Gateway, queueing, and capacity. A multi-GPU scheduler sits outside our first-version scope."
+      ],
+      "anchors": [
+        "gateway",
+        "capacity",
+        "ADR-008"
+      ],
+      "limit": [
+        "این یه روایت داوطلبه و ما انتساب سؤال به شرکت رو مستقل تأیید نکردیم. برچسب Verified هم مال ناشره، نه مال ما.",
+        "This is a candidate account, and we haven't independently verified the company attribution. The Verified badge belongs to the publisher, not to us."
+      ],
+      "short_title": [
+        "طراحی API برای batch inference",
+        "Batch-inference API design"
+      ]
+    },
+    {
+      "id": "I03",
+      "company": "OpenAI",
+      "kind": "candidate",
+      "role": "Platform SWE",
+      "date": null,
+      "date_note": [
+        "گزارش، تاریخ دقیق مصاحبه رو مشخص نمی‌کنه.",
+        "The account doesn't pin down an exact interview date."
+      ],
+      "source": "Reddit · self-reported experience",
+      "url": "https://www.reddit.com/r/InterviewCoderHQ/comments/1rhfjpw/openai_swe_interview_experience_full_loop/",
+      "question": [
+        "ساختن یه سرویس تحویل webhook با retry، backoff و صف خطا. بعدش بخش جالبش: تحویل‌هایی که بعد از crash گیر کردن، و یه راه‌حل مبتنی بر lease.",
+        "Building a webhook delivery service with retries, backoff, and a dead-letter queue. Then the interesting part: deliveries stuck after a crash, and a lease-based way out."
+      ],
+      "mapping": [
+        "قرارداد delivery، بازیابی worker و idempotency در Runtime. گزارش، RAG یا یه AI platform کامل رو توصیف نمی‌کنه.",
+        "Delivery contracts, worker recovery, and runtime idempotency. The report doesn't describe RAG or a whole AI platform."
+      ],
+      "anchors": [
+        "runtime",
+        "failures",
+        "ADR-005"
+      ],
+      "limit": [
+        "یه خودگزارشی تأییدنشده توی انجمنی که ابزار مصاحبه تبلیغ می‌کنه؛ وزنش هم کمتر از یه منبعِ رسمیه.",
+        "An unverified self-report in a community that pushes an interview tool, so it carries less weight than an official source."
+      ],
+      "short_title": [
+        "تحویل webhook با retry و بازیابی crash",
+        "Webhook delivery, retries, and crash recovery"
+      ]
+    },
+    {
+      "id": "I04",
+      "company": "Databricks",
+      "kind": "candidate",
+      "role": "SWE L4 · Compute Platform",
+      "date": null,
+      "date_note": [
+        "گزارش، تاریخ دقیق مصاحبه رو مشخص نمی‌کنه.",
+        "The account doesn't pin down an exact interview date."
+      ],
+      "source": "Reddit · self-reported experience",
+      "url": "https://www.reddit.com/r/InterviewCoderHQ/comments/1rk933z/databricks_swe_interview_l4/",
+      "question": [
+        "یه زمان‌بند توزیع‌شده برای jobهای GPU. گزارش، ساخت KV پایدار، WAL، بازیابی و برگشتِ worker قدیمی رو هم شرح می‌ده.",
+        "A distributed scheduler for GPU jobs. The report also walks through durable KV storage, WAL, recovery, and the returning stale worker."
+      ],
+      "mapping": [
+        "Runtime، fencing و crash recovery. زمان‌بندیِ آموزش مدل مبحثِ مجاوره و جزو پیاده‌سازی اولیهٔ ما نیست.",
+        "Runtime, fencing, and crash recovery. Training-job scheduling is adjacent material, and it isn't part of our initial build."
+      ],
+      "anchors": [
+        "runtime",
+        "failures",
+        "ADR-015"
+      ],
+      "limit": [
+        "همون زمینهٔ انجمن تبلیغاتی، همون روایت تأییدنشده. نه شاهد مستقله، نه تضمینِ سؤالِ فردا.",
+        "Same promotional-community context, same unverified account. Not independent corroboration, and not a promise about tomorrow's questions."
+      ],
+      "short_title": [
+        "زمان‌بند GPU و دوام داده",
+        "GPU scheduling and durable storage"
+      ]
+    },
+    {
+      "id": "I05",
+      "company": "Intuit",
+      "kind": "candidate",
+      "role": "SWE-2",
+      "date": null,
+      "date_note": [
+        "گزارش، تاریخ دقیق مصاحبه رو مشخص نمی‌کنه.",
+        "The account doesn't pin down an exact interview date."
+      ],
+      "source": "LeetCode Discuss · anonymous candidate",
+      "url": "https://leetcode.com/discuss/post/7313117/intuit-interview-experience-for-swe-2-se-6t8a/",
+      "question": [
+        "اضافه‌کردن API به یه مخزن Python/Flask با LLM کانتینری، و بعد بحث تست، پایش و مفاهیم RAG، prompt و temperature.",
+        "Adding an API to a Python/Flask repo with a containerized LLM, then a discussion of testing, monitoring, and the ideas behind RAG, prompts, and temperature."
+      ],
+      "mapping": [
+        "اولین slice اجرایی، قراردادهای API و تست سرتاسری. بخش RAG به‌صورت گفت‌وگوی مفهومی گزارش شده، نه طراحی کامل پلتفرم.",
+        "Our first runnable slice, the API contracts, and end-to-end tests. The RAG part came up as conceptual talk, not a full platform design."
+      ],
+      "anchors": [
+        "interfaces",
+        "acceptance",
+        "ADR-002"
+      ],
+      "limit": [
+        "یه گزارش ناشناسِ داوطلبه؛ پس نه هویت و نه وقوع مصاحبه مستقلاً تأیید نشده.",
+        "An anonymous candidate report, so neither the identity nor the interview itself is independently confirmed."
+      ],
+      "short_title": [
+        "API یک LLM، تست و پایش",
+        "An LLM API, tests, and monitoring"
+      ]
+    },
+    {
+      "id": "I06",
+      "company": "NetApp",
+      "kind": "candidate",
+      "role": "SDE-1 · 1+ YOE",
+      "date": null,
+      "date_note": [
+        "گزارش، تاریخ دقیق مصاحبه رو مشخص نمی‌کنه.",
+        "The account doesn't pin down an exact interview date."
+      ],
+      "source": "LeetCode Discuss · anonymous candidate",
+      "url": "https://leetcode.com/discuss/post/8448835/netapp-sde-1-onsite-interview-by-anonymo-i7yv/",
+      "question": [
+        "بحث دربارهٔ pipelineهای RAG، vector database، retrieval و agent، به‌علاوهٔ مرور پروژه و هم‌زمانی و تراکنش‌ها.",
+        "A discussion of RAG pipelines, vector databases, retrieval, and agents, alongside a project review plus concurrency and transactions."
+      ],
+      "mapping": [
+        "Live Context و retrieval، بعد وصلش به تراکنش‌ها. منبع، یه prompt مستقل برای ساخت AI platform بهت نمی‌ده.",
+        "Live Context and retrieval, then the link to transactions. The source doesn't hand you a standalone AI-platform design prompt."
+      ],
+      "anchors": [
+        "retrieval",
+        "data-model",
+        "ADR-007"
+      ],
+      "limit": [
+        "یه گزارش ناشناس از بحثِ مصاحبه — نه سند رسمیِ سؤال‌های شرکت.",
+        "An anonymous account of an interview conversation — not an official company question bank."
+      ],
+      "short_title": [
+        "RAG و مرور سیستم‌های توزیع‌شده",
+        "RAG and distributed-systems discussion"
+      ]
+    },
+    {
+      "id": "I07",
+      "company": "Amazon",
+      "kind": "candidate",
+      "role": "SDE-1",
+      "date": "2026-05-08",
+      "date_note": [
+        "مصاحبهٔ حضوری: ۸ مهٔ ۲۰۲۶، طبق timeline نویسنده.",
+        "Onsite: 8 May 2026, according to the author's timeline."
+      ],
+      "source": "LeetCode Discuss · anonymous candidate",
+      "url": "https://leetcode.com/discuss/post/8471051/",
+      "question": [
+        "چطور در توسعه از LLM استفاده می‌کنی، خروجی تولیدشده رو چطور بررسی می‌کنی، و کِی تصمیم می‌گیری بهش اعتماد نکنی؟",
+        "How do you use LLMs in development, how do you check the output they produce, and when do you decide not to trust it?"
+      ],
+      "mapping": [
+        "به ما شاهد و آزمون برای کیفیتِ خروجی و شیوهٔ کار می‌ده. ولی دقیق باش: این بحثِ AI fluencyـه، نه یه سؤال system design.",
+        "It gives us evidence and tests for output quality and engineering practice. Worth being precise: this is AI-fluency talk, not a system-design prompt."
+      ],
+      "anchors": [
+        "evals",
+        "acceptance",
+        "ADR-011"
+      ],
+      "limit": [
+        "یه روایت ناشناس که فقط همین گفت‌وگوی گزارش‌شده رو پشتیبانی می‌کنه — نه ادعایی دربارهٔ مصاحبهٔ نقش AI Engineer.",
+        "An anonymous report, and it backs this one conversation only — not a claim about what an AI Engineer interview looks like."
+      ],
+      "short_title": [
+        "بررسی خروجی LLM در توسعه",
+        "Checking LLM output during development"
+      ]
+    },
+    {
+      "id": "I08",
+      "company": "Microsoft",
+      "kind": "candidate",
+      "role": "GBB Data & AI Specialist",
+      "date": "2023-12-01",
+      "date_note": [
+        "تاریخ ثبت تجربه: ۱ دسامبر ۲۰۲۳ — یه نمونهٔ قدیمی‌تر.",
+        "Experience posted: 1 Dec 2023 — an older example."
+      ],
+      "source": "Taro · candidate experience",
+      "url": "https://www.jointaro.com/interviews/companies/microsoft/experiences/gbb-data-and-ai-specialist-united-states-december-1-2023-no-offer-positive-068d99e3/",
+      "question": [
+        "توضیح بده RAG برای LLM چگونه ساخته و استفاده می‌شه.",
+        "Explain how RAG is built and used for an LLM."
+      ],
+      "mapping": [
+        "مبانی retrieval و context. این نقشِ Specialistـه و شاهدِ سؤالِ مهندسی پلتفرم در ۲۰۲۶ نیست.",
+        "Retrieval and context fundamentals. It's a Specialist role, so don't read it as evidence of a 2026 platform-engineering prompt."
+      ],
+      "anchors": [
+        "retrieval",
+        "ADR-007"
+      ],
+      "limit": [
+        "بازنشرِ تجربهٔ یه داوطلب. هویت و انتساب رو مستقل تأیید نکردیم.",
+        "A reposted candidate experience. We haven't independently confirmed the identity or the attribution."
+      ],
+      "short_title": [
+        "توضیح نحوهٔ استفاده از RAG",
+        "Explaining how to use RAG"
+      ]
+    }
+  ],
+  "industry_sources": [
+    {
+      "company": "Uber",
+      "date": "2024-07-11",
+      "url": "https://www.uber.com/us/en/blog/genai-gateway/",
+      "title": "Navigating the LLM Landscape: Uber’s Innovation with GenAI Gateway",
+      "topic": [
+        "یه دروازهٔ مشترک: تیم‌ها از راهش به مدل‌ها می‌رسن، و خودش کنترل دسترسی، پایش و فاکتور هزینه رو نگه می‌داره.",
+        "One shared gateway: teams reach their models through it, and it handles access control, monitoring, and the cost bill."
+      ]
+    },
+    {
+      "company": "Anthropic",
+      "date": "2025-11-26",
+      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+      "title": "Effective harnesses for long-running agents",
+      "topic": [
+        "نگه‌داشتن پیشرفت و وضعیت برای agentهایی که کارشون از یه نشست و یه پنجرهٔ context طولانی‌تر بیرون می‌زنه.",
+        "Keeping progress and state for agents whose work outlives a single session and a single context window."
+      ]
+    },
+    {
+      "company": "Anthropic",
+      "date": "2026-01-09",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "title": "Demystifying evals for AI agents",
+      "topic": [
+        "ارزیابی چندمرحله‌ای با task، trial و grader — تا تغییر کیفیت رو قبل از انتشار لو بده.",
+        "Multi-step evaluation with tasks, trials, and graders — it catches a quality shift before you ship."
+      ]
+    },
+    {
+      "company": "Together AI",
+      "date": "2026-03-04",
+      "url": "https://www.together.ai/blog/cache-aware-disaggregated-inference",
+      "title": "Cache-Aware Disaggregated Inference (CPD)",
+      "topic": [
+        "مسیریابی cache-aware با یه tier پیش-prefill و سلسله‌مراتب KV روی RDMA؛ حدود ۴۰٪ توان عملیاتی پایدار بیشتر، همون‌طور که خودشون گزارش می‌دن.",
+        "Cache-aware routing with a pre-prefill tier and a KV hierarchy on RDMA; about 40% more sustained throughput, the way they report it."
+      ]
+    },
+    {
+      "company": "Databricks",
+      "date": "2026-03-09",
+      "url": "https://www.databricks.com/blog/decoupled-design-billion-scale-vector-search",
+      "title": "Decoupled Design: Billion-Scale Vector Search",
+      "topic": [
+        "ساخت ایندکس ۱ میلیارد برداری زیر ۸ ساعت با PQ و IVF روی object storage، و تا ۷ برابر ارزان‌تر — طبق گزارش.",
+        "Building a sub-8-hour 1-billion-vector index with PQ and IVF on object storage, and up to 7x cheaper — as reported."
+      ]
+    },
+    {
+      "company": "Figma",
+      "date": "2024-03-14",
+      "url": "https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/",
+      "title": "How Figma's Databases Team Lived to Tell the Scale",
+      "topic": [
+        "یه رول‌اوت دومرحله‌ای logical و physical با view، DBProxy و rollback؛ رشد نزدیک ۱۰۰ برابری از ۲۰۲۰ — طبق گزارش.",
+        "A two-phase logical and physical rollout with views, DBProxy, and rollback; near-100x growth since 2020 — as reported."
+      ]
+    },
+    {
+      "company": "Discord",
+      "date": "2023-03-06",
+      "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+      "title": "How Discord Stores Trillions of Messages",
+      "topic": [
+        "مهاجرت ۱۷۷ نود Cassandra به ۷۲ نود ScyllaDB، با اعتبارسنجی سایه که پیک رو جذب می‌کنه — طبق گزارش.",
+        "A 177-node Cassandra to 72-node ScyllaDB migration, with shadow validation absorbing the peak — as reported."
+      ]
+    },
+    {
+      "company": "SeatGeek",
+      "date": "2025-02-07",
+      "url": "https://chairnerd.seatgeek.com/transactional-outbox-pattern",
+      "title": "The Transactional Outbox Pattern",
+      "topic": [
+        "یه کامیت اتمیک state و event، بدون جدول outbox، با pg_logical_emit_message و Debezium.",
+        "An atomic state-plus-event commit with no outbox table, using pg_logical_emit_message and Debezium."
+      ]
+    }
+  ]
+}

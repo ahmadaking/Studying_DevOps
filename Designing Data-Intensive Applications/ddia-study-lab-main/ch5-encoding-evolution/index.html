@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-hue="lilac" data-title-fa="DDIA فصل ۵: کدگذاری و تکامل" data-title-en="DDIA Chapter 5: Encoding and Evolution">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA Chapter 5: Encoding and Evolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/ddia.css">
+<link rel="stylesheet" href="../assets/exercise-audit.css">
+<link rel="stylesheet" href="../assets/concept-labs.css">
+<link rel="stylesheet" href="../assets/glossary.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="../index.html">DDIA<em>·</em><span class="fa">مطالعه</span><span class="en">STUDY</span></a>
+  <nav class="topnav">
+    <a href="../index.html"><span class="fa">نقشه راه</span><span class="en">Roadmap</span></a>
+    <a href="index.html" aria-current="page"><span class="fa">فصل ۵</span><span class="en">Chapter 5</span></a>
+    <a href="../ch6-replication/index.html"><span class="fa">فصل بعد</span><span class="en">Next chapter</span></a>
+    <a href="../glossary/index.html"><span class="fa">واژه‌نامه</span><span class="en">Glossary</span></a>
+  </nav>
+  <button class="langbtn" data-lang-toggle><span class="fa">EN</span><span class="en">فارسی</span></button>
+  <button class="iconbtn" data-theme-toggle aria-label="theme">
+    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+
+<section class="doc-hero">
+  <div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <p class="crumb"><a href="../index.html"><span class="fa">نقشه راه</span><span class="en">Roadmap</span></a>/ <span class="fa">فصل ۵</span><span class="en">Chapter 5</span></p>
+  <h1 class="reveal"><span class="fa">کدگذاری و تکامل</span><span class="en">Encoding and evolution</span></h1>
+  <p class="lede reveal">
+    <span class="fa">تصور کن داده می‌خواد از حافظه بزنه بیرون — بره رو دیسک یا تو شبکه. باید بشه بایت. دعوای این فصل اینه: وقتی قالب عوض شد، نسخه قدیم و جدید چطور هنوز همدیگه رو بفهمن؟ یادت باشه قالب عوض می‌شه، داده می‌مونه.</span>
+    <span class="en">A new version adds a field. Can it still read yesterday's records? Can the old version handle today's messages? You'll follow data from objects to bytes, then work through the compatibility rules that let versions coexist. Six interactive (Archify) and three concept diagrams walk through the changes. Finish with the interview pack.</span>
+  </p>
+  <div class="meta-row reveal">
+    <span><b><span class="fa">۹</span><span class="en">9</span></b> <span class="fa">۹ نمودار + روایت گام‌به‌گام</span><span class="en">9 diagrams with step-by-step narration</span></span><span class="dot">·</span>
+    <span><span class="fa">محور: compatibility · protobuf · Avro · dataflow modes</span><span class="en">Theme: compatibility · protobuf · Avro · dataflow modes</span></span><span class="dot">·</span>
+    <span><span class="fa">زمان مطالعه: حدود ۶۵ دقیقه</span><span class="en">Reading time: ~65 min</span></span>
+  </div>
+</section>
+
+<div class="doc-wrap">
+<nav class="toc">
+<a class="fa" href="#chapter-examples">مثال‌های فنی این فصل</a>
+
+  <h3><span class="fa">فهرست موضوع‌ها</span><span class="en">Contents</span></h3>
+  <a href="#s0"><span class="fa">۰. نقشهٔ راه فصل</span><span class="en">0. Chapter roadmap</span></a>
+  <a href="#s1"><span class="fa">۱. encode و decode</span><span class="en">1. Encoding and decoding</span></a>
+  <a href="#s2"><span class="fa">۲. سازگاری و ارتقای تدریجی</span><span class="en">2. Compatibility and gradual upgrades</span></a>
+  <a class="lvl2" href="#s2-1"><span class="fa">۲.۱. نمودار ۱ + روایت مدرس</span><span class="en">2.1. Diagram 1 + teacher narration</span></a>
+  <a href="#s3"><span class="fa">۳. قالب‌های کدگذاری</span><span class="en">3. Encoding formats</span></a>
+  <a class="lvl2" href="#s3-1"><span class="fa">۳.۱. نمودار ۲ + روایت مدرس</span><span class="en">3.1. Diagram 2 + teacher narration</span></a>
+  <a class="lvl2" href="#s3-2"><span class="fa">۳.۲. قالب‌های ویژهٔ زبان</span><span class="en">3.2. Language-native formats</span></a>
+  <a class="lvl2" href="#s3-3"><span class="fa">۳.۳. JSON، XML، CSV و JSON Schema</span><span class="en">3.3. JSON, XML, CSV and JSON Schema</span></a>
+  <a class="lvl2" href="#s3-4"><span class="fa">۳.۴. Protocol Buffers</span><span class="en">3.4. Protocol Buffers</span></a>
+  <a class="lvl2" href="#s3-5"><span class="fa">۳.۵. Avro + نمودار ۳</span><span class="en">3.5. Avro + Diagram 3</span></a>
+  <a class="lvl2" href="#s3-6"><span class="fa">۳.۶. مزایای schema و اسکیماهای پویا</span><span class="en">3.6. Schema benefits and dynamic schemas</span></a>
+  <a class="lvl2" href="#s3-7"><span class="fa">۳.۷. چرخهٔ حیاتِ یک فیلدِ اسکیما + نمودار ۶</span><span class="en">3.7. A schema field’s lifecycle + Diagram 6</span></a>
+  <a href="#s4"><span class="fa">۴. حالت‌های جریان داده</span><span class="en">4. Dataflow modes</span></a>
+  <a class="lvl2" href="#s4-1"><span class="fa">۴.۱. نمودار ۴ + روایت مدرس</span><span class="en">4.1. Diagram 4 + teacher narration</span></a>
+  <a class="lvl2" href="#s4-2"><span class="fa">۴.۲. جریان داده از طریق پایگاه داده</span><span class="en">4.2. Dataflow via databases</span></a>
+  <a class="lvl2" href="#s4-3"><span class="fa">۴.۳. سرویس‌ها: REST و RPC</span><span class="en">4.3. Services: REST and RPC</span></a>
+  <a class="lvl2" href="#s4-4"><span class="fa">۴.۴. workflow و اجرای پایدار + نمودار ۵</span><span class="en">4.4. Workflows and durable execution + Diagram 5</span></a>
+  <a class="lvl2" href="#s4-5"><span class="fa">۴.۵. معماری event-driven</span><span class="en">4.5. Event-driven architecture</span></a>
+  <a href="#s5"><span class="fa">۵. بستهٔ مصاحبه</span><span class="en">5. Interview pack</span></a>
+  <a class="lvl2" href="#s5-1"><span class="fa">۵.۱. همه‌چیز در یک نگاه</span><span class="en">5.1. Everything at a glance</span></a>
+  <a class="lvl2" href="#s5-2"><span class="fa">۵.۲. سوالات پرتکرار</span><span class="en">5.2. Frequent questions</span></a>
+  <a class="lvl2" href="#s5-3"><span class="fa">۵.۳. اشتباهات رایج</span><span class="en">5.3. Common mistakes</span></a>
+  <a class="lvl2" href="#s5-4"><span class="fa">۵.۴. چک‌لیست ۵ دقیقه‌ای</span><span class="en">5.4. Five-minute checklist</span></a>
+  <a href="#s6"><span class="fa">۶. تمرین‌های عملی</span><span class="en">6. Hands-on exercises</span></a>
+
+
+
+<!-- concept-lab-toc:start -->
+<a href="#try-schema"><span class="en">Try it: An old service edits a new record</span><span class="fa">امتحان کن: سرویس قدیمی یک رکورد جدید را ویرایش می‌کند</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-rolling"><span class="en">Try it: Add a field during a rolling upgrade</span><span class="fa">امتحان کن: افزودن فیلد در حین rolling upgrade</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-rename"><span class="en">Try it: Rename a field with old readers still running</span><span class="fa">امتحان کن: تغییر نام فیلد وقتی خوانندهٔ قدیمی هنوز کار می‌کند</span></a>
+<!-- concept-lab-toc:end -->
+</nav>
+
+<main class="doc">
+
+<section id="s0">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۰</span><span class="en">0</span></span><span class="fa">نقشهٔ راه فصل</span><span class="en">Chapter roadmap</span></h2>
+<aside class="callout fa example-index" id="chapter-examples" aria-label="مثال‌های فنی فصل ۵">
+<div class="tag">مثال‌های فنی فصل ۵</div>
+<p>هر مثال سه‌تاییه: اول وضعیت اولیه، بعد ترتیب کارها، آخرش نتیجه. یادت باشه عددها و داده‌ها تمرینی‌ان؛ اسم ابزار فقط وقتی اومده که رفتار همون ابزار موضوع بحثه.</p>
+<details><summary>فهرستِ مثال‌ها؛ رفتن مستقیم به هر موضوع</summary><ul>
+<li><a href="#example-ch5-0">رکورد قدیمی زیر کد جدید</a></li>
+<li><a href="#example-ch5-1">شیء با بایت فرق دارد</a></li>
+<li><a href="#example-ch5-2">چهار ترکیب در rolling upgrade</a></li>
+<li><a href="#example-ch5-3">مقایسهٔ قالب روی همان رکورد</a></li>
+<li><a href="#example-ch5-4">نام کلاس، قرارداد پایدار نیست</a></li>
+<li><a href="#example-ch5-5">شناسهٔ بزرگ در JSON</a></li>
+<li><a href="#example-ch5-6">Tag هویت فیلد است</a></li>
+<li><a href="#example-ch5-7">Resolution در Avro</a></li>
+<li><a href="#example-ch5-8">فیلد اضافی و فیلد غایب</a></li>
+<li><a href="#example-ch5-9">پیدا کردن schema نویسنده</a></li>
+<li><a href="#example-ch5-10">قرارداد پیش از ورود داده</a></li>
+<li><a href="#example-ch5-11">چرخهٔ حذف یک فیلد</a></li>
+<li><a href="#example-ch5-12">سه مسیر همان داده</a></li>
+<li><a href="#example-ch5-13">ویرایش نام، حذف email</a></li>
+<li><a href="#example-ch5-14">RPC ناموفق یا پاسخ نامعلوم؟</a></li>
+<li><a href="#example-ch5-15">کشف سرویس تا انتخاب مقصد</a></li>
+<li><a href="#example-ch5-16">ادامهٔ workflow بعد از crash</a></li>
+<li><a href="#example-ch5-17">Replay با کد عوض‌شده</a></li>
+<li><a href="#example-ch5-18">رویداد مستقل از مصرف‌کننده</a></li>
+</ul></details>
+<p class="small">برای بررسیِ رفتار ابزار: <a href="https://protobuf.dev/programming-guides/proto3/">Protocol Buffers: تکامل پیام</a>.</p>
+<p class="small"><a href="https://avro.apache.org/docs/1.12.0/specification/">Avro: قواعد schema resolution</a></p>
+</aside>
+
+
+
+  <div class="callout">
+    <div class="tag"><span class="fa">ایدهٔ کلیدی فصل</span><span class="en">Chapter thesis</span></div>
+    <div class="fa"><p>تصور کن داده می‌خواد از حافظهٔ برنامه بزنه بیرون — بره روی دیسک یا توی شبکه. باید بشه بایت. نگران نشو، دعوای این فصل سر «چطور بایت کنیم» نیست؛ سر اینه: وقتی قالب عوض شد، نسخهٔ قدیمی و جدید چطور هنوز همدیگه رو بفهمن؟ یادت باشه قالب عوض می‌شه، داده می‌مونه.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-0">
+<p class="example-title"><b>مثال فنی: رکورد قدیمی زیر کد جدید</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن نسخهٔ ۱ فقط رکورد <code dir="ltr">{name: &quot;Sara&quot;}</code> رو نوشته، بعد نسخهٔ ۲ اومده یه فیلد <code dir="ltr">email</code> هم اضافه کرده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا خوانندهٔ جدید باید بلد باشه رکورد قدیمیِ بدون email رو بخوره؛ خوانندهٔ قدیمی هم نباید با دیدن فیلد جدید قاطی کنه، فقط تحملش کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه تست واقعی هر دو جهت رو می‌خواد؛ اینکه کد جدید با خودش حرف بزنه که هنر نیست.</p>
+</div>
+<p>یادت باشه مثال‌های این فصل همشون تمرینی‌ان، از دل کار روزمره. عددها رو جدی نگیر، فقط برای فهم‌اند؛ مال هیچ شرکت خاصی نیستن. نکتهٔ ماندگار: مثال را بخوان، قرارداد را یاد بگیر.</p></div><div class="en"><p>An object in memory needs a <b>byte representation</b> before another process can read it from a file or receive it over the network. A new version of the same program may need to read those bytes years later.</p><p>This chapter asks what happens when that representation changes. Who writes it? Who reads it? Which older records and newer fields must they understand?</p><p>The examples are teaching scenarios drawn from everyday engineering work. Their numbers illustrate the ideas; they don't describe a particular company's architecture.</p>
+<div class="callout" data-en-example="example-ch5-0">
+<p class="example-title"><b>Example: Old records under new code</b></p>
+<p><b>Setup:</b> Version 1 wrote only <code dir="ltr">{name: &quot;Sara&quot;}</code>. Version 2 adds <code dir="ltr">email</code>.</p>
+<p><b>Walk through it:</b> The new reader handles an old record without email. The old reader must also handle a new record with the added field according to the contract.</p>
+<p><b>What this tells you:</b> Test both mixed-version directions. A new version successfully reading its own output doesn't test compatibility.</p>
+</div></div>
+    <div class="fa">
+      یادت باشه deploy تو سیستم بزرگ یهویی نیست؛ <b>تدریجی</b> است (rolling upgrade)، تیکه‌تیکه میاد بالا. کلاینت‌ها رو هم نمی‌تونی مجبور کنی آپدیت کنن. پس تصور کن نسخهٔ قدیمی و جدیدِ کد <b>هم‌زمان</b> دارن کار می‌کنن، دادهٔ قدیمی و جدید هم قاطیِ همن. پس هر قالب باید هم <b>backward</b> باشه (کد جدید، دادهٔ قدیمی رو ببلعه) و هم <b>forward</b> (کد قدیمی با دیدن دادهٔ جدید نترکه). نکتهٔ ماندگار: وسط آپدیت همه‌چیز قاطیه، قالب باید هر دو طرف را نگه دارد.
+    </div><div class="en"><p>A <b>rolling upgrade</b> changes servers gradually. Clients may take much longer to update. For a while, <b>old and new code run together</b>, reading both old and new data.</p><p><b>Backward compatibility</b> lets new code read old data. <b>Forward compatibility</b> lets old code read new data according to the contract. If that old code rewrites the record, it must also avoid losing information it doesn't understand.</p></div>
+  </div>
+
+  <div class="fa">یادت باشه این فصل دو تیکهٔ مشخص داره:</div><div class="en"><p>We'll connect two parts of the problem:</p></div>
+  <div class="fa">
+<ul>    <li><b>نیمهٔ اول — قالب‌های کدگذاری:</b> تصور کن از قالب مخصوص خود زبون شروع می‌کنی (مثل <span class="ltr">java.io.Serializable</span>)، می‌رسی به JSON/XML/CSV، بعد می‌رسی به باینری‌های schemaدار مثل <b>Protocol Buffers</b> و <b>Avro</b>. یادت باشه هر کدوم قلق تکامل (schema evolution) خودشون رو دارن. نکتهٔ ماندگار: اسم قالب عوض بشه، قواعد بازی هم عوض می‌شه.</li>
+    <li><b>نیمهٔ دوم — حالت‌های جریان داده (modes of dataflow):</b> داده بین processها چطور می‌چرخه؟ با <b>پایگاه داده</b> (نوشتن یعنی پیام دادن به خود آینده‌ات)، با <b>سرویس‌ها</b> (REST/RPC)، با <b>workflow engine</b>‌ها (اجرای پایدار)، یا با <b>message broker</b> و actorها (معماری event-driven). نگران نشو، هر مسیر ترکیب خودش از backward/forward رو می‌خواد. نکتهٔ ماندگار: مسیر عوض بشه، مدل سازگاری هم عوض می‌شه.</li>
+  </ul></div><div class="en"><ul><li><b>Encoding formats:</b> compare language-native formats such as <span class="ltr">java.io.Serializable</span>, textual JSON/XML/CSV, and schema-driven binary formats such as <b>Protocol Buffers</b> and <b>Avro</b>. Each gives you different rules for schema evolution.</li><li><b>Dataflow modes:</b> follow data through a <b>database</b>, <b>services</b> using REST/RPC, <b>workflow engines</b> with durable execution, and <b>message brokers</b> or actors. The writers, readers and timing determine which compatibility directions matter.</li></ul></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">نکتهٔ مصاحبه</span><span class="en">Interview tip</span></div>
+    <div class="fa">
+      یادت باشه جملهٔ طلایی این فصل اینه: <b>«data outlives code»</b> — کد تو چند دقیقه deploy می‌شه و میره، ولی دادهٔ پنج‌ساله هنوز با همون فرمت روز اول رو دیسکه. پس هر انتخاب قالب یه تعهد بلندمدته، خیلی بلندتر از عمر هر نسخهٔ کد. نکتهٔ ماندگار: کد میره، داده می‌مونه.
+    </div><div class="en"><p><b>Data outlives code.</b> A deployment can take minutes while a five-year-old record remains in its original format. Choosing a format means making a contract with readers that may not exist yet.</p></div>
+  </div>
+</section>
+
+<section id="s1">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۱</span><span class="en">1</span></span><span class="fa">encode و decode</span><span class="en">Encoding and decoding</span></h2>
+
+  <div class="fa">
+<p>تصور کن encoding یعنی دادهٔ توی برنامه رو بکنی بایت که بشه ذخیره یا ارسالش کرد. decode هم همون بایت‌ها رو برمی‌گردونه به دادهٔ به‌دردبخور. یادت باشه این ربطی به رمزنگاری امنیتی نداره. نکتهٔ ماندگار: encode می‌بره، decode برمی‌گردونه.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-1">
+<p class="example-title"><b>مثال فنی: شیء با بایت فرق دارد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> تصور کن برنامه‌ات یه شیء تو حافظه داره با <code dir="ltr">user_id=17</code> و <code dir="ltr">name=Sara</code>.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا encoder می‌بردش سمت بایت‌ها، decoder هم با همون قواعد قالب برش می‌گردونه سر جاش.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> نگران نشو، pointer و کلاسِ زبون خودش قرارداد نیست؛ یادت باشه قالب باید بگه هر فیلد یعنی چی.</p>
+</div>
+</div><div class="en"><p>Encoding turns application data into bytes for storage or transfer. Decoding interprets those bytes as useful data again. This isn't encryption; changing the representation doesn't make the contents secret. Compare the two representations:</p>
+<div class="callout" data-en-example="example-ch5-1">
+<p class="example-title"><b>Example: An object and its bytes</b></p>
+<p><b>Setup:</b> An in-memory object has <code dir="ltr">user_id=17</code> and <code dir="ltr">name=Sara</code>.</p>
+<p><b>Walk through it:</b> The encoder writes a byte representation. A decoder uses the format's rules to reconstruct the values.</p>
+<p><b>What this tells you:</b> A pointer or language class isn't a shared exchange contract. The format must establish how the reader identifies and interprets fields.</p>
+</div></div>
+  <div class="fa">
+<ul>    <li><b>درون حافظه:</b> تصور کن object، struct، لیست، آرایه، hash table، درخت — چیزایی که برای سرعت CPU (معمولاً با pointer) ردیفن.</li>
+    <li><b>روی دیسک / شبکه:</b> باید <b>دنباله‌ای خوداتکا از بایت‌ها</b> باشه (مثل یه سند JSON)؛ چون pointer برای process دیگه هیچ معنایی نداره. نکتهٔ ماندگار: pointer از درِ process بیرون نمی‌ره.</li>
+  </ul></div><div class="en"><ul><li><b>In memory:</b> objects, structs, lists, arrays, hash tables and trees are arranged for CPU access, often through pointers.</li><li><b>On disk or the network:</b> use a <b>self-contained sequence of bytes</b>, such as a JSON document. Another process can't use a pointer into the sender's memory.</li></ul></div>
+  <div class="fa">
+    تصور کن از حافظه به بایت رفتن می‌شه <b>encoding</b> (اسم‌های دیگه‌ش: serialization یا marshaling).
+    برگشتنش می‌شه <b>decoding</b> (parsing، deserialization یا unmarshaling). یادت باشه فقط اسم‌ها قلمبه‌ان، کار یکیه. نکتهٔ ماندگار: رفت می‌شه encode، برگشت می‌شه decode.
+  </div><div class="en"><p>Turning memory structures into bytes is <b>encoding</b>, also called serialization or marshaling. The reverse is <b>decoding</b>, also called parsing, deserialization or unmarshaling. The names differ; the direction tells you the job.</p></div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">دامِ اصطلاح</span><span class="en">Terminology trap</span></div>
+    <div class="fa">
+      یادت باشه واژهٔ <span class="ltr">serialization</span> تو بحث تراکنش‌ها (فصل ۸) یه معنای کاملاً متفاوت داره (ترتیب‌پذیری اجرا).
+      کتاب برای اینکه قاطی نکنی، همه‌جا می‌گه <b>encoding</b>. نکتهٔ ماندگار: یه کلمه، دو دنیا؛ تو این فصل فقط encoding بگو.
+    </div><div class="en"><p>In transaction discussions, <span class="ltr">serialization</span> has a different meaning: whether execution can be understood as a serial order, covered in Chapter 8. The book uses <b>encoding</b> here to keep the two subjects separate.</p></div>
+  </div>
+
+  <div class="fa">
+<ul>    <li>تصور کن گاهی encode/decode اصلاً لازم نیست: مثلاً موتوری که مستقیم روی دادهٔ فشردهٔ خونده‌شده از دیسک کار می‌کنه (بخش Query Execution در فصل ۴)، یا قالب‌های <b>zero-copy</b> مثل <span class="ltr">Cap'n Proto</span> و <span class="ltr">FlatBuffers</span> که همون بایت‌ها هم نمای اجراان هم نمای ذخیره، دیگه تبدیلی تو کار نیست.</li>
+    <li>ولی نگران نشو، اکثر سیستم‌ها این تبدیل بین آبجکت توی حافظه و رشتهٔ بایت رو می‌خوان — و انتخاب قالب فقط بحث اندازه و سرعت نیست؛ بحثِ <b>تکامل‌پذیری</b> است. نکتهٔ ماندگار: قالب خوب قالبیه که با تغییر نمی‌ترکه.</li>
+  </ul></div><div class="en"><ul><li>Some systems work directly on their stored representation. Chapter 4 showed operators using compressed data. <b>Zero-copy</b> formats such as <span class="ltr">Cap’n Proto</span> and <span class="ltr">FlatBuffers</span> let programs access the encoded layout without rebuilding a separate object representation.</li><li>Most systems still convert between objects and bytes. Compare <b>evolvability</b> as well as size and speed: can the next version still read what this one writes?</li></ul></div>
+</section>
+
+<section id="s2">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۲</span><span class="en">2</span></span><span class="fa">سازگاری و ارتقای تدریجی</span><span class="en">Compatibility and gradual upgrades</span></h2>
+
+  <div class="fa">
+<p>تصور کن وسط rolling upgrade هستی: کد قدیم و جدید هم‌زمان دارن کار می‌کنن. یادت باشه backward یعنی کد جدید بتونه دادهٔ قدیم رو بخونه. forward یعنی کد قدیم بتونه با دادهٔ جدید طبق قرارداد کنار بیاد.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-2">
+<p class="example-title"><b>مثال فنی: چهار ترکیب در rolling upgrade</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> تصور کن نصف سرورها هنوز نسخهٔ ۱‌ان، نصف دیگه رفتن روی نسخهٔ ۲.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> اول نسخهٔ ۲ رکورد قدیمی رو می‌خونه و بدون خطا decode می‌کنه؛ بعد نوبت نسخهٔ ۱ـه که یه رکورد دست‌نویس نسخهٔ ۲ دستش می‌رسه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> تهش اینه: backward یعنی جدید قدیمی رو بخونه، forward یعنی قدیمی جدید رو نگه داره. rolling upgrade هر دو رو هم‌زمان می‌خواد.</p>
+</div>
+</div><div class="en"><p>Adding a feature can add a field, introduce a record type or change an existing representation. You can't assume that every running process changes at the same instant:</p>
+<div class="callout" data-en-example="example-ch5-2">
+<p class="example-title"><b>Example: Four combinations during a rolling upgrade</b></p>
+<p><b>Setup:</b> Half the servers run version 1 and half run version 2.</p>
+<p><b>Walk through it:</b> Version 2 reads a record from version 1 and decodes it without error. Version 1 then receives a record produced by version 2. Include both same-version paths in the test matrix too.</p>
+<p><b>What this tells you:</b> Backward means the new reader handles old data. Forward means the old reader handles new data, retaining required information if it rewrites it. Mixed versions need both checks.</p>
+</div></div>
+  <div class="fa">
+<ul>    <li><b>در سمت سرور:</b> با <span class="ltr">rolling upgrade</span> (یا staged rollout) میری جلو. نسخهٔ جدید رو nodeبه‌node deploy می‌کنی، پایش می‌کنی، بعد میری سراغ بعدی. downtime نداری؛ با ریلیزهای کوچیک و پشت‌سرهم.</li>
+    <li><b>در سمت کلاینت:</b> کاربر حال نداره اپ رو آپدیت کنه؛ ماه‌ها با نسخهٔ قدیمی می‌مونه. این تیکه دیگه دست تو نیست.</li>
+  </ul></div><div class="en"><ul><li><b>Servers:</b> <span class="ltr">rolling upgrades</span>, or staged rollouts, deploy to nodes in steps. Monitor each stage before proceeding. Compatible versions can keep serving requests during that transition.</li><li><b>Clients:</b> users may keep an old app for months. The server team doesn't control every client's update time.</li></ul></div>
+  <div class="fa">پس چاره‌ای نیست: کد قدیم و جدید <b>و</b> دادهٔ قدیم و جدید باید یه مدت کنار هم زندگی کنن:</div><div class="en"><p>That leaves four combinations to consider: old and new code, each reading old and new data. Test the combinations that can occur in the deployment:</p></div>
+
+  <div class="fa">
+    <table><thead><tr><th>نوع سازگاری</th><th>تعریف</th><th>یادآوری</th></tr></thead>
+    <tbody>
+      <tr><td><b>Backward compatibility</b></td><td>کد <b>جدیدتر</b> داده‌ای رو که کد قدیمی‌تر نوشته بتونه بخونه</td><td>«جدید قدیمی رو می‌خونه»</td></tr>
+      <tr><td><b>Forward compatibility</b></td><td>کد <b>قدیمی‌تر</b> داده‌ای رو که کد جدیدتر نوشته بتونه بخونه</td><td>«قدیمی جدید رو می‌خونه» — سخت‌تره؛ تصور کن کد قدیم باید فیلد ناشناخته رو نادیده بگیره <b>ولی نگهش داره</b></td></tr>
+    </tbody></table>
+  </div><div class="en"><table><thead><tr><th>Compatibility type</th><th>Definition</th><th>Mnemonic</th></tr></thead><tbody>
+<tr><td><b>Backward compatibility</b></td><td><b>Newer</b> code reads data written by older code</td><td>Read data from the past</td></tr>
+<tr><td><b>Forward compatibility</b></td><td><b>Older</b> code reads data written by newer code</td><td>Read data from the future; preserve unknown fields if rewriting</td></tr>
+</tbody></table></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">در APIها دقیقاً چه چیزی سازگار می‌خواهد؟</span><span class="en">What exactly needs compatibility in APIs?</span></div>
+    <div class="fa">
+      تصور کن کلاینت <b>قدیمی</b> داره سرویس <b>جدید</b> رو صدا می‌زنه: روی <b>request</b> سازگاری backward می‌خوای، روی
+      <b>response</b> سازگاری forward. اگه کلاینت جدید با سرویس قدیمی حرف بزنه، برعکس.
+      یادت باشه backward معمولاً راحته چون فرمت قدیم رو می‌شناسی؛ forward سخت‌تره چون کد قدیم باید چیز ناشناخته رو بی‌صدا رد کنه ولی نگهش داره.
+    </div>
+<div class="en"><p>An <b>old client calling a new service</b> writes an old request that new code reads: backward compatibility. The service writes a new response that old code reads: forward compatibility.</p><p>Reverse the versions and you reverse the directions. Ask who wrote the bytes and who's reading them. For a read-modify-write path, also test whether unknown fields survive the rewrite.</p></div>
+  </div>
+<h3><span class="fa">نمودار مفهومی — ماتریس سازگاری: چه کسی چه چیزی را می‌خواند؟</span><span class="en">Concept diagram — the compatibility matrix: who reads what?</span></h3>
+<div class="diagram">
+  <div class="cap">
+    <b><span class="fa">نمودار مفهومی · backward در برابر forward</span><span class="en">Concept diagram · Backward vs forward</span></b>
+    <a class="open" href="diagrams/compat-matrix.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+  </div>
+  <iframe src="diagrams/compat-matrix.html" title="Backward vs forward compatibility matrix" loading="lazy"></iframe>
+</div>
+<div class="teacher">
+  <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+  <div class="fa">
+
+<p>جدول دو در دو رو این‌طوری بخون: سطرها «دادهٔ قدیمی» و «دادهٔ جدید»‌ان، ستون‌ها «کد قدیمی می‌خونه» و «کد جدید می‌خونه». خونهٔ «دادهٔ قدیمی + کد جدید» همون <span class="ltr">backward</span>ـه (جدید قدیمی رو می‌خونه). خونهٔ «دادهٔ جدید + کد قدیمی» همون <span class="ltr">forward</span>ـه (قدیم جدید رو می‌خونه و نگهش می‌داره). خونه‌های هم‌نسخه بی‌دردسرن. نوار پایین هم حرف آخر rolling upgradeـه: چون نسخه‌ها قاطی‌ان، هر دو سازگاری رو با هم می‌خوای.</p></div>
+  <div class="en">
+<p>Read the 2×2 grid. Its rows are “Old data” and “New data”; its columns are “Old code reads” and “New code reads”. Old data with new code is <span class="ltr">backward</span>. New data with old code is <span class="ltr">forward</span>. The same-version cells complete the four combinations.</p><p>The bottom bar explains why both directions matter during a rolling upgrade. Test the mixed-version cells too, including a rewrite if the old reader will write the record back.</p></div>
+</div>
+
+  <h3 id="s2-1"><span class="fa">۲.۱ نمودار ۱ + روایت مدرس</span><span class="en">2.1 Diagram 1 — rolling upgrades and unknown-field loss</span></h3>
+  <div class="fa">
+    این همون خطر معروف شکل ۵-۱ کتابه. تصور کن کد قدیم رکوردی رو که کد جدید با یه فیلد تازه نوشته برمی‌داره، آپدیت می‌کنه و دوباره می‌نویسه.
+    اگه decoder فیلدهای ناشناخته (unknown field) رو عمداً نگه نداره، اون فیلد برای همیشه می‌پره.
+  </div><div class="en"><p>Figure 5-1 follows a quiet failure. New code writes an extra field. Old code reads the record, changes a field it knows and writes the whole object back. If that path discarded the unknown field, the rewrite removes it from stored data. A successful decode didn't prove a safe round trip.</p></div>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۱ · Sequence — ارتقای تدریجی و خطر گم شدن فیلد ناشناخته</span><span class="en">Diagram 1 · Sequence — rolling upgrades and unknown-field loss</span></b>
+      <a class="open" href="diagrams/rolling-upgrade-compat.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/rolling-upgrade-compat.html" title="Rolling upgrade and unknown-field loss" loading="lazy"></iframe>
+  </div>
+
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار ۱</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+      تصور کن سه نفر از چپ به راست نشستن: <span class="ltr">«Service v2.2»</span>
+      (زیرنویس: <span class="ltr">«new code, new field»</span> — همون کد جدید)، وسط
+      <span class="ltr">«Record Store»</span> (زیرنویس: <span class="ltr">«shared database»</span>)، و سمت راست
+      <span class="ltr">«Service v2.1»</span> (زیرنویس: <span class="ltr">«old code still live»</span> — همون قدیمی که هنوز زنده‌ست).
+      زمان از بالا به پایین میره و سه نوار عنوان سمت چپ، سه پردهٔ داستان رو از هم جدا می‌کنن.
+    </div><div class="en">
+<p>The participants run left to right: <span class="ltr">Service v2.2</span>, labelled <span class="ltr">new code, new field</span>; <span class="ltr">Record Store</span>, labelled <span class="ltr">shared database</span>; and <span class="ltr">Service v2.1</span>, labelled <span class="ltr">old code still live</span>. Time runs downward through three bands. The shared store lets you see what happens when both service versions touch the same record.</p></div>
+    <div class="fa">
+      پردهٔ اول، <span class="ltr">«Rolling upgrade»</span>: فلش پررنگ <span class="ltr">«write record with new field»</span>
+      از v2.2 میره سمت Record Store. بعد فلش معمولی <span class="ltr">«read record»</span> از v2.1 میاد (یادت باشه وسط rolling upgrade
+      نود قدیمی هنوز داره سرویس میده) و جواب برمی‌گرده: <span class="ltr">«record incl. unknown field»</span> — یعنی رکورد با فیلد ناشناخته افتاده دست کد قدیمی.
+    </div><div class="en"><p>In <span class="ltr">Rolling upgrade</span>, follow <span class="ltr">write record with new field</span> from v2.2 to the store. The old v2.1 node then sends <span class="ltr">read record</span> and receives <span class="ltr">record incl. unknown field</span>. The new field is now in the old version's hands. Decoding it is only the first part of the test.</p></div>
+    <div class="fa">
+      پردهٔ دوم، <span class="ltr">«Unknown-field hazard»</span>: فلش پررنگ <span class="ltr">«update known fields, write back»</span>
+      از v2.1 میره سمت Store — و یادداشت زیر همون فلش میگه <span class="ltr">«decoded into a plain model object»</span>
+      (رکورد توی یه آبجکت ساده decode شده که فیلد ناشناخته رو نگه نمی‌داره). بعد v2.2 دوباره می‌خونه
+      (<span class="ltr">«read record again»</span>) و جواب تلخه:
+      <span class="ltr">«new field gone — data lost»</span> با یادداشت <span class="ltr">«unknown field was not preserved»</span>.
+      این همون گم‌شدن بی‌صدای شکل ۵-۱ـه.
+    </div><div class="en"><p>In <span class="ltr">Unknown-field hazard</span>, v2.1 sends <span class="ltr">update known fields, write back</span>. The note <span class="ltr">decoded into a plain model object</span> identifies the problem: its model kept only the fields it knew.</p><p>When v2.2 sends <span class="ltr">read record again</span>, it receives <span class="ltr">new field gone — data lost</span>, explained by <span class="ltr">unknown field was not preserved</span>. The old service changed a known field but also erased an unknown one.</p></div>
+    <div class="fa">
+      پردهٔ سوم، <span class="ltr">«Preserving unknown fields»</span>: فلش چین‌چین <span class="ltr">«write record with field tag 4»</span>
+      — یعنی رکورد با <b>شمارهٔ تگ فیلد</b> کد شده، نه با اسم. این‌بار کد قدیم رکورد رو round-trip می‌کنه
+      (<span class="ltr">«old code round-trips the record»</span>) و جواب خبر خوبه:
+      <span class="ltr">«field tag 4 still intact»</span>. فیلد سر جاشه.
+    </div><div class="en"><p>In <span class="ltr">Preserving unknown fields</span>, follow <span class="ltr">write record with field tag 4</span>. The format identifies that field by its <b>tag number</b>. On the <span class="ltr">old code round-trips the record</span> path, the old reader retains the unknown data. The result, <span class="ltr">field tag 4 still intact</span>, shows the round trip you need to verify. The tag helps identify the field; preservation also depends on the decoder and update path.</p></div>
+    <div class="fa">
+      درس شکل چیه؟ مشکل از «قدیمی بودن کد» نیست؛ مشکل از <b>قرارداد decoder</b>ـه. قالب‌های schemaدار
+      (مثل Protocol Buffers و Avro) به کد قدیم میگن: چیز ناشناخته رو نادیده بگیر ولی <b>بایت‌هاش رو دست‌نخورده</b> نگه دار. همین یه جمله نجاتت میده.
+    </div><div class="en"><p>Check the <b>decoder contract</b>, rather than assuming a schema guarantees preservation. Protobuf binary messages can retain unknown fields, but converting to JSON or copying only known fields can lose them. Avro resolution ignores fields absent from the reader's schema; it doesn't promise to carry their bytes through a rewrite.</p><p>Preserve the information explicitly or update only the intended fields. Test the complete read-modify-write path.</p><p class="small">See the <a href="https://protobuf.dev/programming-guides/proto3/#unknowns" target="_blank" rel="noopener">Protobuf unknown-field rules</a> and <a href="https://avro.apache.org/docs/1.12.0/specification/#schema-resolution" target="_blank" rel="noopener">Avro schema-resolution rules</a>.</p></div>
+  </div>
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-rolling" data-lab="rolling" data-chapter="5">
+<h3><span class="en">Add a field during a rolling upgrade</span><span class="fa">افزودن فیلد در حین rolling upgrade</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+
+<section id="s3">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۳</span><span class="en">3</span></span><span class="fa">قالب‌های کدگذاری</span><span class="en">Encoding formats</span></h2>
+
+  <div class="fa">
+<p>قالب تبادل یعنی: داده رو چطور بنویسی که خواننده هم بفهمه ساختارش چیه. انتخابت مستقیم می‌زنه به حجم، خوانایی، حرف زدن زبان‌های مختلف با هم، و اینکه بعداً بتونی عوضش کنی یا نه.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-3">
+<p class="example-title"><b>مثال فنی: مقایسهٔ قالب روی همان رکورد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن همون رکورد <code dir="ltr">user_id=17, active=true</code> رو می‌خوای با چند تا قالب بنویسی.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن JSON اسم فیلدها رو دونه‌دونه با خودش حمل می‌کنه؛ ولی قالب schemaدار می‌تونه به‌جاش شناسه یا جای فیلد رو بذاره.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه سیب با سیب مقایسه کن — همون داده، همون کتابخونه؛ باینری بودن به‌تنهایی نه یعنی کم‌حجم‌تر، نه یعنی تکامل بهتر.</p>
+</div>
+</div><div class="en"><p>Now compare three format families: language-native encodings, textual JSON/XML/CSV, and schema-driven binary formats such as Protocol Buffers and Avro. Keep the same questions for each: who can read it, how much space does it take, and what happens when a field changes?</p>
+<div class="callout" data-en-example="example-ch5-3">
+<p class="example-title"><b>Example: Compare the same record</b></p>
+<p><b>Setup:</b> The record to encode is <code dir="ltr">user_id=17, active=true</code>.</p>
+<p><b>Walk through it:</b> JSON carries the field names. A schema-driven format can identify fields through numbers or their schema-defined positions.</p>
+<p><b>What this tells you:</b> Compare the same data with stated encoders and settings. A binary representation alone doesn't establish a smaller record or safer evolution.</p>
+</div></div>
+
+  <h3 id="s3-1"><span class="fa">۳.۱ نمودار ۲ + روایت مدرس</span><span class="en">3.1 Diagram 2 — the encoding-format decision tree</span></h3>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۲ · Workflow — درخت تصمیم انتخاب قالب کدگذاری</span><span class="en">Diagram 2 · Workflow — the encoding-format decision tree</span></b>
+      <a class="open" href="diagrams/encoding-format-choice.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/encoding-format-choice.html" title="Decision workflow for choosing an encoding format" loading="lazy"></iframe>
+  </div>
+
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار ۲</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+      این نمودار رو این‌طوری بخون: چهار تا نوار افقی داری، از بالا به پایین:
+      <span class="ltr">«Decision»</span> (سؤال‌ها)، <span class="ltr">«Language-Native»</span> (همونی که پس‌زمینه‌ش فرق داره — استثناست)،
+      <span class="ltr">«Textual Formats»</span> و <span class="ltr">«Binary Schema-Driven»</span>.
+      بالا هم دو تا فاز داری: <span class="ltr">«Scope»</span> روی دو ستون اول،
+      و <span class="ltr">«Choose the format»</span> روی بقیه.
+    </div><div class="en">
+<p>The four lanes are <span class="ltr">Decision</span>, <span class="ltr">Language-Native</span>, <span class="ltr">Textual Formats</span> and <span class="ltr">Binary Schema-Driven</span>. The language-native lane is marked as the exception. Above them, <span class="ltr">Scope</span> covers the opening questions and <span class="ltr">Choose the format</span> covers the format choices. Begin with the data's lifetime and audience.</p></div>
+    <div class="fa">
+      از جعبهٔ <span class="ltr">«Record to Encode»</span> (زیرنویس: <span class="ltr">«object to bytes»</span>) شروع کن.
+      فلش پررنگ <span class="ltr">«encode once»</span> می‌بردت به سؤال اول:
+      <span class="ltr">«Transient + One Language?»</span> (زیرنویس: <span class="ltr">«in-process handoff only»</span>، برچسب <span class="ltr">decide</span>).
+    </div><div class="en"><p>Start at <span class="ltr">Record to Encode</span>, labelled <span class="ltr">object to bytes</span>. Follow <span class="ltr">encode once</span> to <span class="ltr">Transient + One Language?</span>, with <span class="ltr">in-process handoff only</span>. Is this short-lived data used by one language, or a contract that must survive beyond that setting?</p></div>
+    <div class="fa">
+      از هر سؤال دو تا فلش میاد بیرون. «بله» سؤال اول مستقیم میاد پایین به جعبهٔ
+      <span class="ltr">«Language-Native»</span> (زیرنویس: <span class="ltr">«Serializable / pickle»</span>، برچسب هشدار <span class="ltr">«compat risk»</span>).
+      «نه» میره راست به سؤال دوم: <span class="ltr">«Human-Readable?»</span>.
+      «بله» اون میره پایین به <span class="ltr">«JSON / XML / CSV»</span> (زیرنویس: <span class="ltr">«textual, schema optional»</span>،
+      برچسب <span class="ltr">«JSON Schema for validation»</span>) و «نه» میره راست به سؤال سوم:
+      <span class="ltr">«Schema-Driven Binary?»</span>.
+    </div><div class="en"><p>The first “yes” reaches <span class="ltr">Language-Native</span>, with <span class="ltr">Serializable / pickle</span> and the warning <span class="ltr">compat risk</span>. A “no” moves to <span class="ltr">Human-Readable?</span>. If readability matters, the “yes” path reaches <span class="ltr">JSON / XML / CSV</span>, labelled <span class="ltr">textual, schema optional</span> and <span class="ltr">JSON Schema for validation</span>. Otherwise, continue to <span class="ltr">Schema-Driven Binary?</span>.</p></div>
+    <div class="fa">
+      از سؤال سوم، فلش <span class="ltr">«tag-based»</span> میاد پایین و از چپ می‌رسه به <span class="ltr">«Protocol Buffers»</span>
+      (زیرنویس: <span class="ltr">«field tags in the data»</span>، برچسب <span class="ltr">«Thrift similar»</span>).
+      فلش پررنگ <span class="ltr">«name-based»</span> می‌پیچه راست و می‌رسه به <span class="ltr">«Avro»</span>
+      (زیرنویس: <span class="ltr">«writer and reader schemas»</span>، برچسب <span class="ltr">«no tag numbers»</span>).
+      هر دو داخل قاب <span class="ltr">«Defined evolution rules»</span> هستن — این جایزهٔ این مسیره.
+    </div><div class="en"><p>The <span class="ltr">tag-based</span> route reaches <span class="ltr">Protocol Buffers</span>, with <span class="ltr">field tags in the data</span> and <span class="ltr">Thrift similar</span>. The <span class="ltr">name-based</span> route reaches <span class="ltr">Avro</span>, with <span class="ltr">writer and reader schemas</span> and <span class="ltr">no tag numbers</span>. Both sit in <span class="ltr">Defined evolution rules</span>. The two formats get compact field identification in different ways, and their evolution rules differ too.</p></div>
+    <div class="fa">
+      درس شکل چیه؟ ترتیب سؤال‌ها مهمه. اول بپرس <b>عمر و مخاطب بایت‌ها</b> چیه (موقتی و تک‌زبونه؟)، بعد
+      <b>انسان‌خوان بودن</b>، آخرش <b>قواعد تکامل</b>. هر «بله» می‌ندازتت تو یه خانواده — جزئیاتش رو جلوتر می‌بینی.
+    </div><div class="en"><p>Use the questions in order: establish the bytes' <b>lifetime and readers</b>, decide whether <b>human readability</b> matters, then examine the <b>evolution rules</b>. A compact format still needs a contract that its readers can follow.</p></div>
+  </div>
+
+  <h3 id="s3-2"><span class="fa">۳.۲ قالب‌های ویژهٔ زبان</span><span class="en">3.2 Language-native formats</span></h3>
+<div class="fa">
+<p>قالب‌های مخصوص زبان کارت رو راحت می‌کنن: شیء همون زبان رو تند ذخیره می‌کنی. ولی وقتی پای زبون دیگه یا نسخهٔ جدید وسط باشه، قاطی می‌کنی. تازه بعضی‌هاشون برای ورودی مشکوک خطرناکن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-4">
+<p class="example-title"><b>مثال فنی: نام کلاس، قرارداد پایدار نیست</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن فایل ذخیره‌شده‌ات به کلاس <code dir="ltr">OldUser</code> نسخهٔ قبلی چسبیده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا نسخهٔ جدید اون کلاس رو پاک کرده یا زبون عوض شده؛ decoder مخصوص اون زبون ممکنه اصلاً نتونه شیء رو بسازه و بترکه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه داده از کد بیشتر عمر می‌کنه؛ برای تبادل schema مستقل می‌خوای و ورودی مطمئن.</p>
+</div>
+</div>
+
+  <div class="fa">
+<ul>    <li>تقریباً همهٔ زبان‌ها کدگذاری داخلی دارن: <span class="ltr">java.io.Serializable</span> تو Java، <span class="ltr">pickle</span> تو Python، <span class="ltr">Marshal</span> تو Ruby و چیزایی مثل <span class="ltr">Kryo</span>. خوبیشون؟ با دو خط کد object رو ذخیره و برمی‌گردونی.</li>
+    <li>ولی چهار تا مشکل اساسی دارن:</li>
+    <li><b>قفل زبانی:</b> به یه زبان چسبیدی؛ خوندن داده با زبون دیگه سخته و وصل شدن به سازمان دیگه عملاً نمی‌شه.</li>
+    <li><b>امنیت:</b> decoder برای ساختن object باید هر classای رو instantiate کنه — مهاجم بایت دلخواه بفرسته، کارت ساخته‌ست: می‌رسه به اجرای کد دلخواه (RCE).</li>
+    <li><b>نسخه‌بندی فرعی:</b> اینا برای «سریع و راحت» ساخته شدن؛ سازگاری forward/backward براشون مهم نیست.</li>
+    <li><b>کارایی فرعی:</b> serialization داخلی Java معروفه به کندی و بادکردگی.</li>
+    <li>حرف آخر: جز برای کار خیلی موقتی، سراغ کدگذاری داخلی زبان نرو.</li>
+  </ul></div><div class="en"><ul><li>Language-native tools include Java's <span class="ltr">java.io.Serializable</span>, Python's <span class="ltr">pickle</span>, Ruby's <span class="ltr">Marshal</span> and libraries such as <span class="ltr">Kryo</span>. They make storing and rebuilding language objects convenient.</li><li>Before using that convenience as a lasting data contract, check four costs:</li><li><b>Language lock-in:</b> readers depend on the language and often its classes. Cross-language or cross-organization exchange becomes difficult.</li><li><b>Security:</b> rebuilding objects from untrusted bytes can instantiate unexpected classes and enable remote code execution (RCE).</li><li><b>Versioning:</b> convenience doesn't establish backward or forward compatibility when classes change.</li><li><b>Performance:</b> Java's built-in serialization is the chapter's example of a verbose, slow representation.</li><li>Keep language-internal formats for tightly controlled, transient uses. They aren't the chapter's choice for long-lived exchange or untrusted input.</li></ul>
+<div class="callout" data-en-example="example-ch5-4">
+<p class="example-title"><b>Example: A class name is a dependency</b></p>
+<p><b>Setup:</b> A stored file depends on the old <code dir="ltr">OldUser</code> class.</p>
+<p><b>Walk through it:</b> A new version removes the class, or another language needs the file. The native decoder may no longer be able to rebuild the object.</p>
+<p><b>What this tells you:</b> Data can outlive its original code. Use an independent exchange schema for that lifetime, and don't pass untrusted input to unsafe object decoders.</p>
+</div></div>
+
+  <h3 id="s3-3"><span class="fa">۳.۳ JSON، XML، CSV و JSON Schema</span><span class="en">3.3 JSON, XML, CSV and JSON Schema</span></h3>
+  <div class="fa">
+<p>JSON و XML اسم فیلد رو با خودشون دارن؛ CSV فقط به درد جدول ساده می‌خوره و ریزه‌کاری‌هاش رو باید با هم توافق کنی. JSON Schema هم می‌تونه بگه type فیلد چیه و اجباریه یا نه.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-5">
+<p class="example-title"><b>مثال فنی: شناسهٔ بزرگ در JSON</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن شناسهٔ <code dir="ltr">9007199254740993</code> به‌صورت JSON number می‌رسه دست JavaScript.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> نگران نشو اگه دیدی تبدیلش به <code dir="ltr">Number</code> گرد شد به <code dir="ltr">9007199254740992</code>؛ اگه شناسه رو رشته‌ای قرارداد کنی رقم‌هاش سر جاش می‌مونه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه JSON قول دقت به همه نمی‌ده؛ نوع فیلد رو دو طرف شفاف قرارداد کن.</p>
+</div>
+</div><div class="en"><p><b>JSON</b>, <b>XML</b> and <b>CSV</b> work across languages and are readable as text. CSV represents tables rather than nested objects. These formats still need agreement about types, escaping and how readers handle change:</p></div>
+  <div class="fa">
+<ul>    <li><b>XML</b> معمولاً حرفش اینه: طولانی و زیادی پیچیده‌ست.</li>
+    <li><b>ابهام عددها:</b> تو XML و CSV اصلاً نمی‌فهمی این «123» عدده یا رشته (مگر با schema بیرونی). JSON رشته و عدد رو جدا می‌کنه ولی integer و floating-point رو نه، دقت هم معلوم نیست. عدد بزرگ‌تر از <span class="ltr">2^53</span> تو IEEE 754 دقیق نمی‌مونه؛ مثلاً X شناسهٔ ۶۴بیتی هر post رو هم عدد JSON میده هم رشتهٔ متنی، که JavaScript قاطی نکنه.</li>
+    <li><b>رشتهٔ باینری ندارن:</b> JSON/XML فقط Unicode (متن انسان‌خوان) می‌فهمن، نه بایت خام. راه رایج Base64 ـه که کار رو راه می‌ندازه ولی حجم رو حدود یک‌سوم باد می‌کنه.</li>
+    <li><b>XML Schema و JSON Schema</b> قوی‌ان و برای همین پیچیده‌ان؛ اگه ازشون استفاده نکنی باید منطق encode/decode رو hardcode کنی.</li>
+    <li><b>CSV اصلاً schema نداره</b>؛ معنی هر سطر و ستون با خودته و escape کردن ویرگول و خط جدید هم گنگه.</li>
+    <li>با همهٔ این‌ها، برای <b>تبادل بین سازمان‌ها</b> همینا «به‌اندازهٔ کافی خوب»‌ن: تا وقتی دو طرف روی قالب توافق دارن، خوشگلی و سرعت حرف دومه.</li>
+  </ul></div><div class="en"><ul><li><b>XML</b> can be verbose and complex.</li><li><b>Numbers:</b> XML and CSV text needs an external contract to distinguish a number from a numeric string. JSON distinguishes strings and numbers but doesn't settle every reader's numeric representation. IEEE 754 doubles can't represent every integer beyond <span class="ltr">2^53</span>. The book's X example carries each 64-bit post ID both as a JSON number and a string so JavaScript readers can use the exact digits.</li><li><b>Binary data:</b> JSON/XML text doesn't directly carry arbitrary bytes. Base64 represents them as text, adding about one-third to the payload size.</li><li><b>XML Schema and JSON Schema</b> express detailed validation rules, which adds complexity. Without them, application code still has to define and check its expectations.</li><li><b>CSV</b> doesn't embed a schema. Agree on column meanings and the rules for commas, quotes and newlines.</li><li>For <b>cross-organization exchange</b>, a clearly agreed format can matter more than compactness. Readable text remains useful when both sides follow the contract.</li></ul>
+<div class="callout" data-en-example="example-ch5-5">
+<p class="example-title"><b>Example: A large JSON identifier</b></p>
+<p><b>Setup:</b> The identifier <code dir="ltr">9007199254740993</code> reaches JavaScript as a JSON number.</p>
+<p><b>Walk through it:</b> Converting it to <code dir="ltr">Number</code> rounds it to <code dir="ltr">9007199254740992</code>. An agreed string representation retains the original digits.</p>
+<p><b>What this tells you:</b> Readers don't all provide the same numeric precision. Choose the field's representation at both ends of the contract.</p>
+</div></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">JSON Schema در عمل</span><span class="en">JSON Schema in practice</span></div>
+    <div class="fa">
+      JSON Schema امروز همه‌جا هست: تو OpenAPI (سرویس‌های وب)، registryهایی مثل <span class="ltr">Confluent Schema Registry</span> و
+      <span class="ltr">Apicurio</span>، و دیتابیس‌ها (افزونهٔ <span class="ltr">pg_jsonschema</span> تو PostgreSQL و
+      <span class="ltr">$jsonSchema</span> تو MongoDB). به‌جز typeهای پایه (string، number، integer، object،
+      array، boolean، null) قانون اعتبارسنجی هم داره (مثلاً port بین ۱ تا ۶۵۵۳۵).
+    </div><div class="en"><p>JSON Schema appears in OpenAPI, registries such as <span class="ltr">Confluent Schema Registry</span> and <span class="ltr">Apicurio</span>, and database tools such as PostgreSQL's <span class="ltr">pg_jsonschema</span> and MongoDB's <span class="ltr">$jsonSchema</span>. It describes string, number, integer, object, array, boolean and null values, plus constraints such as a port between 1 and 65535.</p></div>
+    <div class="fa">
+      نکتهٔ ظریفش: <b>content model باز</b> در برابر <b>بسته</b>. باز (که پیش‌فرضش <code>additionalProperties: true</code> ـه)
+      هر فیلد تعریف‌نشده‌ای رو قبول می‌کنه؛ یعنی JSON Schema بیشتر میگه چی <b>ممنوعه</b> تا اینکه بگه چی آزاده.
+      مثال کتاب برای نقشهٔ «کلید عددی → مقدار رشته‌ای»:
+    </div><div class="en"><p>Check whether the content model is <b>open or closed</b>. The default <code>additionalProperties: true</code> permits fields the schema hasn't otherwise constrained. A closed model can reject them. Adding a field is therefore compatible only if the reader's rules accept it. The book's next example permits numeric-looking keys with string values:</p></div>
+<pre>{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "patternProperties": {
+    "^[0-9]+$": { "type": "string" }
+  },
+  "additionalProperties": false
+}</pre>
+    <div class="fa">
+      JSON Schema شرط <code>if/else</code>، type نام‌دار و ارجاع به schemaهای راه دور هم بلده —
+      قویه، ولی تکامل سازگار باهاش کار سختیه. XML Schema هم همین درد رو داره.
+    </div><div class="en"><p>JSON Schema also supports conditions such as <code>if/else</code>, named definitions and references to remote schemas. More expressive validation gives you more rules to check during evolution. XML Schema needs the same care: a field added by a writer can still violate an old reader's constraints.</p></div>
+  </div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">باینری‌های «JSON» فقط نصفِ راه‌اند</span><span class="en">“JSON” binaries are only half the road</span></div>
+    <div class="fa">
+      چیزایی مثل <span class="ltr">MessagePack</span>، <span class="ltr">CBOR</span> و <span class="ltr">BSON</span> همون مدل JSON رو
+      باینری می‌کنن (گاهی با چند type اضافه مثل رشتهٔ باینری). ولی چون schema ندارن، هنوز <b>اسم همهٔ فیلدها</b> تو بایت‌هاست.
+      مثال کتاب: رکورد سه‌فیلدی <code>{"userName": "Martin", "favoriteNumber": 1337, "interests": [...]}</code>
+      با MessagePack میشه <b>۶۶ بایت</b> در برابر <b>۸۱ بایت</b> JSON متنی بدون فاصله — یه ذره صرفه‌جویی به قیمت از دست دادن انسان‌خوانی.
+      همین رکورد رو جلوتر با Protocol Buffers (۳۳ بایت) و Avro (۳۲ بایت) می‌بینی.
+    </div><div class="en"><p><span class="ltr">MessagePack</span>, <span class="ltr">CBOR</span> and <span class="ltr">BSON</span> provide binary representations close to the JSON model, sometimes with extra types such as byte strings. In an ordinary map representation, <b>field names still travel with each record</b>.</p><p>The chapter's example, <code>{"userName": "Martin", "favoriteNumber": 1337, "interests": [...]}</code>, takes <b>66 bytes</b> in MessagePack versus <b>81 bytes</b> in compact textual JSON. That's one record, rather than a universal saving. The same example uses 33 bytes in Protocol Buffers and 32 in Avro. The schema changes what metadata each record needs to carry.</p></div>
+  </div>
+
+  <h3 id="s3-4"><span class="fa">۳.۴ Protocol Buffers</span><span class="en">3.4 Protocol Buffers</span></h3>
+  <div class="fa">
+<p>تو Protocol Buffers هر فیلد یه شماره داره و همین شماره بخشی از هویتشه رو سیم. اسم عوض کردن با دوباره دادنِ شمارهٔ یه فیلد حذف‌شده یکی نیست.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-6">
+<p class="example-title"><b>مثال فنی: Tag هویت فیلد است</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن تو schema پیامت داری <code dir="ltr">string name = 1</code>، بعد اومدی <code dir="ltr">string email = 2</code> رو اضافه کردی.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> یادت باشه شمارهٔ ۱ همیشه مال name می‌مونه؛ اگه email رو حذف کردی، شمارهٔ ۲ رو نده به یه معنای دیگه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> اسم عوض کردن با هویت wire فرق داره؛ reuse شماره یعنی دادهٔ قدیمی رو با معنای اشتباه می‌خونی — تهش می‌ترکه.</p>
+</div>
+</div><div class="en"><p><b>Protocol Buffers</b>, or protobuf, is Google's binary encoding system. <span class="ltr">Apache Thrift</span>, originally from Facebook, uses a similar approach. Define the fields and their numbers in an <b>interface definition language (IDL)</b> before encoding the message:</p>
+<div class="callout" data-en-example="example-ch5-6">
+<p class="example-title"><b>Example: A tag is the field’s wire identity</b></p>
+<p><b>Setup:</b> A message schema contains <code dir="ltr">string name = 1</code>, then adds <code dir="ltr">string email = 2</code>.</p>
+<p><b>Walk through it:</b> Number 1 continues to identify name. If email is removed, don't assign its number 2 to a different meaning.</p>
+<p><b>What this tells you:</b> A source-level name and binary wire identity are different. Reusing a number can make retained data look like another field.</p>
+</div></div>
+<pre>syntax = "proto3";
+
+message Person {
+  string user_name = 1;
+  int64 favorite_number = 2;
+  repeated string interests = 3;
+}</pre>
+  <div class="fa">
+<ul>    <li>ابزار codegen از این schema تو زبان‌های مختلف class می‌سازه؛ کدت هم همون کد تولیدشده رو صدا می‌زنه. زبون schema خیلی ساده‌تر از JSON Schema ـه: فقط فیلد و type، بدون قانون اعتبارسنجی عجیب.</li>
+    <li>همون رکورد مثال فقط <b>۳۳ بایت</b> میشه. برخلاف MessagePack، <b>اسم فیلدها تو داده نیست</b>؛ به‌جاش <b>شمارهٔ تگ (tag)</b> میاد: همون ۱ و ۲ و ۳ که تو schema دیدی — یه اسم مستعار جمع‌وجور برای فیلد.</li>
+    <li>شمارهٔ فیلد و نوع سیمی (wire type) برای شماره‌های ۱ تا ۱۵ تو <b>یه بایت</b> جا می‌شن؛ شماره‌های بزرگ‌تر به دو بایت یا بیشتر نیاز دارن. عدد‌ها <b>طول‌متغیر (varint)</b> ـن: ۱۳۷۱ تو دو بایت (بیت بالایی هر بایت یعنی «باز ادامه داره»). عدد‌های <span class="ltr">−64..63</span> تو یه بایت و <span class="ltr">−8192..8191</span> تو دو بایت جا می‌شن — این بازه‌ها با <b>ZigZag</b> (مثل sint در protobuf) درستن؛ int معمولی منفی‌ها رو جور دیگه کد می‌کنه.</li>
+    <li>لیست صریح نداره؛ <code>repeated</code> میگه فیلد چندمقداریه و تو بایت‌ها تکرار همون تگ یعنی آیتم‌ها.</li>
+  </ul></div><div class="en"><ul><li>A code generator turns the schema into classes for different languages. The schema describes fields and types; separate application validation handles more detailed rules.</li><li>The example record takes <b>33 bytes</b>. It carries <b>tag numbers</b> 1, 2 and 3 instead of field names. The schema maps those numbers back to meanings.</li><li>Field numbers 1–15 and their wire type fit in <b>one byte</b>; larger field numbers need more bytes. <b>Varints</b> use more bytes for larger values; 1337 takes two. A byte's top bit indicates whether another byte follows. The signed ranges <span class="ltr">−64..63</span> in one byte and <span class="ltr">−8192..8191</span> in two apply with <b>ZigZag</b> encoding, as used by protobuf's signed sint types; ordinary int types handle negative values differently.</li><li>A <code>repeated</code> field holds multiple values. The wire representation can repeat its tag for items; numeric values can also use packed encoding.</li></ul><p class="small">See the <a href="https://protobuf.dev/programming-guides/encoding/" target="_blank" rel="noopener">Protobuf wire-format guide</a> for varints and signed integers.</p></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">قواعد تکامل schema در protobuf</span><span class="en">Schema-evolution rules in protobuf</span></div>
+    <div class="fa">
+<ul>      <li>رکورد کدشده فقط چسبوندن فیلدهای کدشده‌ست؛ فیلدی که set نشده اصلاً نوشته نمیشه. پس <b>تگ‌ها معنی داده رو می‌سازن</b>.</li>
+      <li><b>اسم فیلد رو راحت عوض کن</b> (اسم تو داده نیست)؛ ولی <b>تگ رو دست نزن</b> — همهٔ داده‌های موجود می‌ترکه.</li>
+      <li><b>فیلد جدید با تگ تازه</b> = forward compatible: کد قدیمی تگ ناشناس رو نادیده می‌گیره و (اگه درست پیاده شده باشه) بایت‌هاش رو نگه می‌داره. backward هم اوکیه چون دادهٔ قدیمی برای فیلد تازه مقدار پیش‌فرض می‌گیره.</li>
+      <li><b>حذف فیلد</b> آینهٔ اضافه کردنه: تگ قدیمی رو هیچ‌وقت دوباره استفاده نکن (هنوز داده با اون تگ نوشته شده)؛ می‌تونی تگ‌های بازنشسته رو تو schema <b>reserve</b> کنی.</li>
+      <li><b>عوض کردن type فیلد</b> برای بعضی typeها میشه ولی خطر truncation داره: ۳۲بیتی ← ۶۴بیتی برای کد جدید راحته، ولی کد قدیمی مقدار ۶۴بیتی رو می‌ریزه تو متغیر ۳۲بیتی و می‌بُره.</li>
+    </ul></div><div class="en"><ul><li>A record combines encoded fields. An unset field can be absent from the bytes. The <b>tag identifies the field on the binary wire</b>.</li><li><b>Keep existing tag numbers stable.</b> Renaming a source-level field doesn't change that binary identity; other representations or application users of the name still need checking.</li><li><b>Add a new field with a fresh tag.</b> Old binary readers can skip it; check that the round-trip path retains it when needed. New readers must handle its absence in old messages through the applicable default or presence rules.</li><li><b>Remove without reusing.</b> Old messages can still contain the retired tag. Mark retired numbers, and names where appropriate, as <b>reserved</b>.</li><li><b>Check type changes.</b> Some are wire-compatible but can lose values. A 32-bit to 64-bit change lets new code read the old range; old code reading a larger new value may truncate it. Parsing successfully doesn't establish the same meaning.</li></ul></div>
+  </div>
+
+  <h3 id="s3-5"><span class="fa">۳.۵ Avro + نمودار ۳</span><span class="en">3.5 Avro + Diagram 3</span></h3>
+  <div class="fa">
+<p>تو Avro موقع خوندن، schema نویسنده و خواننده میان کنار هم تا داده معنی بشه. اسم فیلدها، قواعد سازگاری و مقدار پیش‌فرض، موقع تغییر ساختار حرف اول رو می‌زنن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-7">
+<p class="example-title"><b>مثال فنی: Resolution در Avro</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن writer فقط <code dir="ltr">name</code> داره، reader جدید اومده یه فیلد <code dir="ltr">country</code> با default مساوی <code dir="ltr">IR</code> اضافه کرده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا وقتی رکورد قدیمی رو می‌خونی، reader مقدار گمشدهٔ country رو از default برمی‌داره.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه default فقط جای خالی writer رو پر می‌کنه؛ به‌جای نوشتن اجباری تو schema نویسنده نمی‌شینه.</p>
+</div>
+</div><div class="en"><p><b>Apache Avro</b> began in 2009 as part of the Hadoop ecosystem. It offers <span class="ltr">Avro IDL</span> for human-written schemas and a JSON schema representation for tools. Its compact records use a different strategy from protobuf:</p>
+<div class="callout" data-en-example="example-ch5-7">
+<p class="example-title"><b>Example: Resolving an older Avro record</b></p>
+<p><b>Setup:</b> The writer has only <code dir="ltr">name</code>. A new reader adds <code dir="ltr">country</code>, with default <code dir="ltr">IR</code>.</p>
+<p><b>Walk through it:</b> When it reads the old record, the reader fills the missing country from its default.</p>
+<p><b>What this tells you:</b> A default fills a gap between writer and reader schemas. It doesn't make fields optional when encoding against the writer's schema.</p>
+</div></div>
+<pre>record Person {
+  string userName;
+  union { null, long } favoriteNumber = null;
+  array&lt;string&gt; interests;
+}</pre>
+  <div class="fa">
+<ul>    <li>اینجا هیچ tagای در کار نیست. همون رکورد فقط <b>۳۲ بایت</b> میشه — جمع‌وجورترین همه. تو بایت‌ها نه اسم فیلد هست نه type؛ فقط مقدارهای چسبیده به هم (رشته = طول + بایت‌های UTF-8). درست decode کردن فقط با <b>دقیقاً همون schemaای که باهاش نوشتی</b> ممکنه.</li>
+    <li>پس موقع خوندن با <b>دو تا schema</b> کار داری: <b>writer's schema</b> (همونی که موقع نوشتن بوده) و <b>reader's schema</b> (همونی که کد فعلی می‌خواد). Avro با مقایسهٔ این دو تا، داده رو از دید writer به دید reader ترجمه می‌کنه.</li>
+  </ul></div><div class="en"><ul><li>The example uses <b>32 bytes</b>. Fields aren't identified by tag numbers or names in the record; values follow the writer's schema order. A string, for example, carries a length and UTF-8 bytes. You need the <b>writer's schema</b> to interpret that sequence correctly.</li><li>The reader also has its own <b>reader's schema</b>, describing what the current code expects. Avro resolves between the two. Decoding the stored bytes and presenting the reader's expected fields are connected but distinct jobs.</li></ul></div>
+
+  <h4><span class="fa">قواعد resolution (فرمولِ شکل ۵-۶ کتاب)</span><span class="en">Resolution rules (the book’s Figure 5-6 formula)</span></h4>
+<div class="fa"><p>خواننده باید داده‌ای که با schema قبلی نوشته شده رو با قواعد سازگاری به schema خودش نگاشت کنه؛ مقدار پیش‌فرض برای فیلد غایب به کار میاد.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-8">
+<p class="example-title"><b>مثال فنی: فیلد اضافی و فیلد غایب</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن writer فیلدهای <code dir="ltr">name, age</code> رو داره ولی reader فقط <code dir="ltr">name, country</code> می‌خواد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن age به کار reader نمیاد پس می‌ره کنار؛ ولی country باید default معتبر داشته باشه وگرنه resolution می‌ترکه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> «نسخه‌ها فرق دارن» همیشه حل‌شدنی نیست؛ این قواعد schemaست که می‌گه خوندن آزاده یا نه.</p>
+</div></div>
+
+  <div class="fa">
+<ul>    <li>فیلدها <b>با اسم</b> جفت میشن؛ ترتیبشون مهم نیست.</li>
+    <li>فیلد تو writer هست ولی تو reader نه ← <b>می‌ره کنار</b>.</li>
+    <li>فیلدی که reader می‌خواد ولی writer ننوشته ← با <b>مقدار پیش‌فرض reader</b> پر میشه.</li>
+    <li>افزودن فیلد به reader's schema برای خواندن رکورد‌های قدیمی <b>default سمت reader</b> می‌خواد؛ بدون اون backward می‌ترکه. حذف فیلد از writer هم فقط وقتی امنه که هر reader قدیمی که هنوز انتظارش رو داره، default داشته باشه؛ وگرنه forward می‌شکنه. هر جهت رو جدا چک کن.</li>
+    <li>تو Avro، <span class="ltr">null</span> پیش‌فرض همه‌چیز نیست: برای nullable باید <code>union { null, ... }</code> بنویسی و فقط وقتی می‌تونی default رو null بذاری که null شاخهٔ اول union باشه.</li>
+    <li><b>عوض کردن اسم فیلد</b> با <b>alias</b> تو reader's schema میشه → backward هست ولی <b>forward نیست</b>. اضافه کردن شاخه به union هم فقط backward ـه.</li>
+  </ul></div><div class="en"><ul><li>Match record fields <b>by name</b>, rather than requiring the reader to declare the same field order.</li><li>If the writer has a field the reader doesn't want, resolution <b>ignores</b> it.</li><li>If the reader expects a field the writer didn't write, use the <b>reader's default</b>. Without a matching field or valid default, resolution fails.</li><li>Adding a reader field needs a default for reading older records. Removing a writer field needs a default in any old reader that still expects it. Check each direction.</li><li><span class="ltr">null</span> isn't an automatic default or an allowed value for every field. Declare nullability with a union such as <code>union { null, ... }</code>. Its default must match an allowed union branch. The examples here put null first and use a null default.</li><li>A reader-side <b>alias</b> can map an old writer name to a new reader name, helping backward compatibility. It doesn't teach an old reader the new name. Likewise, a new union branch accepted by a new reader may not be accepted by an old one.</li></ul>
+<div class="callout" data-en-example="example-ch5-8">
+<p class="example-title"><b>Example: Extra writer field, missing reader field</b></p>
+<p><b>Setup:</b> The writer has <code dir="ltr">name, age</code>; the reader expects <code dir="ltr">name, country</code>.</p>
+<p><b>Walk through it:</b> Resolution ignores age because the reader doesn't request it. Country needs a valid reader default; without one, resolution fails.</p>
+<p><b>What this tells you:</b> Different schema versions aren't automatically compatible. Check the rules for each field the reader needs.</p>
+</div></div>
+
+  <h4><span class="fa">اما writer's schema را از کجا بیاوریم؟</span><span class="en">But where do we get the writer’s schema?</span></h4>
+<div class="fa"><p>برای درست فهمیدن داده باید schema نویسنده دم دست باشه؛ یا تو خود فایله یا با یه شناسه تو schema registry معرفیش می‌کنی.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-9">
+<p class="example-title"><b>مثال فنی: پیدا کردن schema نویسنده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن پیام Avro یه شناسهٔ schema مساوی <code dir="ltr">23</code> داره به‌علاوه بایت‌های رکورد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا مصرف‌کننده می‌ره schema شماره ۲۳ رو از registry برمی‌داره و می‌ذاره کنار reader schema جلوی decoder.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه فقط reader schema کافی نیست؛ شناسه رو نگه دار و schemaهای قدیمی رو دور ننداز.</p>
+</div></div>
+
+  <div class="fa">
+    <table><thead><tr><th>زمینه</th><th>راه‌حل</th><th>نمونه</th></tr></thead>
+    <tbody>
+      <tr><td><b>فایلِ بزرگِ پر از رکورد</b></td><td>schema یک‌بار در ابتدای فایل نوشته می‌شود (object container files)</td><td>dumpهای داده، فایل‌های Avro</td></tr>
+      <tr><td><b>پایگاه داده با رکوردهای تک‌تک</b></td><td>شمارهٔ نسخه در ابتدای هر رکورد + فهرستِ schemaها در پایگاه داده</td><td><span class="ltr">Confluent Schema Registry</span> برای Kafka، <span class="ltr">LinkedIn Espresso</span></td></tr>
+      <tr><td><b>ارتباطِ شبکه‌ای</b></td><td>مذاکرهٔ نسخهٔ schema هنگام باز شدنِ connection و استفاده تا پایانِ عمر آن</td><td>پروتکلِ Avro RPC</td></tr>
+    </tbody></table>
+  </div><div class="en"><table><thead><tr><th>Context</th><th>Fix</th><th>Example</th></tr></thead><tbody>
+<tr><td><b>A file of many records</b></td><td>Store the writer's schema once in the object container file header</td><td>Data dumps and Avro files</td></tr>
+<tr><td><b>Individual records</b></td><td>Carry a schema-version ID and retain the schema it identifies</td><td><span class="ltr">Confluent Schema Registry</span> for Kafka; <span class="ltr">LinkedIn Espresso</span></td></tr>
+<tr><td><b>Network connection</b></td><td>Negotiate the schema when the connection opens</td><td>Avro RPC</td></tr>
+</tbody></table>
+<div class="callout" data-en-example="example-ch5-9">
+<p class="example-title"><b>Example: Finding the writer schema</b></p>
+<p><b>Setup:</b> An Avro message carries schema identifier <code dir="ltr">23</code> alongside its record bytes.</p>
+<p><b>Walk through it:</b> The consumer fetches that schema from the registry and supplies it together with its reader schema to the decoder.</p>
+<p><b>What this tells you:</b> The reader schema alone doesn't describe the written bytes. Retain old schema definitions and the identifiers that reference them.</p>
+</div></div>
+  <div class="fa">
+    نگه داشتن یه «دیتابیس نسخه‌های schema» به هر حال به کارت میاد: هم documentation ـه و هم می‌تونی سازگاری هر تغییر رو
+    <b>قبل از deploy</b> چک کنی. شمارهٔ نسخه هم می‌تونه عدد افزایشی باشه هم hash خود schema.
+  </div><div class="en"><p>A schema-version registry gives readers the definitions they need and documents the stored formats. It also lets you check compatibility <b>before deployment</b>. The identifier might be an increasing version number or a hash of the schema. Keep the old definitions available as long as retained data needs them.</p></div>
+
+  <h3 id="s3-5-1"><span class="fa">نمودار ۳ + روایت مدرس</span><span class="en">Diagram 3 + teacher narration</span></h3>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۳ · Dataflow — حل اختلاف اسکیما با writer's و reader's schema</span><span class="en">Diagram 3 · Dataflow — resolving schemas with writer’s and reader’s schemas</span></b>
+      <a class="open" href="diagrams/schema-resolution.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/schema-resolution.html" title="Schema resolution between writer's and reader's schemas" loading="lazy"></iframe>
+  </div>
+
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار ۳</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+      چهار تا ستون داری، از چپ به راست: <span class="ltr">«Write Side»</span>،
+      <span class="ltr">«Encoded Bytes»</span>، <span class="ltr">«Read Side»</span> و <span class="ltr">«Resolution»</span>.
+      نوار بالا جریان اصلیه و نوار پایین «پشت صحنهٔ schema».
+    </div><div class="en">
+<p>The columns are <span class="ltr">Write Side</span>, <span class="ltr">Encoded Bytes</span>, <span class="ltr">Read Side</span> and <span class="ltr">Resolution</span>. The upper lane follows the record. The lower lane supplies the schemas needed to interpret it. Follow both; the bytes alone don't identify the fields.</p></div>
+    <div class="fa">
+      نوار بالا رو دنبال کن: <span class="ltr">«Writer App»</span> (زیرنویس: <span class="ltr">«compiled with schema»</span>، برچسب
+      <span class="ltr">«writer's schema»</span>) با فلش پررنگ <span class="ltr">«encode values in schema order»</span> میره به
+      <span class="ltr">«Encoded Record»</span> (زیرنویس: <span class="ltr">«values only, no names»</span>، برچسب <span class="ltr">«32 bytes»</span>) —
+      ببین هیچ اسمی تو بایت‌ها نیست. از اون فلش پررنگ <span class="ltr">«bytes + version number»</span> می‌رسه به
+      <span class="ltr">«Reader App»</span> (زیرنویس: <span class="ltr">«uses two schemas»</span>).
+    </div><div class="en"><p>In the top lane, <span class="ltr">Writer App</span> has <span class="ltr">compiled with schema</span> and <span class="ltr">writer’s schema</span>. Follow <span class="ltr">encode values in schema order</span> to <span class="ltr">Encoded Record</span>, labelled <span class="ltr">values only, no names</span> and <span class="ltr">32 bytes</span>. The record carries values rather than their names.</p><p>The <span class="ltr">bytes + version number</span> arrow reaches <span class="ltr">Reader App</span>, labelled <span class="ltr">uses two schemas</span>. That version identifier is how this path finds the schema that originally defined the bytes.</p></div>
+    <div class="fa">
+      نوار پایین سه تا جعبهٔ کمکی داره. از <span class="ltr">«Writer's Schema»</span> (زیرنویس: <span class="ltr">«fields in write order»</span>،
+      برچسب <span class="ltr">«defaults declared»</span>) دو تا فلش چین‌چین میاد: یکی میره بالا به Writer App با برچسب
+      <span class="ltr">«writer's schema»</span> (قرارداد compile-time) و یکی میره راست به <span class="ltr">«Schema Registry»</span>
+      با برچسب <span class="ltr">«register schema version»</span>. از Registry هم فلش چین‌چین <span class="ltr">«fetch writer's schema»</span>
+      میره بالا به Reader App — همون ترفند «شمارهٔ نسخه ← schema» که تو جدول بالا دیدی.
+    </div><div class="en"><p>Below, <span class="ltr">Writer’s Schema</span> has <span class="ltr">fields in write order</span> and <span class="ltr">defaults declared</span>. Its <span class="ltr">writer’s schema</span> arrow supplies the writer's contract, while <span class="ltr">Schema Registry</span> receives <span class="ltr">register schema version</span>.</p><p>The <span class="ltr">fetch writer’s schema</span> route goes back up to the reader. The registry maps the record's version to its writer schema. Retaining the record without retaining that definition would leave the reader missing essential information.</p></div>
+    <div class="fa">
+      جعبهٔ سوم پایین <span class="ltr">«Reader's Schema»</span> ـه (زیرنویس: <span class="ltr">«fields code expects»</span>، برچسب
+      <span class="ltr">«may differ»</span>) که با فلش چین‌چین <span class="ltr">«reader's schema»</span> میره به Reader App.
+      بعد Reader App با فلش پررنگ <span class="ltr">«two schemas to resolve»</span> میره به <span class="ltr">«Schema Resolution»</span>
+      (زیرنویس: <span class="ltr">«match by field name»</span>، برچسب <span class="ltr">«Avro spec rules»</span>) و از اون فلش
+      <span class="ltr">«translate to reader's schema»</span> به <span class="ltr">«Decoded Record»</span>
+      (زیرنویس: <span class="ltr">«defaults filled in»</span>، برچسب <span class="ltr">«extras ignored»</span>).
+    </div><div class="en"><p><span class="ltr">Reader’s Schema</span>, labelled <span class="ltr">fields code expects</span> and <span class="ltr">may differ</span>, supplies the <span class="ltr">reader’s schema</span> path. It states what the current reader expects.</p><p>Follow <span class="ltr">two schemas to resolve</span> to <span class="ltr">Schema Resolution</span>, with <span class="ltr">match by field name</span> and <span class="ltr">Avro spec rules</span>. Then <span class="ltr">translate to reader’s schema</span> reaches <span class="ltr">Decoded Record</span>, labelled <span class="ltr">defaults filled in</span> and <span class="ltr">extras ignored</span>. Missing reader fields get valid defaults; extra writer fields are ignored during resolution.</p></div>
+    <div class="fa">
+      درس شکل: خوندن داده تو Avro یعنی <b>ترجمه بین دو تا schema</b>، نه فقط decode کردن بایت‌ها. writer's schema رو یا خود فایل
+      داره، یا registry با شمارهٔ نسخه میده؛ reader's schema هم همونیه که کد امروز تو می‌خواد.
+      و دو قانون طلایی resolution تو برچسب آخر خلاصه شده: <b>extras ignored</b> و <b>defaults filled in</b>.
+    </div><div class="en"><p>Avro reading combines two jobs: interpret values using the <b>writer's schema</b>, then resolve them against the <b>reader's schema</b>. The writer schema can come from the file or a registry identifier. The reader schema expresses today's expectations.</p><p>“Extras ignored” and “defaults filled in” describe resolution. They don't mean every pair of schemas is compatible or every ignored field survives a later rewrite.</p></div>
+  </div>
+
+  <h3 id="s3-6"><span class="fa">۳.۶ مزایای schema و اسکیماهای پویا</span><span class="en">3.6 Schema benefits and dynamic schemas</span></h3>
+<div class="fa">
+<p>schema میگه شکل و معنی داده چیه. فقط داشتن فایل schema کافی نیست؛ باید نسخه‌ها، قواعد تغییر و اینکه خواننده به ساختار درست برسه رو هم مدیریت کنی.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-10">
+<p class="example-title"><b>مثال فنی: قرارداد پیش از ورود داده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن پیام ورودی فیلد <code dir="ltr">age</code> رو با متن <code dir="ltr">old</code> فرستاده، ولی قراردادت عدد می‌خواد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن validation همون‌جا پیام رو رد یا قرنطینه می‌کنه و خطا رو ثبت می‌کنه؛ فقط کلاس ساختن از schema کافی نیست.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> schema اختلاف نوع رو زود لو می‌ده؛ ولی سن منفی و این حرف‌ها کنترل جدا می‌خواد.</p>
+</div>
+</div>
+
+  <div class="fa">
+<ul>    <li><b>schema پویا با Avro راحت‌تره:</b> چون tag تو schema نیست، می‌تونی مستقیم از schema رابطه‌ای Avro schema بسازی (هر جدول ← یه record، هر ستون ← یه فیلد) و dump کامل دیتابیس رو بنویسی. اگه schema دیتابیس عوض شد، همون مبدل رو دوباره اجرا می‌کنی؛ چون فیلدها با اسم شناخته میشن، reader's schema قدیمی هنوز جفت میشه. تو protobuf باید tagها رو دستی بدی و حواست باشه tag تکراری نره.</li>
+    <li><b>قالب‌های باینری schemaدار چند تا برد بزرگ دارن:</b> از «JSONهای باینری» جمع‌وجورترن (اسم فیلدها حذف میشه)؛ خود schema سند زنده‌ست (برخلاف داک دستی، همیشه به‌روزه چون برای decode لازمه)؛ با نگه داشتن registry می‌تونی سازگاری تغییر رو <b>قبل از deploy</b> چک کنی؛ و برای زبان‌های statically typed کد می‌سازه (چک type تو compile-time).</li>
+    <li>این ایده‌ها جدید نیستن: <b>ASN.1</b> از ۱۹۸۴ با tag تکامل schema داشت (هنوز تو گواهی‌های SSL/X.509 با کدگذاری DER استفاده میشه) ولی پیچیده و بدمستنده. بیشتر دیتابیس‌های رابطه‌ای هم پروتکل باینری خودشون رو دارن که driver (JDBC/ODBC) بازش می‌کنه.</li>
+    <li>قانون عملی: تعداد قالب‌های هم‌زمان تو سیستم رو <b>کم</b> نگه دار؛ هر قالب اضافه یعنی دردسر بیشتر برای نگه داشتن سازگاری.</li>
+  </ul></div><div class="en"><ul><li><b>Dynamic schemas:</b> Avro doesn't require assigning field tags. A converter can map each relational table to a record and each column to a field for a database dump. Regenerate the writer schema when the table changes, then check resolution against the readers that still need it. Protobuf needs stable tag allocation across those changes.</li><li><b>Schema-driven binary formats:</b> removing repeated field names can save space. Schemas document structure, registries can check compatibility before deployment, and generated code can catch type mismatches in statically typed languages. Type checks don't replace business validation.</li><li>The idea has history: <b>ASN.1</b> has supported tagged schema evolution since 1984, including DER encoding for SSL/X.509 certificates. It brings substantial complexity. Relational database drivers such as JDBC/ODBC also decode their systems' binary protocols.</li><li>Keep the number of simultaneous formats <b>small</b>. Each additional format adds readers, tools and compatibility rules to maintain.</li></ul>
+<div class="callout" data-en-example="example-ch5-10">
+<p class="example-title"><b>Example: Validate the incoming contract</b></p>
+<p><b>Setup:</b> An incoming message sends <code dir="ltr">age</code> as the text <code dir="ltr">old</code>, but the contract requires a number.</p>
+<p><b>Walk through it:</b> Validation rejects or quarantines the message and records the error. Generating classes from a schema alone doesn't check every input or business rule.</p>
+<p><b>What this tells you:</b> A schema can expose the type mismatch early. Rules such as rejecting a negative age still need appropriate validation.</p>
+</div></div>
+
+  <div class="fa">
+    <table><thead><tr><th>محور</th><th>JSON / XML</th><th>MessagePack و دوستان</th><th>Protocol Buffers</th><th>Avro</th></tr></thead>
+    <tbody>
+      <tr><td><b>schema</b></td><td>اختیاری (JSON Schema)</td><td>ندارد</td><td>اجباری (IDL با تگ)</td><td>اجباری (IDL/JSON بدون تگ)</td></tr>
+      <tr><td><b>شناسهٔ فیلد در داده</b></td><td>نامِ کامل</td><td>نامِ کامل</td><td>شمارهٔ تگ</td><td>هیچ (فقط ترتیبِ schema)</td></tr>
+      <tr><td><b>حجمِ رکوردِ سه‌فیلدیِ کتاب</b></td><td>۸۱ بایت</td><td>۶۶ بایت</td><td>۳۳ بایت</td><td>۳۲ بایت</td></tr>
+      <tr><td><b>سازگاری</b></td><td>بستگی به قراردادِ شما دارد</td><td>مثل JSON</td><td>با تگ‌های ثابت: روشن و قابل‌اتکا</td><td>با defaultها و resolution: روشن و قابل‌اتکا</td></tr>
+      <tr><td><b>انسان‌خوان</b></td><td>بله</td><td>نه</td><td>نه (ابزار می‌خواهد)</td><td>نه (ابزار می‌خواهد)</td></tr>
+      <tr><td><b>بهترین کاربرد</b></td><td>تبادلِ بین سازمان‌ها، APIهای عمومی</td><td>وقتی فقط می‌خواهی JSON کوچک‌تر شود</td><td>RPC (gRPC)، لاگ‌ها، پیام‌ها</td><td>فایل‌های بزرگ، dump، pipelineهای داده</td></tr>
+    </tbody></table>
+    <p class="small">اعدادِ ۸۱/۶۶/۳۳/۳۲ بایت به همان رکوردِ سه‌فیلدیِ کتاب (<code dir="ltr">userName, favoriteNumber, interests</code>) مربوط‌اند، نه به رکوردِ <code dir="ltr">user_id=17, active=true</code> که در مثالِ آغازِ بخش ۳ آمد.</p>
+  </div><h3><span class="fa">نمودار مفهومی — یک رکورد، چهار کدگذاری</span><span class="en">Concept diagram — one record, four encodings</span></h3>
+<div class="diagram">
+  <div class="cap">
+    <b><span class="fa">نمودار مفهومی · چرا schema بایت‌ها را آب می‌کند</span><span class="en">Concept diagram · Why schemas shrink bytes</span></b>
+    <a class="open" href="diagrams/format-bytes-compare.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+  </div>
+  <iframe src="diagrams/format-bytes-compare.html" title="Same record in four encodings" loading="lazy"></iframe>
+</div>
+<div class="teacher">
+  <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+  <div class="fa">
+
+<p>چهار تا میله رو برای رکورد سه‌فیلدیِ کتاب (<span class="ltr">userName</span>، <span class="ltr">favoriteNumber</span>، <span class="ltr">interests</span>) از بالا بخون: <span class="ltr">JSON</span> با ۸۱ بایت (اسم فیلدها تو خود داده سفر می‌کنن)، <span class="ltr">MessagePack</span> با ۶۶ بایت (همون مدل، باینری، ولی هنوز بی‌<span class="ltr">schema</span>)، پروتوباف با ۳۳ بایت (اسم‌ها با شمارهٔ tag عوض شدن) و <span class="ltr">Avro</span> با ۳۲ بایت (فقط مقدارها؛ ترتیب از <span class="ltr">schema</span> میاد). حرف آخرش اینه: <span class="ltr">schema</span> اسم‌ها رو حذف می‌کنه و ۸۱ بایت رو می‌کنه ۳۲ بایت.</p></div>
+  <div class="en">
+<p>Compare the four bars for the book's three-field record (<span class="ltr">userName</span>, <span class="ltr">favoriteNumber</span>, <span class="ltr">interests</span>). <span class="ltr">JSON</span> uses 81 bytes with field names included. <span class="ltr">MessagePack</span> uses 66, retaining names in a binary map. Protobuf uses 33, replacing names with tag numbers. <span class="ltr">Avro</span> uses 32, with field order supplied by the schema.</p><p>The example shows how schema information can remove repeated metadata. It doesn't predict the size of every record or include every possible framing cost.</p></div>
+</div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Encoding format comparison"><table><thead><tr><th>Aspect</th><th>JSON / XML</th><th>MessagePack &amp; friends</th><th>Protocol Buffers</th><th>Avro</th></tr></thead><tbody>
+<tr><td><b>Schema</b></td><td>Optional, such as JSON Schema</td><td>None required</td><td>Required tagged IDL</td><td>Required tagless IDL/JSON</td></tr>
+<tr><td><b>Field ID in data</b></td><td>Full name</td><td>Full name in map form</td><td>Tag number</td><td>Schema field order</td></tr>
+<tr><td><b>Book's three-field record size</b></td><td>81 bytes for JSON</td><td>66 bytes</td><td>33 bytes</td><td>32 bytes</td></tr>
+<tr><td><b>Compatibility</b></td><td>Reader conventions and validation</td><td>Similar concerns to JSON</td><td>Stable tags and wire rules</td><td>Schema resolution and defaults</td></tr>
+<tr><td><b>Human-readable</b></td><td>Yes</td><td>No</td><td>Tools needed</td><td>Tools needed</td></tr>
+<tr><td><b>Best use</b></td><td>Cross-org exchange, public APIs</td><td>Binary representation of JSON-like data</td><td>RPC (gRPC), logs, messages</td><td>Files, dumps, data pipelines</td></tr>
+</tbody></table></div><p class="small">The 81/66/33/32-byte figures measure the book's three-field record (<code dir="ltr">userName, favoriteNumber, interests</code>), not the <code dir="ltr">user_id=17, active=true</code> record used in the section 3 example.</p></div>
+
+  <h3 id="s3-7"><span class="fa">۳.۷ چرخهٔ حیاتِ یک فیلدِ اسکیما + نمودار ۶</span><span class="en">3.7 A schema field’s lifecycle + Diagram 6</span></h3>
+  <div class="fa">
+<p>فیلد رو یهویی عوض نکن، مرحله‌ای برو: اول خواننده‌ها رو آماده کن، بعد نوشتن شکل تازه رو شروع کن و وقتی وابستگی قدیمی رفت، شکل قبلی رو حذف کن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-11">
+<p class="example-title"><b>مثال فنی: چرخهٔ حذف یک فیلد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن می‌خوای از <code dir="ltr">full_name</code> بری به <code dir="ltr">given_name, family_name</code>.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> اول خواننده‌ها رو کاری کن هر دو شکل رو بخورن؛ بعد writerها رو یکی‌یکی عوض کن؛ حذف نهایی فقط وقتیه که مصرف‌کننده و دادهٔ قدیمی پوشش داده شدن.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه حذف فیلد فقط دست بردن تو یه فایل schema نیست؛ عمر داده و همه readerها جزئی از مهاجرتن.</p>
+</div>
+</div><div class="en"><p>Resolution connects the <span class="ltr">writer’s</span> and <span class="ltr">reader’s schemas</span>: ignore extra writer fields and use valid reader defaults for missing ones. Deployment order still matters. During a <span class="ltr">rolling upgrade</span>, old and new versions may coexist for hours or days.</p><p>Treat a field change as a staged migration. Prepare readers, introduce new writes, then retire the old representation only after its dependencies are covered.</p>
+<div class="callout" data-en-example="example-ch5-11">
+<p class="example-title"><b>Example: Retiring a field in stages</b></p>
+<p><b>Setup:</b> The application is moving from <code dir="ltr">full_name</code> to <code dir="ltr">given_name, family_name</code>.</p>
+<p><b>Walk through it:</b> Prepare readers to accept both forms. Upgrade writers gradually. Remove the old form only when remaining consumers and retained data are covered.</p>
+<p><b>What this tells you:</b> Removing a field is a migration across readers and data lifetimes. Editing one schema file doesn't finish that migration.</p>
+</div></div>
+  <div class="fa">
+    قانون طلایی این چرخه <b>readers first</b> ـه: اول کدی رو deploy کن که فیلد تازه رو <b>می‌خونه</b> و اگه نبود
+    تحملش می‌کنه، بعد کدی که <b>می‌نویستش</b>. مفت‌ترین تغییر، اضافه کردن فیلد <b>اختیاری با مقدار پیش‌فرض</b> ـه —
+    تو Avro یعنی <code>union { null, ... }</code> با default مناسب — چون خوانندهٔ قدیمی نادیده‌ش می‌گیره و خوانندهٔ
+    جدید با پیش‌فرض خودش پرش می‌کنه. ولی عوض کردن اسم یا type یه فیلد یعنی «حذف + اضافه»: اگه یه‌ضرب انجامش بدی،
+    یکی از دو سازگاری <span class="ltr">backward/forward</span> می‌ترکه.
+  </div><div class="en"><p>Use <b>readers first</b> for this migration: deploy readers that understand the new field and handle its absence, then enable writers to populate it. An optional field with a valid default makes that transition easier. In the Avro example, <code>union { null, ... }</code> explicitly allows null, and the reader's default handles older writer schemas.</p><p>Renaming or retyping can require a “remove + add” migration. Check <span class="ltr">backward/forward</span> compatibility rather than changing the schema in one step and hoping every reader agrees.</p></div>
+  <div class="fa">
+    چرا <b>حذف</b> همیشه آخره؟ چون <b>داده از کد بیشتر عمر می‌کنه</b>: پیام‌های قدیمی مونده تو صف‌ها، backupها و
+    فایل‌های آرشیوی برای همیشه با همون schema قدیمی می‌مونن. پس اول نوشتن فیلد رو متوقف می‌کنی (<span class="ltr">deprecated</span>)
+    ولی خواننده‌ها هنوز باید رکوردهای دارای اون رو بخونن، و فقط وقتی هیچ خواننده‌ای بهش نیاز نداشت از schema حذفش می‌کنی.
+    نمودار ۶ همین چرخه رو مثل یه state machine کشیده: پنج حالت اصلی فیلد، دو «دروازهٔ سازگاری» برای تصمیم‌های سخت،
+    و یه بن‌بست برای وقتی که ترتیب رو اشتباه رفتی.
+  </div><div class="en"><p>Leave <b>removal until last</b>. Queued messages, backups and archives can retain a field long after the deployment finishes. Mark it <span class="ltr">deprecated</span>, stop producing new values when the format permits, and keep readers able to handle the retained data.</p><p>Remove it only when the remaining readers and historical-data paths are covered. Diagram 6 gives the migration five field states, two compatibility gates and a failure path for an unsafe transition.</p></div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۶ · Lifecycle — چرخهٔ حیاتِ فیلد در تکاملِ schema</span><span class="en">Diagram 6 · Lifecycle — a field’s life in schema evolution</span></b>
+      <a class="open" href="diagrams/schema-field-lifecycle.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/schema-field-lifecycle.html" title="Lifecycle of a schema field from added to removed safely" loading="lazy"></iframe>
+  </div>
+
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار ۶</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+      این نمودار رو این‌طوری بخون: سه تا نوار (<span class="ltr">lane</span>) افقی داری، از بالا به پایین:
+      <span class="ltr">«Field states»</span> (زندگی یه فیلد)، <span class="ltr">«Compatibility gates»</span>
+      (دروازه‌های تصمیم سازگاری) و <span class="ltr">«Terminal»</span> (بن‌بست). پنج حالت نوار بالا شمارهٔ قدم دارن —
+      <span class="ltr">«01»</span> تا <span class="ltr">«05»</span> — و مسیر عادی زندگی یه فیلد رو می‌سازن؛ دو تا
+      لوزی نوار میانی «دروازه»‌ن و حالت قرمز نوار پایین، مقصد مسیر شکست.
+    </div><div class="en">
+<p>Read the lanes from top to bottom: <span class="ltr">Field states</span>, <span class="ltr">Compatibility gates</span> and <span class="ltr">Terminal</span>. The top states, numbered <span class="ltr">01</span> through <span class="ltr">05</span>, show the normal lifecycle. Two diamonds ask whether a stronger assumption or final removal is safe. The red state marks a breaking change.</p></div>
+    <div class="fa">
+      از چپ نوار بالا شروع کن: <span class="ltr">«Proposed»</span> (قدم <span class="ltr">«01»</span>) با زیرنویس
+      <span class="ltr">«schema change drafted»</span> و برچسب <span class="ltr">«not deployed»</span> —
+      یعنی تغییر هنوز فقط رو کاغذه و به هیچ سروری نرسیده. فلش پررنگ <span class="ltr">«deploy readers first»</span>
+      می‌بردت به <span class="ltr">«Added Optional»</span> (قدم <span class="ltr">«02»</span>) — زیرنویس
+      <span class="ltr">«new field, default or null»</span> و برچسب <span class="ltr">«writers may omit it»</span>:
+      فیلد تو schema هست و خواننده‌ها تحملش می‌کنن، ولی هنوز هیچ writerای پرش نمی‌کنه. فلش بعدی،
+      <span class="ltr">«writers fill it»</span>، می‌رسه به <span class="ltr">«In Use»</span> (قدم <span class="ltr">«03»</span>)
+      — زیرنویس <span class="ltr">«new writers fill it»</span> و برچسب <span class="ltr">«old readers ignore it»</span> —
+      تنها حالت از این پنج‌تا که فیلد واقعاً داده حمل می‌کنه.
+    </div><div class="en"><p>Begin at <span class="ltr">Proposed</span>, step <span class="ltr">01</span>, labelled <span class="ltr">schema change drafted</span> and <span class="ltr">not deployed</span>. The change is drafted but hasn't reached the running system.</p><p>Follow <span class="ltr">deploy readers first</span> to <span class="ltr">Added Optional</span>, step <span class="ltr">02</span>, with <span class="ltr">new field, default or null</span> and <span class="ltr">writers may omit it</span>. Readers now handle both the old absence and the new representation. For Avro, that absence can come from an older writer schema; a default doesn't let a writer omit a field required by its own schema.</p><p>Then <span class="ltr">writers fill it</span> reaches <span class="ltr">In Use</span>, step <span class="ltr">03</span>, with <span class="ltr">new writers fill it</span> and <span class="ltr">old readers ignore it</span>. Compatible new writers begin supplying the value while old readers continue under their established rules.</p></div>
+    <div class="fa">
+      از اینجا داستان جمع کردنه. فلش <span class="ltr">«stop writing it»</span> میره به
+      <span class="ltr">«Deprecated»</span> (قدم <span class="ltr">«04»</span>) — زیرنویس
+      <span class="ltr">«no new writes»</span> و برچسب <span class="ltr">«readers still tolerate it»</span>:
+      نوشتن تازه وایساده، ولی رکوردهای قدیمی هنوز فیلد رو دارن و خواننده‌ها باید همونا رو بخونن.
+      آخرش فلش <span class="ltr">«drop the field»</span> می‌رسه به <span class="ltr">«Removed»</span>
+      (قدم <span class="ltr">«05»</span>) — زیرنویس <span class="ltr">«gone from the schema»</span> و برچسب
+      خیال‌راحت‌کن <span class="ltr">«safe to drop»</span>. حواست باشه این پنج قدم فقط به همین ترتیب امن‌ان؛ اگه
+      ترتیب رو جابه‌جا کنی، یکی از دو دروازهٔ نوار میانی باید «بله» بده.
+    </div><div class="en"><p>The <span class="ltr">stop writing it</span> route reaches <span class="ltr">Deprecated</span>, step <span class="ltr">04</span>. Its labels <span class="ltr">no new writes</span> and <span class="ltr">readers still tolerate it</span> distinguish stopping new production from forgetting old records. Retained data can still carry the field.</p><p>Finally, <span class="ltr">drop the field</span> reaches <span class="ltr">Removed</span>, step <span class="ltr">05</span>, labelled <span class="ltr">gone from the schema</span> and <span class="ltr">safe to drop</span>. That last label is a condition to prove: no remaining reader or replay path should require the removed representation.</p></div>
+    <div class="fa">
+      حالا دروازه‌ها. از <span class="ltr">«Added Optional»</span> فلش چین‌چین <span class="ltr">«need it now?»</span>
+      میاد پایین به نوار <span class="ltr">«Compatibility gates»</span>: لوزی
+      <span class="ltr">«All Writers Upgraded?»</span> با زیرنویس <span class="ltr">«old code still running»</span> و برچسب
+      <span class="ltr">«gate»</span>. اگه همهٔ writerها بالا رفته باشن، فلش <span class="ltr">«yes, all upgraded»</span>
+      مستقیم برمی‌گرده به <span class="ltr">«In Use»</span> — یعنی نوشتن فیلد فقط بعد از رد شدن از این دروازه شروع میشه.
+      ولی اگه نسخهٔ قدیمی هنوز داره کار می‌کنه، فلش قرمز <span class="ltr">«no, mixed fleet»</span> میره به نوار
+      <span class="ltr">«Terminal»</span>: <span class="ltr">«Breaking Change»</span> با زیرنویس
+      <span class="ltr">«old code crashes or drops data»</span> و برچسب <span class="ltr">«roll back»</span> —
+      یعنی یا کد قدیمی می‌ترکه یا داده رو قورت میده، و تنها راه برگردوندن deploy ـه.
+    </div><div class="en"><p>From <span class="ltr">Added Optional</span>, follow <span class="ltr">need it now?</span> down into <span class="ltr">Compatibility gates</span>. The diamond <span class="ltr">All Writers Upgraded?</span>, with <span class="ltr">old code still running</span> and <span class="ltr">gate</span>, asks whether it's safe to rely on all writers supplying the new representation.</p><p>The <span class="ltr">yes, all upgraded</span> route reaches <span class="ltr">In Use</span>. The <span class="ltr">no, mixed fleet</span> route reaches <span class="ltr">Terminal</span> and <span class="ltr">Breaking Change</span>, with <span class="ltr">old code crashes or drops data</span> and <span class="ltr">roll back</span>. Requiring a field while old writers still omit it can break the rollout.</p><p>Keep that distinction clear: a compatible writer can populate an optional field before every writer upgrades. Depending on its presence everywhere is the stronger assumption this gate checks.</p></div>
+    <div class="fa">
+      دروازهٔ دوم سمت راست همون نواره: از <span class="ltr">«Deprecated»</span> فلش چین‌چین
+      <span class="ltr">«can we drop it?»</span> میاد پایین به <span class="ltr">«All Readers Upgraded?»</span>
+      با زیرنویس <span class="ltr">«ignore unknown fields»</span> و برچسب <span class="ltr">«gate»</span>.
+      جواب مثبت — فلش <span class="ltr">«yes, all upgraded»</span> — فیلد رو می‌رسونه به <span class="ltr">«Removed»</span>؛
+      ولی جواب منفی — فلش <span class="ltr">«not yet»</span> — برمی‌گرده به خود <span class="ltr">«Deprecated»</span>:
+      حلقه‌ای که ممکنه هفته‌ها و ماه‌ها بچرخه تا آخرین خواننده‌ای که هنوز به فیلد نیاز داره بازنشسته بشه.
+      حذف فیلد فقط وقتی <span class="ltr">«safe to drop»</span> ـه که این دروازه برای همیشه بسته شده باشه.
+    </div><div class="en"><p>From <span class="ltr">Deprecated</span>, follow <span class="ltr">can we drop it?</span> to <span class="ltr">All Readers Upgraded?</span>, labelled <span class="ltr">ignore unknown fields</span> and <span class="ltr">gate</span>. The <span class="ltr">yes, all upgraded</span> route reaches <span class="ltr">Removed</span>. The <span class="ltr">not yet</span> route loops to <span class="ltr">Deprecated</span>, so retirement can wait while old dependencies remain.</p><p>Confirm <span class="ltr">safe to drop</span> against active readers and retained records. A migration isn't complete just because the latest server code no longer mentions the field.</p></div>
+    <div class="fa">
+      درس اول شکل رو تو یه ترتیب جمع کن: <b>readers first، writers second، drop last</b>. اول کد خواننده رو ببر بالا
+      که فیلد ناشناس رو تحمل کنه، بعد کد نویسنده رو که فیلد رو پر کنه، و حذف رو فقط آخر کار و بعد از هر دو دروازه انجام بده.
+      تو یه <span class="ltr">rolling upgrade</span> واقعی یعنی deployها رو باید با همین ترتیب بچینی:
+      نسخه‌ای که فقط «می‌خونه» همیشه امنه، نسخه‌ای که «می‌نویسه» فقط بعد از اون.
+    </div><div class="en"><p>Use the order <b>readers first, writers second, removal last</b> for this migration. Prepare readers to handle both representations before enabling new writes. Remove the old representation only after its dependents are covered.</p><p>During a <span class="ltr">rolling upgrade</span>, test each mixed-version path. Following a sequence helps; it doesn't replace checking the actual reader and writer contracts.</p></div>
+    <div class="fa">
+      و درس دوم: <b>داده از کد بیشتر عمر می‌کنه</b>، و هر تغییر «به‌ظاهر کوچیک» ممکنه لباس «حذف + اضافه» تنش باشه —
+      عوض کردن اسم فیلد، عوض کردن type، یا حتی عوض کردن مقدار پیش‌فرض. قیمت به‌هم ریختن ترتیب همون یه فلش قرمز
+      <span class="ltr">«no, mixed fleet»</span> ـه: <span class="ltr">«Breaking Change»</span> و بعد
+      <span class="ltr">«roll back»</span>. اگه هر تغییر schema رو با همین پنج قدم و دو دروازه بسنجی،
+      deploy بدون downtime دیگه شانس نیست؛ نتیجهٔ منطقی ترتیب درسته.
+    </div><div class="en"><p><b>Data outlives code</b>, so check name, type and default changes against historical records too. Each can change what a reader sees.</p><p>The red path <span class="ltr">no, mixed fleet</span> leads to <span class="ltr">Breaking Change</span> and <span class="ltr">roll back</span>. The five states and two gates are prompts to find that incompatibility before rollout. Plan the transition around readers and data lifetimes, including a rollback path.</p></div>
+  </div>
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-schema" data-lab="schema" data-chapter="5">
+<h3><span class="en">An old service edits a new record</span><span class="fa">سرویس قدیمی یک رکورد جدید را ویرایش می‌کند</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-rename" data-lab="rename" data-chapter="5">
+<h3><span class="en">Rename a field with old readers still running</span><span class="fa">تغییر نام فیلد وقتی خوانندهٔ قدیمی هنوز کار می‌کند</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+
+
+
+<section id="s4">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۴</span><span class="en">4</span></span><span class="fa">حالت‌های جریان داده</span><span class="en">Dataflow modes</span></h2>
+
+  <div class="fa">
+<p>فرض کن داده یه مسافره. گاهی تو دیتابیس می‌خوابه. گاهی با درخواست میره. گاهی تو صف منتظر می‌مونه. گاهی هم قدم‌به‌قدم تو workflow جلو میره. یادت باشه تو هر مسیر فقط سه‌تا سؤال مهمه: کی encode می‌کنه؟ کی decode می‌کنه؟ کِی؟ نکته ماندگار: مسیر عوض میشه، سؤال‌ها همون‌ان.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-12">
+<p class="example-title"><b>مثال فنی: سه مسیر همان داده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن عوض شدن اسم کاربر رو میشه از سه‌جا خوند: رکورد دیتابیس، جواب API، یا پیام رویداد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن دیتابیس نسخه‌های قدیمی رو نگه داشته. API هنوز با کلاینت قدیمی حرف می‌زنه. صف هم ممکنه پیام قدیمی رو دوباره بده.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه هر مسیر پنجره سازگاری خودش رو داره. تموم شدن deploy سرور یعنی تموم شدن داده قدیمی؟ نه! نکته ماندگار: داده از کد دیرتر می‌میره.</p>
+</div>
+</div><div class="en"><p>Compatibility connects a process that <b>encodes</b> with one that <b>decodes</b>. Data may travel through a database, an API, a workflow history or a broker. Ask the same three questions each time: who writes the bytes, who reads them, and when?</p>
+<div class="callout" data-en-example="example-ch5-12">
+<p class="example-title"><b>Example: The same data on three paths</b></p>
+<p><b>Setup:</b> A changed user name appears in a database record, an API response and an event message.</p>
+<p><b>Walk through it:</b> The database retains older records. The API still serves old clients. A queue can redeliver an older message.</p>
+<p><b>What this tells you:</b> Each path has its own compatibility window. Completing the server rollout doesn't retire all old data or readers.</p>
+</div></div>
+
+  <h3 id="s4-1"><span class="fa">۴.۱ نمودار ۴ + روایت مدرس</span><span class="en">4.1 Diagram 4 + teacher narration</span></h3>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۴ · Architecture — چهار حالت جریان داده و جای encode/decode</span><span class="en">Diagram 4 · Architecture — four dataflow modes and where encode/decode sit</span></b>
+      <a class="open" href="diagrams/dataflow-modes.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/dataflow-modes.html" title="Modes of dataflow: databases, services, workflows, events" loading="lazy"></iframe>
+  </div>
+
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار ۴</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+      تصور کن از چپ شروع می‌کنی: جعبه <span class="ltr">«Application Process»</span> با زیرنویس <span class="ltr">«in-memory objects»</span>. فلش پررنگ <span class="ltr">«encode object to bytes»</span> می‌رسه به قلب شکل: جعبه بزرگ <span class="ltr">«Encoder / Decoder»</span> (زیرنویس: <span class="ltr">«objects to bytes and back»</span>، برچسب <span class="ltr">«textual or schema-driven»</span>). یادت باشه همه‌چیز از همین‌جا رد میشه.
+    </div><div class="en">
+<p>On the left, <span class="ltr">Application Process</span> holds <span class="ltr">in-memory objects</span>. Follow <span class="ltr">encode object to bytes</span> to <span class="ltr">Encoder / Decoder</span>, labelled <span class="ltr">objects to bytes and back</span> and <span class="ltr">textual or schema-driven</span>. This conversion sits between the application's memory structures and each of the four dataflow paths.</p></div>
+    <div class="fa">
+      فرض کن از راست این جعبه چهار فلش میره بیرون. هر چهار حالت تو یه قاب‌ان: <span class="ltr">«Bytes cross a process boundary — backward + forward compatibility required»</span>. نکته ماندگار: بایت از مرز process رد میشه، سازگاری دوطرفه می‌خواد.
+    </div><div class="en"><p>The four outgoing arrows share the frame <span class="ltr">Bytes cross a process boundary — backward + forward compatibility required</span>. Read that as a reminder to check both version directions wherever those versions can meet, then follow each path's writers and readers.</p></div>
+    <div class="fa">
+<ul>      <li>فرض کن بالاترین: <span class="ltr">«Database»</span> (زیرنویس: <span class="ltr">«writer encodes, later reader decodes»</span>، برچسب <span class="ltr">«data outlives code»</span>) با فلش پررنگ <span class="ltr">«persist and read records»</span>. نویسنده می‌نویسه، خواننده بعدی می‌خونه.</li>
+      <li>دومی هم‌تراز Encoder: <span class="ltr">«Services: REST / RPC»</span> (زیرنویس: <span class="ltr">«client encodes request, server replies»</span>، برچسب <span class="ltr">«evolve APIs independently»</span>) با فلش <span class="ltr">«request and response payloads»</span>. کلاینت می‌فرسته، سرور جواب میده.</li>
+      <li>سومی: <span class="ltr">«Workflow Engine»</span> (زیرنویس: <span class="ltr">«steps logged and replayed»</span>، برچسب <span class="ltr">«durable execution»</span>) با فلش <span class="ltr">«step results to durable log»</span>. نتیجه هر قدم میره تو لاگ پایدار.</li>
+      <li>پایینی: <span class="ltr">«Broker / Actors»</span> (زیرنویس: <span class="ltr">«sender encodes, subscribers decode»</span>، برچسب <span class="ltr">«async messages»</span>) با فلش چین‌چین <span class="ltr">«publish events and messages»</span>. نکته ماندگار: فرستنده می‌فرسته، subscriberها بعداً می‌خونن.</li>
+    </ul></div><div class="en"><ul><li><span class="ltr">Database</span> has <span class="ltr">writer encodes, later reader decodes</span> and <span class="ltr">data outlives code</span>, reached by <span class="ltr">persist and read records</span>. The reader may arrive much later than the write.</li><li><span class="ltr">Services: REST / RPC</span> has <span class="ltr">client encodes request, server replies</span> and <span class="ltr">evolve APIs independently</span>, reached by <span class="ltr">request and response payloads</span>. Requests and responses have separate writers and readers.</li><li><span class="ltr">Workflow Engine</span> has <span class="ltr">steps logged and replayed</span> and <span class="ltr">durable execution</span>, reached by <span class="ltr">step results to durable log</span>. Future executions must still understand the stored history.</li><li><span class="ltr">Broker / Actors</span> has <span class="ltr">sender encodes, subscribers decode</span> and <span class="ltr">async messages</span>, reached by <span class="ltr">publish events and messages</span>. Subscribers can upgrade or process the message at different times.</li></ul></div>
+    <div class="fa">
+      یادت باشه کار تو هر چهار حالت یکیه: object به بایت، بایت به object. ولی <b>کی encode می‌کنه، کی decode، و کِی</b> فرق می‌کنه. نکته ماندگار: همین «کی و کِی» تعیین می‌کنه چه سازگاری لازمه. جلو تک‌تک همین چهار شاخه رو باز می‌کنیم.
+    </div><div class="en"><p>All four paths cross a representation boundary. What changes is <b>who encodes, who decodes and when</b>. That timing sets the compatibility window. A finished deployment doesn't make old database records, queued messages or workflow histories disappear.</p></div>
+  </div>
+
+  <h3 id="s4-2"><span class="fa">۴.۲ جریان داده از طریق پایگاه داده</span><span class="en">4.2 Dataflow via databases</span></h3>
+<div class="fa">
+<p>فرض کن نوشتن تو دیتابیس یعنی نامه فرستادن به خودِ آینده‌ت. ممکنه نسخه بعدی برنامه رکوردی رو بخونه که سال‌ها پیش ساخته شده. نکته ماندگار: ذخیره کردن یعنی پیام به آینده.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-13">
+<p class="example-title"><b>مثال فنی: ویرایش نام، حذف email</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن نسخه ۲ رکورد <code dir="ltr">{name:Sara,email:a@b}</code> رو نوشته. ولی نسخه ۱ فقط name رو می‌شناسه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن نسخه ۱ کل شیء رو می‌خونه. name رو عوض می‌کنه. بعد بدون email پس می‌نویسه. مگه اینکه update رو فقط به name محدود کنی یا فیلد ناشناخته رو نگه داری.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه یه read-modify-write قدیمی می‌تونه داده جدید رو بی‌صدا ببلعه. حتی وقتی decode هیچ خطایی نداده. نکته ماندگار: decode موفق یعنی داده سالم؟ نه!</p>
+</div>
+</div>
+
+  <div class="fa">
+<ul>    <li>فرض کن تو دیتابیس نویسنده encode می‌کنه، خواننده decode. اگه فقط یه process داری، خواننده همون خودتی در آینده. <b>ذخیره کردن یعنی پیام به خودِ آینده‌ت</b>. پس backward compatibility حتماً لازمه.</li>
+    <li>ولی معمولاً چند process هم‌زمان به دیتابیس وصل‌ان. وسط rolling upgrade بعضی جدیدن، بعضی قدیمی. پس <b>forward compatibility هم لازمه</b>. یادت باشه نسخه‌ها کنار هم زندگی می‌کنن.</li>
+    <li><b>data outlives code:</b> تصور کن یه مقدار ۵ میلی‌ثانیه پیش نوشته شده، یکیش ۵ سال پیش. کد تو چند دقیقه عوض میشه. ولی داده تا بازنویسی صریح با همون فرمت قدیمی می‌مونه.</li>
+    <li>فرض کن می‌خوای همه داده رو به schema جدید migrate کنی. روی داده بزرگ گرونه. پس موتورها <b>deferred و best-effort</b> انجامش میدن. موتور LSM موقع compaction با فرمت جدید بازنویسی می‌کنه. دیتابیس رابطه‌ای ستون nullable اضافه می‌کنه بدون rewrite (ردیف قدیمی رو با null می‌خونه). نتیجه: دیتابیس «انگار» یه schema داره، ولی زیرش مخلوطی از نسخه‌هاست.</li>
+    <li>تغییر سخت‌تر (تک‌مقداری ← چندمقداری، جابه‌جایی به جدول جدا) هنوز بازنویسی سطح برنامه می‌خواد. نگه داشتن سازگاری تو این migrationها یک برنامهٔ صریح می‌خواد.</li>
+    <li><b>بایگانی (archival):</b> تصور کن snapshot یا dump معمولاً با <b>جدیدترین schema</b> و یکدست نوشته میشه. چون dump یه‌جا نوشته و فریز میشه، Avro object container files عالی‌ان. تازه فرصت خوبیه برای کدگذاری <b>ستونی</b> مثل Parquet (فصل ۱۱). نکته ماندگار: dump جای تسویه‌حساب با نسخه‌های قدیمیه.</li>
+  </ul></div><div class="en"><ul><li>A database writer encodes a value; a reader later decodes it. Even one application version eventually has a future reader, so <b>backward compatibility</b> matters.</li><li>Shared databases can serve several services or application versions. During rollout, <b>forward compatibility</b> matters too.</li><li><b>Data outlives code:</b> one value may be 5 milliseconds old and another 5 years old. Deploying code doesn't rewrite either value automatically.</li><li>Full migrations can be expensive. Some engines defer conversion: an LSM may rewrite records during compaction, while a relational engine may represent a newly added nullable column without rewriting old rows. Readers see a consistent logical schema over mixed physical versions. The details depend on the engine and change.</li><li>Moving a single value to a collection or another table can still require application-level migration. Preserving compatibility across these changes needs an explicit plan.</li><li><b>Archives:</b> a dump can translate records into one chosen, newer schema. Avro object container files retain the writer schema with the records. A dump can also be a useful point to adopt a columnar representation such as Parquet, covered in Chapter 11.</li></ul>
+<div class="callout" data-en-example="example-ch5-13">
+<p class="example-title"><b>Example: Changing a name and losing an email</b></p>
+<p><b>Setup:</b> Version 2 writes <code dir="ltr">{name:Sara,email:a@b}</code>. Version 1 knows only name.</p>
+<p><b>Walk through it:</b> Version 1 reads the whole object, changes name and writes it back without email. It can avoid that loss by preserving unknown fields or updating only name.</p>
+<p><b>What this tells you:</b> An old read-modify-write path can silently delete new information. Successful decoding alone doesn't prove a safe update.</p>
+</div></div>
+
+  <h3 id="s4-3"><span class="fa">۴.۳ سرویس‌ها: REST و RPC</span><span class="en">4.3 Services: REST and RPC</span></h3>
+  <div class="fa">
+<ul>    <li>فرض کن الگوی رایج همون <b>کلاینت و سرور</b>ئه. سرور API رو می‌ذاره رو شبکه. کلاینت درخواست می‌فرسته. وب هم همینه (GET برای HTML/CSS/JS، POST برای فرستادن داده) با پروتکل‌های استاندارد (HTTP، URL، TLS، HTML).</li>
+    <li>یادت باشه کلاینت فقط مرورگر نیست. اپ موبایل و دسکتاپ و اپ JavaScript مرورگر هم با HTTP وصل میشن. معمولاً JSON می‌گیرن.</li>
+    <li>تصور کن سرویس‌ها شبیه دیتابیس‌ان (داده می‌گیرن و میدن). ولی به‌جای query language عمومی، <b>API ویژه برنامه</b> دارن با ورودی/خروجی ازپیش‌تعیین‌شده. همین میشه <b>کپسوله‌سازی</b>.</li>
+    <li>هدف microservices اینه هر سرویس <b>مستقل deploy و تکامل</b> پیدا کنه (معمولاً یه تیم، یه سرویس، release مکرر). پس نسخه قدیم و جدید سرور و کلاینت هم‌زمان‌ان. تا وقتی API سازگاره، تیم آزاده زیرش رو عوض کنه.</li>
+    <li><b>web service</b> یعنی سرویس روی HTTP. سه‌جا به کار میره: کلاینت روی دستگاه کاربر (اینترنت عمومی)، سرویس‌به‌سرویس تو یه سازمان (شبکه خصوصی)، و سازمان‌به‌سازمان (API عمومی مثل پرداخت یا OAuth).</li>
+    <li><b>REST</b> محبوب‌ترین فلسفه طراحیه: فرمت ساده، URL برای شناسایی منابع، امکانات HTTP برای cache و احراز هویت و content negotiation. ولی کلاینت هنوز باید بدونه کدوم endpoint و چه فرمتی. برای همین <b>IDL</b> می‌نویسن: <span class="ltr">OpenAPI</span> (Swagger) برای JSON و Protocol Buffers برای gRPC. ابزار IDL داک می‌سازه، سازگاری schema رو چک می‌کنه، GUI تست میده. نکته ماندگار: قرارداد نانوشته، قرارداد نیست.</li>
+  </ul></div><div class="en"><ul><li>A <b>client</b> sends requests to a server's network API. On the web, GET retrieves resources such as HTML/CSS/JS and POST submits data, using HTTP, URLs and TLS.</li><li>Clients include browsers, mobile and desktop apps, and browser JavaScript. Many HTTP APIs exchange JSON.</li><li>A service exposes <b>application-specific operations</b> with defined inputs and outputs, rather than a general database query language. That provides <b>encapsulation</b>.</li><li>Microservices aim for <b>independent deployment and evolution</b>. Teams can change internals while preserving the APIs other versions still use.</li><li>A <b>web service</b> runs over HTTP. It may serve user devices across the internet, other services inside an organization, or external organizations through APIs such as payment processing and OAuth.</li><li><b>REST</b> uses resource identity and HTTP facilities such as caching, authentication and content negotiation. Clients still need the endpoint and payload contract. <b>IDLs</b>, including <span class="ltr">OpenAPI</span> (Swagger) for JSON services and Protocol Buffers for gRPC, can generate documentation, compatibility checks and testing tools.</li></ul></div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">چرا «فراخوانی از راه دور» مثل فراخوانیِ محلی نیست؟</span><span class="en">Why isn’t a “remote call” like a local call?</span></div>
+    <div class="fa">
+<p>فرض کن تو REST یا RPC از یه سرویس دیگه کار می‌خوای. این صدا روی شبکه‌ست. ممکنه دیر برسه. جوابش گم بشه. یا نتیجه‌اش نامشخص بمونه. نکته ماندگار: شبکه مثل تابع محلی قول نمی‌ده.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-14">
+<p class="example-title"><b>مثال فنی: RPC ناموفق یا پاسخ نامعلوم؟</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن کلاینت <code dir="ltr">CreateOrder(request_id=r7)</code> رو فرستاده. سرور سفارش رو ثبت کرده ولی جواب وسط راه گم شده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن با همون شناسه retry می‌کنی، می‌رسی به همون نتیجه. ولی با شناسه تازه retry کنی ممکنه یه سفارش دوم بسازی.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه timeout یعنی «نمی‌دونم شد یا نه». نکته ماندگار: برخلاف تابع محلی، API باید خودش این ابهام رو مدیریت کنه.</p>
+</div>
+</div><div class="en"><p><b>RPC</b> presents a remote request much like a function call, an idea called <span class="ltr">location transparency</span>. The similar syntax doesn't remove the network boundary. Compare the outcomes before deciding how to retry:</p>
+<div class="callout" data-en-example="example-ch5-14">
+<p class="example-title"><b>Example: A timeout with an unknown outcome</b></p>
+<p><b>Setup:</b> A client sends <code dir="ltr">CreateOrder(request_id=r7)</code>. The server creates the order, but its response is lost.</p>
+<p><b>Walk through it:</b> With a matching idempotence contract, retrying the same identifier returns the same operation's result. Retrying with a new identifier can create a second order.</p>
+<p><b>What this tells you:</b> A timeout means the client doesn't know whether the action happened. The API must define how to resolve that uncertainty.</p>
+</div></div>
+    <div class="fa">
+<ul>      <li>فرض کن صدای محلی قابل‌پیش‌بینیه. ولی درخواست شبکه‌ای <b>غیرقابل‌پیش‌بینی</b>ئه (گم شدن، کندی ماشین دور).</li>
+      <li>تابع محلی یا مقدار میده یا exception. ولی درخواست شبکه‌ای پایان سوم هم داره: <b>timeout بدون نتیجه</b>. نمی‌دونی اصلاً اجرا شد یا نه.</li>
+      <li>یادت باشه retry ممکنه عمل رو <b>دوبار</b> اجرا کنه (اگه فقط جواب گم شده باشه). مگه قرارداد <b>idempotence</b> و شناسه یکتا داشته باشی (فصل ۱۲).</li>
+      <li>latency شبکه متغیره: از کمتر از یه میلی‌ثانیه تا چند ثانیه. تابع محلی این‌طوری نیست.</li>
+      <li>نمی‌تونی pointer بدی. همه‌چیز باید encode بشه. برای داده بزرگ و object mutable دردسر میشه.</li>
+      <li>کلاینت و سرور ممکنه زبون متفاوت داشته باشن. ترجمه نوع‌ها زشت میشه (مثل اعداد بزرگ‌تر از <span class="ltr">2^53</span> در JavaScript). نکته ماندگار: مرز زبان یعنی مرز سوءتفاهم.</li>
+    </ul></div><div class="en"><ul><li>A network request can be lost or delayed by a remote machine. Local-call syntax doesn't make that behavior predictable.</li><li>A timeout gives a third outcome beyond a returned value or known error: <b>you don't know whether the operation happened</b>.</li><li>A retry may execute the action <b>twice</b> if only the response was lost. Use an <b>idempotence</b> contract and stable request IDs where required; Chapter 12 returns to this.</li><li>Network latency can vary from less than a millisecond to seconds.</li><li>Pointers can't cross the boundary. Encode the values, accounting for large data and mutable objects.</li><li>Client and server languages may represent types differently, including JavaScript's integer precision beyond <span class="ltr">2^53</span>.</li></ul></div>
+    <div class="fa">
+      تصور کن جذابیت REST اینه انتقال state روی شبکه رو <b>فراتر از صدا زدن تابع</b> می‌فهمه. یادت باشه تاریخچه پر از شکست پرطمطراقه: EJB و RMI فقط Java، DCOM فقط مایکروسافت، CORBA پیچیده و ناسازگار، SOAP/WS-* پیچیده. نکته ماندگار: شفافیت لوکیشنِ دروغین گرون تموم میشه.
+    </div><div class="en"><p>REST makes the transfer of resource state over the network explicit. An RPC interface can also work well when it exposes the network's failure semantics clearly.</p><p>The chapter's historical examples include Java-specific EJB and RMI, Microsoft-specific DCOM, and the complexity of CORBA and SOAP/WS-*. Hiding a remote call behind local-looking syntax doesn't settle interoperability, latency or uncertain outcomes.</p></div>
+  </div>
+
+  <h4><span class="fa">load balancing، service discovery و service mesh</span><span class="en">Load balancing, service discovery and service mesh</span></h4>
+<div class="fa"><p>فرض کن discovery میگه کی زنده‌ست. load balancer درخواست‌ها رو پخش می‌کنه. service mesh هم ارتباط بین سرویس‌ها رو مدیریت می‌کنه. نکته ماندگار: پیدا کردن، پخش کردن، مدیریت کردن — سه کار جدا.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-15">
+<p class="example-title"><b>مثال فنی: کشف سرویس تا انتخاب مقصد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن سرویس انبار سه‌تا instance داره و یکیش تازه جابه‌جا شده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن discovery آدرس‌های سالم رو میده. load balancer یکیش رو برمی‌داره. mesh هم سیاست اتصال و observability رو یکدست می‌کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه هیچ‌کدوم idempotency رو مجانی نمیدن. retry لایه شبکه باید با معنی درخواست جور باشه. نکته ماندگار: وگرنه می‌ترکه.</p>
+</div></div>
+
+  <div class="fa">
+    <table><thead><tr><th>راه‌حل</th><th>چطور کار می‌کند</th><th>نقطهٔ ضعف / نکته</th></tr></thead>
+    <tbody>
+      <tr><td><b>Load balancer سخت‌افزاری</b></td><td>تجهیزِ ویژه در datacenter؛ کلاینت به یک host:port وصل می‌شود و اتصال به سرورها مسیردهی می‌شود</td><td>تشخیصِ خرابی و جابه‌جاییِ ترافیک؛ هزینهٔ سخت‌افزار</td></tr>
+      <tr><td><b>Load balancer نرم‌افزاری</b> (NGINX، HAProxy)</td><td>همان کار، به‌صورت برنامه روی سخت‌افزارِ معمولی</td><td>ساده و رایج برای deploymentهای متوسط</td></tr>
+      <tr><td><b>DNS</b></td><td>یه اسم دامنه ← چند تا IP؛ لایهٔ شبکهٔ کلاینت یکیش رو انتخاب می‌کنه</td><td>تغییرات کند پخش می‌شن و cache می‌شن؛ با روشن/خاموش مداوم سرورها IP کهنه می‌بینی — DNS خواب‌آلوده.</td></tr>
+      <tr><td><b>سیستمِ service discovery</b> (etcd، ZooKeeper)</td><td>instance خودش رو با host:port و metadata (مالک shard، دیتاسنتر) ثبت می‌کنه و heartbeat می‌فرسته؛ کلاینت فهرست endpointها رو می‌گیره</td><td>محیط‌های پویاتر؛ تصمیم load-balancing هوشمندانه‌تر (فصل ۷)</td></tr>
+      <tr><td><b>service mesh</b> (Istio، Linkerd)</td><td>load balancer نرم‌افزاری + discovery، به شکل کتابخونهٔ توprocess یا sidecar دو طرفه؛ رمزنگاری تو سطح load balancer</td><td>پیچیده ولی observability قوی؛ رایج تو دنیای Kubernetes</td></tr>
+    </tbody></table>
+  </div><div class="en"><p>Separate three jobs: discovery identifies available endpoints, load balancing selects a destination, and a mesh applies communication policies and observability. None of them supplies application-level idempotence automatically.</p><table><thead><tr><th>Fix</th><th>How it works</th><th>Weakness / note</th></tr></thead><tbody>
+<tr><td><b>Hardware load balancer</b></td><td>Datacenter equipment routes connections from a host:port to servers</td><td>Failure detection, traffic shifting and hardware cost</td></tr>
+<tr><td><b>Software load balancer</b> (NGINX, HAProxy)</td><td>Routing runs as software on ordinary hardware</td><td>Common in mid-size deployments</td></tr>
+<tr><td><b>DNS</b></td><td>A name resolves to several IP addresses</td><td>Caching can delay changes and leave stale addresses</td></tr>
+<tr><td><b>Service discovery</b> (etcd, ZooKeeper)</td><td>Instances register host:port, metadata and heartbeats; clients obtain endpoints</td><td>Supports changing membership and more informed routing; Chapter 7</td></tr>
+<tr><td><b>Service mesh</b> (Istio, Linkerd)</td><td>Combines routing and discovery through libraries or proxies such as sidecars, with transport policies and encryption</td><td>Added complexity and observability; common in Kubernetes</td></tr>
+</tbody></table>
+<div class="callout" data-en-example="example-ch5-15">
+<p class="example-title"><b>Example: Discovery and destination selection</b></p>
+<p><b>Setup:</b> An inventory service has three instances, and one has just moved.</p>
+<p><b>Walk through it:</b> Discovery supplies available addresses. A load balancer chooses one. A mesh can apply shared connection policies and observability.</p>
+<p><b>What this tells you:</b> These layers don't automatically make an operation idempotent. Network retries must respect the meaning of the request.</p>
+</div></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">سازگاریِ RPC دقیقاً چه می‌خواهد؟</span><span class="en">What exactly does RPC compatibility need?</span></div>
+    <div class="fa">
+      فرض کن قراره <b>اول همه سرورها، بعد کلاینت‌ها</b> به‌روز بشن. پس روی <b>request فقط backward</b> لازمه. روی <b>response فقط forward</b>. gRPC و Avro RPC قواعد همون قالب کدگذاری‌شون رو ارث می‌برن. تو REST/JSON معمولاً «افزودن پارامتر اختیاری request» و «افزودن فیلد response» سازگار حساب میشه. ولی یادت باشه RPC اغلب از مرز سازمان رد میشه. کنترلی روی کلاینت‌ها نیست. پس سازگاری شاید باید <b>تا ابد</b> بمونه (یا چند نسخه API کنار هم). نسخه‌بندی هم توافق جهانی نداره: شماره تو URL، هدر Accept، یا نسخه هر کلاینت تو سرور. نکته ماندگار: API عمومی قول بلندمدت می‌خواد.
+    </div><div class="en"><p><b>If every server upgrades before clients do</b>, requests need backward compatibility and responses need forward compatibility for that transition. If a new client can reach an old server, test the reverse pair too.</p><p>gRPC and Avro RPC inherit their formats' rules. Optional request parameters and extra JSON response fields may be compatible, provided readers accept them. Across organizations, old clients can remain for years, so maintain the contract or provide API versions side by side. Versions may appear in a URL, an Accept header or a server's client-specific handling; agree on the policy.</p></div>
+  </div>
+
+  <h3 id="s4-4"><span class="fa">۴.۴ workflow و اجرای پایدار (Durable Execution) + نمودار ۵</span><span class="en">4.4 Workflows and durable execution + Diagram 5</span></h3>
+  <div class="fa">
+<p>فرض کن گردش‌کار پایدار وضعیت قدم‌ها رو نگه می‌داره. تا بعد از توقف برنامه بشه ادامه داد. ولی اثر بیرونی هر قدم هنوز باید ضد اجرای دوباره باشه. نکته ماندگار: ادامه از تاریخچه، نه اجرای تکراری بی‌حساب.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-16">
+<p class="example-title"><b>مثال فنی: ادامهٔ workflow بعد از crash</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن workflow اول رزرو داره بعد صدور رسید. رزرو با شناسه <code dir="ltr">r7</code> موفق شده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن engine پیشرفت رو پایدار کرده. بعد از crash از روی تاریخچه ادامه میده. ولی فعالیتی که نتیجه‌ش ثبت نشده ممکنه دوباره صدا زده بشه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه اثر بیرونی رزرو باید با <code dir="ltr">r7</code> امن تکرار بشه. نکته ماندگار: دوام workflow یعنی «ادامه از تاریخچه»، نه «فقط یه‌بار اجرا».</p>
+</div>
+</div><div class="en"><p>Consider a payment that checks fraud, charges a card and deposits funds through separate services. The sequence is a <b>workflow</b>; each step is a <b>task</b>. Temporal calls these <span class="ltr">activities</span>, while some systems use <span class="ltr">durable functions</span>.</p><p>A workflow can be a graph of tasks, described in a programming language, DSL or BPEL. Its history must remain readable if execution resumes after an upgrade or crash.</p>
+<div class="callout" data-en-example="example-ch5-16">
+<p class="example-title"><b>Example: Resuming a workflow after a crash</b></p>
+<p><b>Setup:</b> A workflow makes a reservation, then issues a receipt. The reservation with identifier <code dir="ltr">r7</code> succeeds.</p>
+<p><b>Walk through it:</b> The engine retains progress and resumes from history after a crash. An activity whose outcome wasn't recorded may be called again.</p>
+<p><b>What this tells you:</b> The external reservation must be safe to retry with <code dir="ltr">r7</code>. Durable execution resumes from history; it doesn't guarantee each activity executes once.</p>
+</div></div>
+  <div class="fa">
+<ul>    <li>فرض کن <b>workflow engine</b> تصمیم می‌گیره هر task کِی و رو کدوم ماشین بدوه. با خرابی چی کار کنه. چقدر موازی کنه. از یه <b>orchestrator</b> (زمان‌بندی) و یه یا چند <b>executor</b> (اجرا) ساخته شده. شروع با triggerئه: زمان‌بندی، وب‌سرویس، یا انسان.</li>
+    <li>خانواده‌ها رو تصور کن: ابزار داده‌ای مثل <span class="ltr">Airflow / Dagster / Prefect</span> (هماهنگی ETL)، ابزار گرافیکی مثل <span class="ltr">Camunda / Orkes</span> با BPMN برای غیرمهندس‌ها، و چارچوب <span class="ltr">durable execution</span> مثل <span class="ltr">Temporal / Restate</span>. نکته ماندگار: اسم‌ها عوض میشن، نقش orchestrator و executor همون‌ان.</li>
+  </ul></div><div class="en"><ul><li>A <b>workflow engine</b> schedules tasks, chooses executors, handles failures and controls parallel work. It combines an <b>orchestrator</b> with one or more <b>executors</b>. A schedule, web service or person can trigger a run.</li><li>Examples include ETL tools <span class="ltr">Airflow / Dagster / Prefect</span>, graphical BPMN tools <span class="ltr">Camunda / Orkes</span>, and <b>durable execution</b> frameworks <span class="ltr">Temporal / Restate</span>. Compare their task and history contracts as well as their scheduling features.</li></ul></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">durable execution چه دردی رو دوا می‌کنه؟</span><span class="en">What problem does durable execution solve?</span></div>
+    <div class="fa">
+      فرض کن تو معماری سرویسی نمی‌تونی دو صدای کارت و بانک رو تو یه تراکنش دیتابیسی بپیچی. تازه با درگاه third-party هم طرفی. ولی می‌خوای هر پرداخت <b>دقیقاً یه‌بار</b> پردازش بشه. راه‌حل: چارچوب همه صداها و تغییرهای state رو تو <b>ذخیره‌سازی پایدار (مثل write-ahead log)</b> ثبت می‌کنه. اگه task بشکنه دوباره اجرا میشه. ولی <b>قدم‌های موفق قبلی رد میشن</b> و نتیجه قبلی‌شون برمی‌گرده. انگار صدا تکرار نشده. نکته ماندگار: exactly-once با لاگ و replayئه، نه با تراکنش کلاسیک.
+    </div><div class="en"><p>A local database transaction doesn't automatically cover independent card and bank APIs. Durable execution records progress in <b>persistent storage</b>, such as a write-ahead log. On replay, it can reuse <b>recorded successful results</b> rather than calling those steps again.</p><p>A step whose result wasn't recorded may run again, even if its external effect happened. An <b>exactly-once effect</b> therefore also needs the destination's idempotence or deduplication contract. The durable log supplies history; it doesn't by itself make every remote action happen once.</p></div>
+  </div>
+
+  <h4><span class="fa">نمودار ۵ + روایت مدرس</span><span class="en">Diagram 5 + teacher narration</span></h4>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۵ · Sequence — اجرای پایدار و replay در workflow پرداخت</span><span class="en">Diagram 5 · Sequence — durable execution and replay in a payment workflow</span></b>
+      <a class="open" href="diagrams/durable-execution.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/durable-execution.html" title="Durable execution payment workflow and replay" loading="lazy"></iframe>
+  </div>
+
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار ۵</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+      تصور کن شش شرکت‌کننده از چپ به راست‌ان: <span class="ltr">«Checkout»</span> (زیرنویس: <span class="ltr">«workflow trigger»</span>)، <span class="ltr">«Workflow Engine»</span> (زیرنویس: <span class="ltr">«workflow runtime»</span>)، <span class="ltr">«Durable Log»</span> (زیرنویس: <span class="ltr">«write-ahead log»</span>)، <span class="ltr">«Fraud Check»</span> (زیرنویس: <span class="ltr">«internal service»</span>)، <span class="ltr">«Card Network»</span> و <span class="ltr">«Bank Service»</span> (هر دو زیرنویس <span class="ltr">«third-party API»</span>). دو نوار عنوان هم تو چپه: <span class="ltr">«First execution»</span> و <span class="ltr">«Crash recovery and replay»</span>. یادت باشه اول اجرا، بعد نجات.
+    </div><div class="en">
+<p>Read the six participants from left to right: <span class="ltr">Checkout</span>, labelled <span class="ltr">workflow trigger</span>; <span class="ltr">Workflow Engine</span>, labelled <span class="ltr">workflow runtime</span>; <span class="ltr">Durable Log</span>, labelled <span class="ltr">write-ahead log</span>; <span class="ltr">Fraud Check</span>, labelled <span class="ltr">internal service</span>; then <span class="ltr">Card Network</span> and <span class="ltr">Bank Service</span>, both using a <span class="ltr">third-party API</span>.</p><p>The bands <span class="ltr">First execution</span> and <span class="ltr">Crash recovery and replay</span> separate the initial calls from recovery. Track which successful results reached the durable log before the crash.</p></div>
+    <div class="fa">
+      فرض کن تو اجرای اول <span class="ltr">«start payment workflow»</span> از Checkout میاد به موتور. موتور قدم‌ها رو یکی‌یکی می‌فرسته: <span class="ltr">«activity: check fraud»</span> به Fraud Check و جواب <span class="ltr">«not fraudulent»</span>. بعد <span class="ltr">«append step result»</span> به Durable Log (فلش چین‌چین — یعنی هر قدم موفق اول ثبت میشه). بعد <span class="ltr">«activity: debit card»</span> به Card Network و جواب <span class="ltr">«charged»</span> و دوباره ثبت تو لاگ. قدم سوم <span class="ltr">«activity: deposit funds»</span> به Bank Serviceئه که زیرش نوشته <span class="ltr">«worker crashes mid-step»</span> — همین‌جا worker می‌میره.
+    </div><div class="en"><p>The run begins with <span class="ltr">start payment workflow</span>. The engine sends <span class="ltr">activity: check fraud</span>, gets <span class="ltr">not fraudulent</span>, then follows <span class="ltr">append step result</span> into the log.</p><p>Next comes <span class="ltr">activity: debit card</span>, returning <span class="ltr">charged</span>; that result is logged too. The <span class="ltr">activity: deposit funds</span> step reaches the point marked <span class="ltr">worker crashes mid-step</span>. The earlier recorded results are known. The interrupted step needs careful retry handling.</p></div>
+    <div class="fa">
+      تصور کن نوار دوم قصه نجاته: <span class="ltr">«re-execute workflow»</span> (فلش چین‌چین از Checkout)، بعد <span class="ltr">«replay recorded steps»</span> از موتور به Durable Log — موتور می‌بینه check fraud و debit card قبلاً انجام و ثبت شدن. پس فقط قدم گم‌شده رو می‌فرسته: <span class="ltr">«deposit funds (only missing step)»</span> به Bank Service، جواب <span class="ltr">«deposited»</span>، و پایان خوش <span class="ltr">«payment complete, exactly once»</span> به Checkout.
+    </div><div class="en"><p>In recovery, <span class="ltr">re-execute workflow</span> begins <span class="ltr">replay recorded steps</span>. The engine finds the recorded fraud-check and card-charge results, so it doesn't repeat those calls.</p><p>It sends <span class="ltr">deposit funds (only missing step)</span>, receives <span class="ltr">deposited</span>, then returns <span class="ltr">payment complete, exactly once</span>. That final label assumes the payment's external effects are protected against duplicate execution. If the original deposit happened before its response was recorded, retrying must recognize the same operation.</p></div>
+    <div class="fa">
+      <b>لاگ پایدار و replay</b> اجازه می‌ده اجرا از تاریخچهٔ ثبت‌شده ادامه پیدا کنه؛ ولی جایگزین قواعد تراکنش یا idempotence سرویس‌های بیرونی نمی‌شه. برای توضیح نتیجهٔ «دقیقاً یک‌بار»، باید بگی اگر اثرِ بیرونی موفق شد ولی جوابش گم شد چه اتفاقی می‌افته.
+    </div><div class="en"><p>The <b>durable log and replay</b> let execution resume from recorded history. They don't replace every external service's transaction or idempotence rules. To explain an exactly-once outcome, include what happens when a remote effect succeeds but its result is lost.</p></div>
+  </div>
+
+  <h4><span class="fa">چالش‌های durable execution</span><span class="en">Durable-execution challenges</span></h4>
+<div class="fa"><p>فرض کن اجرای پایدار باید با سه‌چیز کنار بیاد: تکرار قدم، عوض شدن نسخه کد، نتیجه نامشخص سرویس بیرونی. نکته ماندگار: دوام یعنی کنار اومدن با تکرار.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-17">
+<p class="example-title"><b>مثال فنی: Replay با کد عوض‌شده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن workflow قدیمی تو تاریخچه‌ش اول «رزرو» داره بعد «رسید».</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن کد تازه بدون نسخه‌بندی ترتیب تصمیم‌ها رو به‌هم می‌زنه. اون‌وقت replay ممکنه با تاریخچه ناسازگار بشه و بترکه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه داده تصمیم و نسخه منطق باید خوانا بمونن. ساعت و تصادف و I/O رو بی‌قاعده ننداز وسط replay. نکته ماندگار: replay غیرقطعی یعنی کابوس.</p>
+</div></div>
+
+  <div class="fa">
+<ul>    <li>فرض کن سرویس بیرونی (مثل درگاه third-party) هنوز باید <b>idempotent</b> باشه. تو باید با شناسه یکتا جلوی اجرای تکراری رو بگیری.</li>
+    <li>چارچوب صداها رو <b>به ترتیب</b> ثبت می‌کنه. انتظار داره اجرای بعدی دقیقاً همون صداها به همون ترتیب باشه. پس جابه‌جا کردن دو خط کد می‌تونه replay invocationهای در جریان رو مبهم کنه. راه امن: تغییر کد workflow رو به‌صورت <b>نسخه جدا</b> deploy کن تا قدیمی‌ها با منطق قدیم replay بشن.</li>
+    <li>یادت باشه replay باید <b>قطعی (deterministic)</b> باشه: همون ورودی ← همون خروجی. عدد تصادفی یا ساعت سیستم ممنوع. چارچوب‌ها نسخه قطعی این تابع‌ها رو میدن و ابزار مثل <span class="ltr">Workflow Check</span> تخلف رو پیدا می‌کنه (برمی‌گردیم به فصل ۹). نکته ماندگار: تصادف تو replay یعنی تاریخچه خراب.</li>
+  </ul></div><div class="en"><ul><li><b>External side effects:</b> use idempotent operations or unique IDs with deduplication for destinations such as payment gateways. An unfinished activity may be retried.</li><li><b>Versioning:</b> replay must remain consistent with the recorded sequence of decisions and calls. Reordering steps can break in-flight workflows. Use the framework's versioning mechanisms so retained histories still replay with compatible logic.</li><li><b>Determinism:</b> the same recorded inputs must produce the expected decisions. Uncontrolled random numbers, clock reads and I/O can change them. Frameworks provide supported ways to obtain those values; tools such as <span class="ltr">Workflow Check</span> can detect violations. Chapter 9 returns to determinism.</li></ul>
+<div class="callout" data-en-example="example-ch5-17">
+<p class="example-title"><b>Example: Replay after a code change</b></p>
+<p><b>Setup:</b> An existing workflow history records reservation before receipt.</p>
+<p><b>Walk through it:</b> New code changes the decision order without a compatible versioning plan. Replay can now disagree with the recorded history.</p>
+<p><b>What this tells you:</b> Keep decision data and processing versions readable. Uncontrolled time, randomness or I/O can make replay produce a different sequence.</p>
+</div></div>
+
+  <h3 id="s4-5"><span class="fa">۴.۵ معماری event-driven</span><span class="en">4.5 Event-driven architecture</span></h3>
+<div class="fa">
+<p>فرض کن تو معماری رویدادمحور تولیدکننده خبر یه اتفاق رو منتشر می‌کنه. مصرف‌کننده‌ها مستقل واکنش نشون میدن. ولی شکل و نسخه رویداد هنوز قرارداد مشترکه. نکته ماندگار: جدایی در زمان، نه جدایی در قرارداد.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch5-18">
+<p class="example-title"><b>مثال فنی: رویداد مستقل از مصرف‌کننده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن سفارش <code dir="ltr">42</code> رویداد <code dir="ltr">OrderPlaced</code> رو منتشر کرده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تصور کن هم گروه ارسال می‌گیرتش هم گروه تحلیل. تازه تو گروه ارسال چند worker کار رو بین خودشون تقسیم می‌کنن.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> یادت باشه pub/sub یعنی تکثیر بین گروه‌ها، queue یعنی تقسیم کار تو گروه. نکته ماندگار: باز هم تکرار و خطا رو باید کنترل کنی.</p>
+</div>
+</div>
+
+  <div class="fa">
+<ul>    <li>فرض کن تو این معماری درخواست یه <b>event یا message</b>ئه. فرستنده معمولاً <b>منتظر</b> پردازش گیرنده نمی‌مونه. پیام از یه <b>message broker</b> (event broker، message queue، MOM) رد میشه که موقتاً نگهش می‌داره.</li>
+    <li>تصور کن broker نسبت به RPC مستقیم این خوبی‌ها رو داره: بافر وقتی گیرنده نیست یا overloadئه، <b>تحویل مجدد خودکار</b> بعد از crash، بی‌نیازی از service discovery، فرستادن یه پیام به <b>چند گیرنده</b>، جدایی منطقی فرستنده و گیرنده (فرستنده فقط publish می‌کنه).</li>
+    <li>یادت باشه دو الگوی توزیع داری: <b>queue</b> (یه مصرف‌کننده از بین چندتا پیام رو می‌گیره) و <b>topic / pub-sub</b> (همه subscriberها نسخه خودشون رو می‌گیرن).</li>
+    <li>brokerها مدل داده تحمیل نمی‌کنن: پیام = بایت‌ها + metadata. رایج: Protobuf/Avro/JSON با schema registry، و <span class="ltr">AsyncAPI</span> معادل OpenAPI برای پیام. مثال‌ها: RabbitMQ، ActiveMQ، NATS، Redpanda، Kafka (متن‌باز) و Kinesis، Azure Service Bus، Cloud Pub/Sub (ابری) — مقایسه تو فصل ۱۲.</li>
+    <li><b>دوام پیام:</b> خیلی‌ها رو دیسک می‌نویسن تا با crash نپرن. ولی برخلاف دیتابیس، خیلی‌ها بعد از مصرف خودکار حذف می‌کنن. برای event sourcing به broker نیاز داری که پیام‌ها رو <b>تا ابد</b> نگه داره (فصل ۳).</li>
+    <li>فرض کن مصرف‌کننده‌ای پیام رو دوباره تو topic دیگه publish می‌کنه. باید <b>فیلدهای ناشناخته رو حفظ کنه</b>. وگرنه بلای شکل ۵-۱ این‌بار وسط pipeline میاد.</li>
+    <li><b>actor model:</b> تصور کن به‌جای thread و قفل و deadlock، منطق تو actorها کپسوله میشه. هر actor state محلی خودش رو داره. با پیام ناهمزمان حرف می‌زنه. یه پیام در هر لحظه پردازش می‌کنه. تحویل پیام هم تضمینی نیست. تو چارچوب‌های توزیع‌شده مثل <span class="ltr">Akka</span>، <span class="ltr">Orleans</span> و <span class="ltr">Erlang/OTP</span> همون مکانیزم محلی یا دور یکسانه (پیام شفاف encode میشه، اون‌طرف decode). location transparency این‌جا بهتر از RPC جواب میده چون مدل از اول «پیام ممکنه گم بشه» رو قبول کرده. یادت باشه برای rolling upgrade باز هم کدگذاری سازگار می‌خوای. نکته ماندگار: actor از اول با گم شدن کنار اومده، RPC نه.</li>
+  </ul></div><div class="en"><ul><li>In an <b>event-driven</b> system, a sender publishes an event or message and usually doesn't wait for the receiver's processing. A <b>message broker</b>, also called an event broker, message queue or MOM, holds and routes it.</li><li>Compared with direct RPC, a broker can buffer during receiver downtime or overload, redeliver after failure and distribute messages to several receivers. Senders address the broker rather than discovering each consumer endpoint.</li><li>A <b>queue</b> distributes work among consumers. A <b>topic / pub-sub</b> gives independent subscriber groups their own event stream; workers can share work within a group.</li><li>Payloads are bytes plus metadata. Common formats include Protobuf, Avro and JSON, often with a schema registry. <span class="ltr">AsyncAPI</span> describes message interfaces. Examples include RabbitMQ, ActiveMQ, NATS, Redpanda and Kafka, plus Kinesis, Azure Service Bus and Cloud Pub/Sub. Chapter 12 compares them.</li><li><b>Durability and retention:</b> many brokers persist messages, but some remove them after consumption. Event sourcing needs retained authoritative history for its replay requirements, whether in the broker or another durable history store.</li><li>A consumer that republishes data must preserve required unknown fields. Otherwise a transformation can repeat Figure 5-1's silent loss halfway through the pipeline.</li><li>In the <b>actor model</b>, an actor owns local state, receives asynchronous messages and processes them one at a time. Delivery guarantees depend on the framework and configuration. Distributed examples include <span class="ltr">Akka</span>, <span class="ltr">Orleans</span> and <span class="ltr">Erlang/OTP</span>. Local and remote sends share an interface, with encoding at the remote boundary. The model already exposes asynchronous messaging; rolling upgrades still need compatible payloads.</li></ul>
+<div class="callout" data-en-example="example-ch5-18">
+<p class="example-title"><b>Example: An event with independent consumers</b></p>
+<p><b>Setup:</b> Order <code dir="ltr">42</code> publishes <code dir="ltr">OrderPlaced</code>.</p>
+<p><b>Walk through it:</b> Shipping and analytics each consume it. Several shipping workers can share the work within their group.</p>
+<p><b>What this tells you:</b> Pub/sub distributes the event across groups; queue-style consumption shares work within a group. Both still need failure and duplicate handling.</p>
+</div></div>
+
+  <div class="fa">
+    <table><thead><tr><th>حالتِ جریان</th><th>کی encode می‌کنه</th><th>کی decode می‌کنه</th><th>سازگاریِ لازم</th></tr></thead>
+    <tbody>
+      <tr><td><b>پایگاه داده</b></td><td>process نویسنده</td><td>process خواننده (شاید نسخهٔ قدیمی‌تر یا «خود آینده»)</td><td>backward + forward (data outlives code)</td></tr>
+      <tr><td><b>REST / RPC</b></td><td>کلاینت (request) و سرور (response)</td><td>سرور (request) و کلاینت (response)</td><td>backward رو request، forward رو response (اول سرورها)</td></tr>
+      <tr><td><b>workflow / durable execution</b></td><td>هر task موقع تموم شدن</td><td>orchestrator موقع replay</td><td>قالب لاگ باید برای بازپخش آینده سر جاش بمونه؛ کد workflow قطعی</td></tr>
+      <tr><td><b>broker / actor</b></td><td>فرستنده</td><td>subscriberها (شاید نسخه‌های مختلف)</td><td>backward + forward؛ نگه داشتن فیلد ناشناخته موقع republish</td></tr>
+    </tbody></table>
+  </div><h3><span class="fa">نقشهٔ فصل — هفت ایده در یک نگاه</span><span class="en">Chapter map — seven ideas at a glance</span></h3>
+<div class="diagram">
+  <div class="cap">
+    <b><span class="fa">نقشهٔ فصل ۵ · انتخاب‌های کدگذاری در یک نگاه</span><span class="en">Chapter 5 map · Encoding choices at a glance</span></b>
+    <a class="open" href="diagrams/ch5-map.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+  </div>
+  <iframe src="diagrams/ch5-map.html" title="Chapter 5 map: encoding choices" loading="lazy"></iframe>
+</div>
+<div class="teacher">
+  <div class="tag"><span class="fa">روایت مدرس از نقشهٔ فصل</span><span class="en">Chapter-map narration</span></div>
+  <div class="fa">
+
+<p>تصور کن گره میانی «کدگذاری و تکامل»ئه: از بالا «<span class="ltr">backward + forward</span>» (با یال «خواندن»)، «قالب‌های متنی» («بایت‌ها») و «پروتوباف + <span class="ltr">Avro</span>» («تگ‌ها»)؛ در میانه «رجیستری <span class="ltr">schema</span>» («بررسی») و «ارتقاهای تدریجی» («انتشار»)؛ و در پایین «سرویس‌ها + <span class="ltr">RPC</span>» («فراخوانی») و «رویدادها + <span class="ltr">workflow</span>ها» («جریان»). یادت باشه پیام نقشه اینه: قالب قراردادِ خوندنِ «کدِ هنوزنوشته‌نشده» از «داده دیروز»ئه. نکته ماندگار: قالب خوب یعنی آینده بتونه گذشته رو بخونه.</p></div>
+  <div class="en">
+<p>The hub is “Encoding &amp; Evolution”. Follow “Backward + forward” through “reads”, “Text formats” through “bytes”, and “Protobuf + Avro” through “tags”. Then connect “Schema registry” through “checks” and “Rolling upgrades” through “ships”. Below, “RPC + services” connects through “calls” and “Events + workflows” through “streams”.</p><p>The seven connections point to one long-lived contract: future code must understand retained data, while coexisting older readers must handle new writes safely.</p></div>
+</div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Dataflow compatibility comparison"><table><thead><tr><th>Dataflow mode</th><th>Who encodes</th><th>Who decodes</th><th>Needed compatibility</th></tr></thead><tbody>
+<tr><td><b>Database</b></td><td>Writer process</td><td>Reader process, possibly a different version</td><td>Backward and forward where versions coexist</td></tr>
+<tr><td><b>REST / RPC</b></td><td>Client request; server response</td><td>Server request reader; client response reader</td><td>Backward requests, forward responses if servers upgrade first</td></tr>
+<tr><td><b>Workflow / durable execution</b></td><td>Execution steps and recorded results</td><td>Runtime during replay</td><td>Readable history and compatible deterministic logic</td></tr>
+<tr><td><b>Broker / actor</b></td><td>Sender</td><td>Subscribers or receivers, possibly mixed versions</td><td>Check both directions; preserve unknown fields when forwarding</td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="s5">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۵</span><span class="en">5</span></span><span class="fa">بستهٔ مصاحبه</span><span class="en">Interview pack</span></h2>
+
+  <h3 id="s5-1"><span class="fa">۵.۱ همه‌چیز در یک نگاه</span><span class="en">5.1 Everything at a glance</span></h3>
+  <div class="fa">
+    <table><thead><tr><th>اصطلاح</th><th>تعریف یک‌خطی</th><th>کلیدواژهٔ مصاحبه</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ltr">Encoding / Decoding</span></td><td>object تو حافظه ↔ بایت و برعکس</td><td>serialize/marshal و parse/unmarshal</td></tr>
+      <tr><td><span class="ltr">Backward Compatibility</span></td><td>کد جدید دادهٔ قدیمی رو بخونه</td><td>خواندن از گذشته</td></tr>
+      <tr><td><span class="ltr">Forward Compatibility</span></td><td>کد قدیمی دادهٔ جدید رو بخونه/نگه داره</td><td>نادیده‌گیریِ هوشمندانهٔ افزوده‌ها</td></tr>
+      <tr><td><span class="ltr">Rolling Upgrade</span></td><td>آپدیت ذره‌ذره، node به node</td><td>هم‌زمانیِ نسخه‌ها</td></tr>
+      <tr><td><span class="ltr">Data Outlives Code</span></td><td>داده سال‌ها با همون فرمت قدیمی می‌مونه</td><td>تعهدِ بلندمدتِ هر قالب</td></tr>
+      <tr><td><span class="ltr">Unknown Field Preservation</span></td><td>نگه‌داشتن بایت فیلد ناشناخته موقع بازنویسی</td><td>مانعِ گم‌شدنِ بی‌صدای داده</td></tr>
+      <tr><td><span class="ltr">JSON Schema</span></td><td>زبون نوع‌دهی و چک اسناد JSON</td><td>content model باز/بسته، patternProperties</td></tr>
+      <tr><td><span class="ltr">Base64</span></td><td>بایت‌ها به شکل متن</td><td>حدود ۳۳٪ حجمِ اضافه</td></tr>
+      <tr><td><span class="ltr">MessagePack / CBOR</span></td><td>همون مدل JSON ولی باینری</td><td>۶۶ بایت در برابر ۸۱ — بدون schema</td></tr>
+      <tr><td><span class="ltr">Field Tag (Protobuf)</span></td><td>شمارهٔ فشرده به‌جای اسم فیلد تو داده</td><td>تغییرِ نام آزاد، تغییرِ تگ ممنوع</td></tr>
+      <tr><td><span class="ltr">Varint</span></td><td>عدد با بایت متغیر</td><td>۱۳۷۱ در دو بایت</td></tr>
+      <tr><td><span class="ltr">Writer's / Reader's Schema</span></td><td>اسکیمای موقع نوشتن و موردانتظار خواننده</td><td>Avro resolution با نامِ فیلد</td></tr>
+      <tr><td><span class="ltr">Schema Registry</span></td><td>فهرست نسخه‌های schema با چک سازگاری</td><td>Confluent، Apicurio، Espresso</td></tr>
+      <tr><td><span class="ltr">Object Container File</span></td><td>فایل Avro با یه schema سرآغاز</td><td>dump و بایگانی</td></tr>
+      <tr><td><span class="ltr">IDL</span></td><td>زبون تعریف interface/data برای سرویس و داده</td><td>OpenAPI، proto، Avro IDL</td></tr>
+      <tr><td><span class="ltr">Location Transparency</span></td><td>جا زدن فراخوانی دور به‌جای محلی</td><td>در RPC گمراه‌کننده، در actorها معقول‌تر</td></tr>
+      <tr><td><span class="ltr">Service Discovery</span></td><td>پیدا کردن endpointهای زندهٔ یه سرویس</td><td>etcd، ZooKeeper، DNS، sidecar</td></tr>
+      <tr><td><span class="ltr">Durable Execution</span></td><td>اجرای workflow با لاگ پایدار و بازپخش</td><td>exact-once، determinism</td></tr>
+      <tr><td><span class="ltr">Message Broker</span></td><td>واسط نگه‌دارندهٔ موقت پیام بین فرستنده و گیرنده</td><td>queue در برابر topic/pub-sub</td></tr>
+      <tr><td><span class="ltr">Actor Model</span></td><td>واحدهای هم‌زمان با state محلی و پیام ناهمزمان</td><td>Akka، Orleans، Erlang/OTP</td></tr>
+    </tbody></table>
+  </div><div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Encoding and evolution glossary"><table><thead><tr><th>Term</th><th>One-line definition</th><th>Interview keyword</th></tr></thead><tbody><tr><td><span class="ltr">Encoding / decoding</span></td><td>In-memory values to bytes and back</td><td>Serialize, marshal; parse, unmarshal</td></tr><tr><td><span class="ltr">Backward compatibility</span></td><td>New code reads old data</td><td>Reading from the past</td></tr><tr><td><span class="ltr">Forward compatibility</span></td><td>Old code reads new data</td><td>Handle unknown additions</td></tr><tr><td><span class="ltr">Rolling upgrade</span></td><td>New version, node by node</td><td>Version coexistence</td></tr><tr><td><span class="ltr">Data outlives code</span></td><td>Stored data retains its older format</td><td>Formats need lasting reader support</td></tr><tr><td><span class="ltr">Unknown-field preservation</span></td><td>Keep unknown fields across a rewrite</td><td>Stops silent data loss</td></tr><tr><td><span class="ltr">JSON Schema</span></td><td>Typing + validation for JSON docs</td><td>Open/closed content model, patternProperties</td></tr><tr><td><span class="ltr">Base64</span></td><td>Binary bytes represented as text</td><td>~33% size overhead</td></tr><tr><td><span class="ltr">MessagePack / CBOR</span></td><td>Binary representation of JSON-like data</td><td>66 vs 81 bytes — no schema</td></tr><tr><td><span class="ltr">Field tag (protobuf)</span></td><td>Field number in the binary wire format</td><td>Stable tags, reserve retired numbers</td></tr><tr><td><span class="ltr">Varint</span></td><td>Integers encoded with a variable byte count</td><td>1337 in two bytes</td></tr><tr><td><span class="ltr">Writer’s / reader’s schema</span></td><td>Schema used to write / schema expected at read time</td><td>Avro resolution by field name</td></tr><tr><td><span class="ltr">Schema registry</span></td><td>Versioned schema definitions and compatibility checks</td><td>Confluent, Apicurio, Espresso</td></tr><tr><td><span class="ltr">Object container file</span></td><td>Avro file with its writer schema in the header</td><td>Dumps and archives</td></tr><tr><td><span class="ltr">IDL</span></td><td>IDL: describe interfaces and data</td><td>OpenAPI, proto, Avro IDL</td></tr><tr><td><span class="ltr">Location transparency</span></td><td>One interface for local and remote operations</td><td>Account for network failure semantics</td></tr><tr><td><span class="ltr">Service discovery</span></td><td>Find a service’s available endpoints</td><td>etcd, ZooKeeper, DNS, sidecar</td></tr><tr><td><span class="ltr">Durable execution</span></td><td>Workflow history retained for recovery and replay</td><td>Replay, determinism, idempotent effects</td></tr><tr><td><span class="ltr">Message broker</span></td><td>Intermediary storing and routing messages</td><td>Queue vs topic/pub-sub</td></tr><tr><td><span class="ltr">Actor model</span></td><td>Local state with asynchronous message handling</td><td>Akka, Orleans, Erlang/OTP</td></tr></tbody></table></div></div>
+
+  <h3 id="s5-2"><span class="fa">۵.۲ سوالات پرتکرار مصاحبه (برای دیدن جواب کلیک کن)</span><span class="en">5.2 Frequent interview questions (click for answers)</span></h3>
+
+  <details><summary><span class="fa">۱. backward و forward compatibility یعنی چه و در APIها چطور معنا می‌شوند؟</span><span class="en">1. What do backward and forward compatibility mean — and in APIs?</span></summary>
+    <div class="fa"><p>backward یعنی کد جدید هنوز داده قدیمی رو بفهمه؛ forward یعنی کد قدیمی با داده جدید نترکه و نگهش داره. تو <span class="ltr">API</span> جدا حساب کن کی request رو می‌نویسه و کی response رو می‌خونه.</p>
+</div><div class="en"><p><b>Backward:</b> new code reads old data. <b>Forward:</b> old code reads new data. If the old reader writes the record back, also test that it preserves required information.</p><p>For an old client and new server, requests need backward compatibility and responses need forward compatibility. Reverse the versions and reverse the directions. Identify the writer and reader for each payload.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۲. چرا rolling upgrade هر دو نوع سازگاری را لازم دارد؟</span><span class="en">2. Why does a rolling upgrade need both compatibilities?</span></summary>
+    <div class="fa"><p>تو rolling upgrade همه nodeها با هم آپدیت نمی‌شن؛ یه مدت نسخه قدیم و جدید کنار هم کار می‌کنن و داده قدیم و جدید قاطی رد و بدل می‌شه. پس هر دو جهت خوندن رو لازم داری، نه فقط یکیش.</p>
+</div><div class="en"><p>A rolling upgrade leaves old and new nodes running together. New code may read old records, and old code may receive new ones. Clients can remain on old releases longer still. Test both mixed-version directions for the paths that can actually meet.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۳. خطرِ شکل ۵-۱ کتاب چیست و چطور رفع می‌شود؟</span><span class="en">3. What is the book’s Figure 5-1 danger, and the fix?</span></summary>
+    <div class="fa"><p>کد قدیمی فیلد ناشناخته رو نمی‌فهمه و می‌ندازتش دور؛ بعد که همون رکورد رو پس می‌نویسه، اون فیلد برای همیشه از داده اصلی می‌پره. راه حل: یا فیلد ناشناخته رو نگه دار، یا به‌جای بازنویسی کل رکورد فقط همون تیکه لازم رو update کن.</p>
+</div><div class="en"><p>Old code can decode a record successfully, keep only the fields it knows and then overwrite the original record. The new field disappears without a parse error.</p><p>Preserve unknown fields through the whole round trip, or update only the intended field. Protobuf binary messages support preservation, but JSON conversion or rebuilding a message from known fields can lose it. Test the update path the application really uses.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۴. چهار مشکلِ اصلیِ کدگذاریِ ویژهٔ زبان (مثل Serializable و pickle) چیست؟</span><span class="en">4. What are the four core problems of language-native encoding (Serializable, pickle)?</span></summary>
+    <div class="fa"><p>چهار تا دردسر بزرگ داره: به یه زبان و کلاس قفل می‌شی، بازسازی object از ورودی غریبه امنیت رو می‌ترکونه (RCE)، عوض کردن نسخه باهاش سخته، و برای تبادل داده تمیز نیست. برای ورودی نامطمئن؟ اصلاً سراغش نرو.</p>
+</div><div class="en"><p>Four concerns are language/class lock-in, unsafe object construction from untrusted bytes, weak version-evolution contracts, and encoding overhead such as Java serialization's size and speed costs. Use a separate, explicit exchange contract for long-lived data. Language-native convenience doesn't establish safe interoperability.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۵. مشکلِ اعداد در JSON چیست؟</span><span class="en">5. What’s the numbers problem in JSON?</span></summary>
+    <div class="fa"><p><span class="ltr">JSON</span> به هیچ خواننده‌ای قول دقت عدد نمی‌ده. مثلاً عدد معمولی <span class="ltr">JavaScript</span> عدد صحیح بزرگ رو دقیق نگه نمی‌داره و گرد می‌کنه. پس id بزرگ رو number نفرست.</p>
+</div><div class="en"><p>JSON doesn't guarantee that every reader uses the same numeric precision. A normal JavaScript Number can't represent every integer beyond 2^53. The chapter's X example sends a 64-bit post ID as both a number and a string so the exact identifier remains available.</p><p>For an identifier that must retain all digits, agree on a string representation. XML and CSV text also need a type contract.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۶. چرا برای داده‌های باینری در JSON از Base64 استفاده می‌کنند و هزینه‌اش چیست؟</span><span class="en">6. Why is Base64 used for binary data in JSON — at what cost?</span></summary>
+    <div class="fa"><p><span class="ltr">Base64</span> فقط بایت رو می‌کنه متن که بشه تو JSON حملش کرد. هزینش حدود یه‌سوم حجم اضافه‌ست؛ این encoding ـه، نه رمز — هیچ محرمانگی نمی‌ده.</p>
+</div><div class="en"><p>JSON/XML text doesn't directly store arbitrary binary bytes. Base64 represents them as text, adding roughly one-third to the size plus conversion work. It provides neither compression nor confidentiality. A binary format can offer a byte-string type directly; large files may fit a separate transfer path better.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۷. content model باز و بسته در JSON Schema یعنی چه؟</span><span class="en">7. What are open and closed content models in JSON Schema?</span></summary>
+    <div class="fa"><p>مدل باز فیلد اضافه رو قبول می‌کنه؛ مدل بسته ردش می‌کنه. باز باشی نسخه جدید راحت رد می‌شه ولی غلط ورودی رو نمی‌گیری؛ بسته باشی برعکس.</p>
+</div><div class="en"><p>An open model permits extra fields; <code>additionalProperties: true</code> is the default behavior. A closed model can reject them. Rules such as patternProperties can constrain keys and values, while additionalProperties controls remaining fields.</p><p>That means “add a field” isn't automatically compatible. Check the old validator as well as the new writer.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۸. MessagePack چقدر فضا جبران می‌کند و چرا کتاب چندان تحویلش نمی‌گیرد؟</span><span class="en">8. How much space does MessagePack save — and why doesn’t the book rate it?</span></summary>
+    <div class="fa"><p>رکورد سه‌فیلدیِ کتاب (<span class="ltr">userName</span>، <span class="ltr">favoriteNumber</span>، <span class="ltr">interests</span>) با MessagePack ۶۶ بایت می‌شود، در برابر ۸۱ بایت JSON؛ این عدد را به همهٔ رکوردها تعمیم نده. چون schema ندارد، اسم فیلدها هنوز در داده سفر می‌کند — باینری بودن به‌تنهایی معجزه نمی‌کند.</p>
+</div><div class="en"><p>The book's three-field record (userName, favoriteNumber, interests) uses 66 MessagePack bytes instead of 81 JSON bytes, about an 18% reduction. In the ordinary map encoding, field names remain inside each record.</p><p>The schema-driven examples use 32–33 bytes because they can omit those names. Keep the comparison attached to this record and encoding; another dataset can have a different result.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۹. field tag در Protocol Buffers چیست و چه قوانینی دارد؟</span><span class="en">9. What is a field tag in Protocol Buffers — what are its rules?</span></summary>
+    <div class="fa"><p>تگ همون شماره شناسنامه فیلد رو wire ـه. اسم فیلد رو هر وقت خواستی عوض کن، ولی شماره رو نه؛ شماره فیلد حذف‌شده رو هم به چیز جدید نده، reserve ـش کن.</p>
+</div><div class="en"><p>A tag number identifies a protobuf field on the binary wire. A source-level rename can keep that identity, but changing or reusing the number can make old data mean something else. Reserve retired tags. A name used in JSON or application code may have its own compatibility requirements.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۰. قواعد تکاملِ schema در protobuf برای افزودن/حذف/تغییر نوع چیست؟</span><span class="en">10. What are protobuf’s schema-evolution rules for add/remove/retype?</span></summary>
+    <div class="fa"><p>فیلد جدید فقط با شماره جدید؛ شماره حذف‌شده reserve می‌شه. تغییر نوع رو باید با جدول سازگاری wire چک کنی — حتی تغییر مجاز هم ممکنه بعضی مقدارها رو ببره (truncation). شماره ثابت به‌تنهایی یعنی معنا حفظ شده؟ نه.</p>
+</div><div class="en"><p>Add fields with unused numbers. Reserve retired numbers, and names where needed. Check type changes against the wire-compatibility rules and the permitted values. A 64-bit value read into an older 32-bit field can truncate even when the bytes parse.</p><p>Stable numbers protect identity. They don't prove that every reader interprets the value correctly.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۱. Avro هنگام decode از چه چیزی استفاده می‌کند و writer's schema از کجا می‌آید؟</span><span class="en">11. What does Avro decode with — and where does the writer’s schema come from?</span></summary>
+    <div class="fa"><p><span class="ltr">Avro</span> موقع decode اسکیمای نویسنده و خواننده رو جفت می‌کنه (resolution). بایت خالی به‌تنهایی هیچی نیست؛ اسکیمای نویسنده یا تو سرآغاز فایله یا با id از registry میاد.</p>
+</div><div class="en"><p>Avro decodes with the writer's schema and resolves against the reader's expected schema, matching record fields by name.</p><p>The writer schema can be stored in an object container file header, identified per record through a registry such as Confluent's, or negotiated for an Avro RPC connection. Keep the identifier and the referenced schema available for retained data.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۲. قواعدِ Avro دربارهٔ مقدارِ پیش‌فرض (default) چیست؟</span><span class="en">12. What are Avro’s default-value rules?</span></summary>
+    <div class="fa"><p>اگه خواننده فیلدی بخواد که نویسنده نداره، باید تو اسکیمای خواننده <span class="ltr">default</span> باشه وگرنه decode می‌ترکه. حذف فیلد هم همینه و به قرارداد خواننده قدیمی برمی‌گرده. <span class="ltr">default</span> یعنی «جای خالی رو پر کن»، نه «نوشتن اختیاریه».</p>
+
+<p class="small">منبعِ توضیحِ فنی: <a href="https://avro.apache.org/docs/1.12.0/specification/#schema-resolution" target="_blank" rel="noopener">قواعدِ رسمیِ تطبیقِ اسکیمای Avro</a></p></div><div class="en"><p>If the reader expects a field absent from the writer's schema, the reader needs a valid default. Otherwise resolution fails. Adding a field therefore needs a new-reader default for old records; removing one needs a default in old readers that still expect it.</p><p>A default fills that resolution gap. It doesn't make the field optional when encoding against a writer schema that includes it.</p><p class="small">Source: <a href="https://avro.apache.org/docs/1.12.0/specification/#schema-resolution" target="_blank" rel="noopener">Avro's schema-resolution rules</a>.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۳. چرا در Avro برای nullable بودن باید union نوشت؟</span><span class="en">13. Why must Avro nullability use a union?</span></summary>
+    <div class="fa"><p>تو Avro هیچ فیلدی خودش null‌پذیر نیست؛ باید تو <span class="ltr">union</span> صریح بگی <span class="ltr">null</span> هم مجازه. نبودن فیلد، null بودن مقدار، و <span class="ltr">default</span> داشتن سه‌تای جدان.</p>
+</div><div class="en"><p>Declare every allowed type explicitly. For a nullable long, the example uses <code>union { null, long }</code>. A null-first union with a null default handles older writer schemas that lack the field.</p><p>Keep three concepts separate: a field absent from the writer's schema, a present field whose value is null, and a reader field with a default. Each answers a different question.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۴. تغییر نامِ فیلد در Avro چرا فقط backward است؟</span><span class="en">14. Why is an Avro field rename backward-only?</span></summary>
+    <div class="fa"><p>با <span class="ltr">alias</span> خواننده جدید اسم قدیمی نویسنده رو می‌فهمه — پس rename فقط backward می‌شه. خواننده قدیمی اسم جدید رو نمی‌شناسه، پس forward نداری. هر جهت رو جدا تست کن.</p>
+</div><div class="en"><p>A new reader can use an alias to recognize an old writer's field name. That supports the backward direction. An old reader doesn't know the new reader's alias, so the reverse direction doesn't follow automatically.</p><p>Adding a union branch has a similar risk: a new reader can accept old branches, while an old reader may reject a newly written branch. Test each direction.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۵. مزایای قالب‌های باینریِ مبتنی بر schema نسبت به JSON چیست؟</span><span class="en">15. What advantages do schema-driven binary formats have over JSON?</span></summary>
+    <div class="fa"><p>با schema اسم و نوع فیلد از تک‌تک رکوردها حذف می‌شه — هم حجم کم می‌شه، هم قرارداد شفافه، هم validation و codegen داری. ولی schema به‌خودی‌خود سازگاری نمیاره؛ قاعده تغییر و پیاده‌سازی درست می‌خواد.</p>
+</div><div class="en"><p>A schema can remove repeated field metadata, document structure and support generated code and compatibility checks. A registry lets you check proposed changes before deployment.</p><p>The costs include schema management and tools for inspecting binary data. A schema defines the structure; the change rules and the implementation determine whether evolution is safe.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۶. «data outlives code» یعنی چه و چه نتیجه‌ای دارد؟</span><span class="en">16. What does “data outlives code” mean — what follows?</span></summary>
+    <div class="fa"><p>داده خیلی بیشتر از کد عمر می‌کنه. deploy جدید فایل و رکورد قدیمی رو خودش نو نمی‌کنه؛ باید از اول طراحی کنی کدِ ننوشته فردا داده امروز رو بخونه، یا مهاجرت جدا بذاری. تموم شدن deploy یعنی تموم شدن داده قدیمی؟ نه!</p>
+</div><div class="en"><p>A deployment taking minutes doesn't rewrite data stored in 2019. An engine may convert records later, for example during LSM compaction, or represent a nullable SQL column without rewriting every row. Other changes need a separate migration.</p><p>Design for future readers of today's records, and retained old records under tomorrow's code. Deployment and data migration have different lifetimes.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۷. سه تفاوتِ محوریِ فراخوانیِ شبکه‌ای با فراخوانیِ محلی چیست؟</span><span class="en">17. What are three core network-call vs local-call differences?</span></summary>
+    <div class="fa"><p>فراخوانی شبکه سه‌تا فرق بزرگ با تابع محلی داره: ممکنه اصلاً نرسه، بعد از <span class="ltr">timeout</span> نمی‌دونی اجرا شد یا نه، و تأخیرش خیلی نوسان داره. تازه قالب تبادل بین برنامه‌ها رو هم باید حل کنی. شبیه بودن ظاهر <span class="ltr">RPC</span> به تابع محلی این‌ها رو پاک نمی‌کنه.</p>
+</div><div class="en"><p>A remote request may never arrive. A timeout can leave its outcome unknown. Latency can vary widely. Retrying an uncertain result can repeat an action, so the API needs an idempotence policy.</p><p>Values also cross a format and sometimes a language boundary; pointers don't. An RPC wrapper can simplify the call syntax without removing any of those responsibilities.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۸. چرا در RPC فقط backward برای request و forward برای response کافی است؟</span><span class="en">18. Why is backward-on-request + forward-on-response enough in RPC?</span></summary>
+    <div class="fa"><p>این دو جهت فقط وقتی کافیه که اول سرور آپدیت بشه بعد کلاینت: سرور جدید request قدیمی رو می‌خونه (backward)، کلاینت قدیمی response جدید رو تحمل می‌کنه (forward). اگه کلاینت جدید به سرور قدیمی بخوره، جهت‌های برعکس هم لازم داری — حکم کلی نده.</p>
+</div><div class="en"><p>Only under a server-first rollout can you limit that transition to backward-compatible requests and forward-compatible responses. A new client reaching an old server needs the reverse checks too.</p><p>Across organizations, you don't control the client's upgrade date. Agree on a support period or parallel API versions. Check the actual deployment paths before choosing compatibility directions.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۹. تفاوتِ queue و topic (pub/sub) چیست؟</span><span class="en">19. What’s the queue vs topic (pub/sub) difference?</span></summary>
+    <div class="fa"><p>تو queue هر پیام فقط به یه consumer می‌رسه — تقسیم کار. تو pub/sub هر گروه subscriber یه کپی از همون رویداد می‌گیره — تکثیر بین گروه‌ها؛ تازه داخل هر گروه می‌شه بار رو تقسیم کرد.</p>
+</div><div class="en"><p>A queue shares work among consumers: one worker handles a delivery. Pub/sub gives independent subscriber groups access to the same event; workers can share work within each group. Redelivery can still occur, so neither pattern removes duplicate-handling requirements.</p><p>Choose a payload contract and, where useful, a schema registry. A forwarding consumer must retain unknown information that downstream readers still need.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۲۰. durable execution چطور «دقیقاً یک‌بار» می‌دهد و چه محدودیت‌هایی دارد؟</span><span class="en">20. How does durable execution deliver “exactly once” — and its limits?</span></summary>
+    <div class="fa"><p>موتور durable پیشرفت رو ذخیره می‌کنه و بعد از crash از روی تاریخچه ادامه می‌ده. ولی «دقیقاً یه‌بار» برای دنیای بیرون مفت نیست — مقصد باید idempotent باشه یا با id تکراری مهار بشه. دوام یعنی ادامه از تاریخچه، نه یه‌بار اجرا شدن.</p>
+</div><div class="en"><p>Durable execution stores history and uses recorded results when execution resumes. It can skip calls whose success was recorded, while an activity with no recorded outcome may be retried.</p><p>Protect external effects with idempotence or stable IDs and deduplication. Keep workflow changes compatible with existing histories, preserve the expected decision order and use deterministic replay. Avoid uncontrolled clock reads, randomness or I/O in that replay path. Durable means resumable; it doesn't mean every activity runs only once.</p>
+</div>
+  </details>
+</section>
+
+<section id="s5-3">
+  <h2 class="reveal"><span class="secnum">5.3</span><span class="fa">اشتباهات رایج در جواب‌های مصاحبه</span><span class="en">5.3 Common interview mistakes</span></h2>
+  <div class="fa">
+<ul>    <li>قاطی کردن backward و forward؛ همیشه از خودت بپرس «<b>کی</b> داره <b>چی</b> رو می‌خونه؟» — جوابش جهت رو معلوم می‌کنه.</li>
+    <li>فکر کنی «JSON که schema نداره پس تکامل نمی‌خواد» — داده JSON هم سال‌ها می‌مونه و کد قدیمی می‌تونه فیلد جدید رو بی‌صدا پاک کنه.</li>
+    <li>دست بردن به tag تو protobuf یا دادن شماره فیلد حذف‌شده به یه فیلد جدید — یعنی داده قدیمی رو با معنای غلط می‌خونی، عملاً نابودش می‌کنی.</li>
+    <li>تو Avro فیلد بدون default اضافه کنی بعد تعجب کنی چرا backward ترکید — بدون default خواننده جدید داده قدیمی رو نمی‌فهمه.</li>
+    <li>فرض کنی همه کتابخونه‌ها فیلد ناشناخته رو نگه می‌دارن؛ این رفتار رو باید صریح چک و تست کنی، حدس نزن.</li>
+    <li>فکر کنی «باینری یعنی فشرده»؛ MessagePack فقط ۶۶ در برابر ۸۱ بایته — فشردگی واقعی وقتی میاد که schema اسم فیلدها رو از wire حذف کنه.</li>
+    <li>با RPC مثل تابع محلی رفتار کنی و timeout و retry و idempotence رو یادت بره — تهش تو پروداکشن می‌فهمی فرقشون چیه.</li>
+    <li>تو workflow ـی durable ترتیب activityها رو به‌هم بزنی و انتظار replay سالم داشته باشی، یا determinism رو یادت بره.</li>
+    <li>یادت بره تو معماری event-driven و workflow، صدا زدن API غریبه بدون idempotent بودن یعنی تکرار = دردسر.</li>
+  </ul></div><div class="en"><ul><li>Mixing up backward and forward. Identify who wrote the data and who's reading it.</li><li>Assuming JSON needs no evolution policy. Old code can still discard new fields during a rewrite.</li><li>Changing a protobuf tag or reusing a retired number for a different meaning.</li><li>Adding an Avro reader field without the default needed for older writer schemas.</li><li>Assuming every library or transformation preserves unknown fields. Test the actual round trip.</li><li>Generalizing “binary is smaller” from one record. The 66-versus-81-byte example isn't a universal compression ratio.</li><li>Treating RPC as a local call and leaving timeouts, uncertain results and idempotence unexplained.</li><li>Reordering durable-workflow decisions without planning how old histories replay.</li><li>Retrying an external action in a workflow or event handler without an idempotence or deduplication contract.</li></ul></div>
+
+  <h3 id="s5-4"><span class="fa">۵.۴ چک‌لیست مرور ۵ دقیقه‌ای قبل از مصاحبه</span><span class="en">5.4 Five-minute pre-interview checklist</span></h3>
+  <div class="fa">
+<ul>    <li>تعریف backward/forward رو بگو + بگو تو API به request/response چی می‌شه.</li>
+    <li>قصه شکل ۵-۱ رو تو ۳ جمله بگو: فیلد ناشناخته چرا می‌پره و چطور جلوش رو می‌گیری.</li>
+    <li>سه خانواده قالب و حکم نهایی: ویژه زبان (ممنوع)، متنی (تبادل انسان‌خوان)، باینری schema-driven (فشرده و تکامل‌پذیر).</li>
+    <li>قاعده تکامل protobuf (تگ ثابته، اسم آزاده، حذف‌شده reserve) و Avro (default اجباری، null فقط با union، alias فقط backward).</li>
+    <li>سه‌جایی که writer's schema تو Avro ازش میاد + ایده resolution (ignore / default) رو بگو.</li>
+    <li>«data outlives code» یعنی چی و تو چهار حالت جریان داده (پایگاه داده، RPC، workflow، broker) تکلیف سازگاری چیه — جدول بخش ۴ رو از حفظ بگو.</li>
+    <li>پنج‌تا فرق RPC با تابع محلی + سه محدودیت durable execution (idempotence، ترتیب، determinism) رو بگو.</li>
+  </ul></div><div class="en"><ol><li>Define backward and forward compatibility, then identify each direction for requests and responses.</li><li>Explain Figure 5-1 in three sentences: how the unknown field is lost and how to preserve it.</li><li>Compare language-native, textual and schema-driven binary formats, including their lifetime and reader assumptions.</li><li>Explain protobuf's stable tags and reserved numbers, plus Avro defaults, nullable unions and reader-side aliases.</li><li>Name three ways to retrieve an Avro writer schema and explain ignore/default resolution.</li><li>Explain “data outlives code” for databases, APIs, workflow histories and broker messages.</li><li>Give five differences between RPC and local calls, then explain durable execution's idempotence, ordering and determinism requirements.</li></ol></div>
+</section>
+
+<section id="s6">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۶</span><span class="en">6</span></span><span class="fa">تمرین‌های مصاحبه و آزمایشگاه</span><span class="en">Interview exercises and hands-on labs</span></h2>
+<p class="exercise-section-note"><span class="fa">یادت باشه این تمرین‌ها برای مسیر Backend / Distributed Systems در ۱۴ اکتبر ۲۰۲۶ بازبینی شدن. سطح مال نسخه مصاحبه‌ست؛ زمان آزمایشگاه جداست.</span><span class="en">Reviewed on 14 October 2026 for Backend / Distributed Systems. Level refers to the interview brief; full-lab time is separate.</span> <a href="../exercise-audit.html"><span class="fa">روش ارزیابی و مسیر مطالعه</span><span class="en">Method and study path</span></a></p>
+  <article class="exercise-block" id="exercise-1" data-reviewed-exercise="1">
+<h3><span class="fa">تمرین ۱ — بایت‌ها را دستی بشمار</span><span class="en">Exercise 1 — count the bytes by hand</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-foundation"><span class="fa">L1 · پایه</span><span class="en">L1 · Foundations</span></span><span class="exercise-label priority-role"><span class="fa">وابسته به نقش</span><span class="en">Role-specific</span></span><span class="exercise-label"><span class="fa">25 دقیقه بحث</span><span class="en">25 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">فهمیدن wire format برای protocol و storage خوبه. ولی حفظ کردن عدد ۶۶ و ۳۳ بایت اولویت عمومی نداره. شرط حفظ unknown field باید دقیق باشه.</span><span class="en">Honestly, wire formats teach you a lot about protocols and storage. But memorizing 66 versus 33 bytes isn&#x27;t the point. The unknown-field rule is what you must get exactly right.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">داستان از این قراره که یه رکورد کوچیک داری و می‌خوای خرج JSON و MessagePack و Protobuf رو بفهمی. فرقشون توی schema و حجم و debugging رو بگو. یه tag رو دستی decode کن. بعد فیلد email رو اضافه کن و دو مسیر رو مقایسه کن: binary round-trip در برابر تبدیل به JSON، از نظر حفظ unknown field.</span><span class="en">Honestly, friend, you&#x27;ve got one small record and you want to feel the cost of JSON versus MessagePack versus Protobuf. Explain how they differ in schema, size, and debugging. Decode one tag by hand. Then add an email field and compare two paths — a binary round-trip against a JSON conversion — in terms of keeping unknown fields.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">tag و varint رو می‌فهمی، عدد حفظ نمی‌کنی</span><span class="en">You get tags and varints without memorizing totals</span></li><li><span class="fa">runtime و نوع تبدیل رو مشخص می‌کنی</span><span class="en">You name the runtime and the conversion type</span></li><li><span class="fa">سازگاری wire رو با سازگاری API قاطی نمی‌کنی</span><span class="en">You keep wire compatibility apart from API compatibility</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">یه proxy قدیمی پیام رو field-by-field توی پیام جدید کپی می‌کنه. چه داده‌ای گم می‌شه؟</span><span class="en">An old proxy copies a message field-by-field into a fresh one. What data quietly disappears?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۱–۲ ساعت</span><span class="en">Extended hands-on laboratory · estimated 1–2 hours</span></summary><div class="fa"><p>رکورد <code>{"userName": "Martin", "favoriteNumber": 1337, "interests": ["daydreaming", "hacking"]}</code> رو بردار. اول با قواعد MessagePack (بایت نوع + طول) و بعد با قواعد varint و tag پروتوباف بخش ۳.۴ دستی کدش کن و بایت‌ها رو بشمار؛ باید نزدیک ۶۶ و ۳۳ بایت بشی. بعد یه فیلد تازه (<code>email</code>) با tag شماره ۴ اضافه کن و نشون بده کد قدیمیت که tag شماره ۴ رو نمی‌شناسه چطور رکورد رو round-trip می‌کنه بدون اینکه داده‌ای بترکه.</p></div><div class="en"><p>Take the record <code>{"userName": "Martin", "favoriteNumber": 1337, "interests": ["daydreaming", "hacking"]}</code>, friend. First hand-encode it with MessagePack rules (type plus length bytes), then with protobuf varint and tag rules from section 3.4, and count the bytes — you should land near 66 and 33. Then add a fresh <code>email</code> field with tag 4 and show how your old code, which doesn't know tag 4, still round-trips the record without losing anything.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch5-ex1"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-1"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://protobuf.dev/programming-guides/proto3/" target="_blank" rel="noopener">Protobuf · proto3 language guide</a> · <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering" target="_blank" rel="noopener">Atlassian · engineering interview handbook</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch5-ex1"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+  <article class="exercise-block" id="exercise-2" data-reviewed-exercise="2">
+<h3><span class="fa">تمرین ۲ — تکاملِ schema زیرِ فشار</span><span class="en">Exercise 2 — schema evolution under pressure</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label priority-core"><span class="fa">اولویت اصلی</span><span class="en">Core priority</span></span><span class="exercise-label"><span class="fa">40 دقیقه بحث</span><span class="en">40 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">جهت writer→reader و فرمت binary و JSON و tag و default و alias همه باید صریح باشن. parse شدن با حفظ همهٔ مقدارها یکی نیست.</span><span class="en">Rule of thumb — name the writer→reader direction, the binary/JSON format, tags, defaults, and aliases. Parsing successfully is not the same as preserving every value.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">حالا می‌ری سراغ Avro و Protobuf زیر فشار. افزودن فیلد و rename و تغییر cardinality رو چک کن. جهت writer→reader رو دقیق بگو، فرمت binary و JSON رو مشخص کن، و نقش tag و default و alias رو روشن کن. تغییر scalar-to-array رو با فیلد جدید و دورهٔ dual compatibility منتشر کن. آخرش compatibility test و rollback هم بذار.</span><span class="en">Rule of thumb, friend: always name the direction first. Compare Avro and Protobuf on field addition, renames, and cardinality changes. State the writer→reader direction, the binary versus JSON format, and the exact role of tags, defaults, and aliases. Ship a scalar-to-array change with a new field plus a dual-compatibility window, with compatibility tests and a rollback plan.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">روشن می‌کنی backward یعنی reader جدید با writer قدیم</span><span class="en">You spell out that backward means new reader with old writer</span></li><li><span class="fa">rename توی Avro رو دوطرفهٔ خودکار فرض نمی‌کنی</span><span class="en">You don&#x27;t treat an Avro rename as automatically two-way</span></li><li><span class="fa">packed بودن numeric و repeated رشته‌ای lossy رو می‌بینی</span><span class="en">You catch packed numerics and lossy repeated strings</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">consumerهای قدیمی ماه‌ها عقبن. کی tag یا فیلد قدیمی رو حذف می‌کنی؟</span><span class="en">Old consumers are months behind. When do you finally delete the old field or tag?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۲–۴ ساعت</span><span class="en">Extended hands-on laboratory · estimated 2–4 hours</span></summary><div class="fa"><p>برای پروفایل کاربر schemaهای Avro و Protobuf بنویس با نسخهٔ runtime مشخص. افزودن فیلد و rename و singular→repeated رو در هر دو جهت <span class="ltr">old writer→new reader</span> و <span class="ltr">new writer→old reader</span> آزمایش کن. توی Avro مقدار default سمت reader و جهت alias رو صریح بنویس؛ nullable بودن به‌تنهایی default نمی‌سازه. توی Protobuf tag رو ثابت نگه دار و فرق binary با JSON رو بسنج: حفظ unknown field در binary round-trip در برابر حذفش در JSON یا کپی field-by-field. برای cardinality نوع scalar و message و packed بودن رو مشخص کن و فقط به parse موفق بسنده نکن — باید همهٔ مقدارها چک بشن. مسیر امن رو با فیلد و tag تازه و دورهٔ dual-read و dual-write و آزمون rollback طراحی کن؛ معیار قبولی «حفظ معنا»ست.</p></div><div class="en"><p>Write Avro and Protobuf user-profile schemas with named runtime versions. Test field addition, rename, and singular→repeated in both <span class="ltr">old-writer→new-reader</span> and <span class="ltr">new-writer→old-reader</span> directions. In Avro, state the reader default and the alias direction explicitly — nullable alone gives you no default. In Protobuf, keep tags fixed and compare binary with JSON: unknown-field preservation in a binary round-trip versus dropping it in JSON or field-by-field copies. For cardinality, pin down the scalar/message type and packed encoding, and don't stop at successful parsing — verify every value. Design the safe path with a new field and new tag, a dual-read/dual-write window, and rollback tests. Semantic preservation is the acceptance bar.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="small"><span class="fa">این آزمایشگاه همان تمرین مصاحبه است، ولی معیار پاسخش بلندتر است: نسخهٔ runtime صریح، default سمت reader، رفتار unknown field در binary در برابر JSON، cardinality و آزمون rollback را هم می‌خواهد.</span><span class="en">This lab is the same interview task with a longer rubric: it also requires an explicit runtime version, reader-side defaults, unknown-field behavior in binary versus JSON, cardinality, and rollback tests.</span></p>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch5-ex2"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-2"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://protobuf.dev/programming-guides/proto3/" target="_blank" rel="noopener">Protobuf · proto3 language guide</a> · <a href="https://avro.apache.org/docs/1.12.0/specification/" target="_blank" rel="noopener">Avro 1.12 · schema resolution</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch5-ex2"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+  <article class="exercise-block" id="exercise-3" data-reviewed-exercise="3">
+<h3><span class="fa">تمرین ۳ — از تئوری تا عملیات</span><span class="en">Exercise 3 — from theory to operations</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-staff"><span class="fa">L3 · Staff / Principal</span><span class="en">L3 · Staff / Principal</span></span><span class="exercise-label priority-core"><span class="fa">اولویت اصلی</span><span class="en">Core priority</span></span><span class="exercise-label"><span class="fa">45 دقیقه بحث</span><span class="en">45 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">durable workflow و replay و side effect برای backend جدی حسابی ارزش داره. به شرطی که تصمیم قطعی و نسخه‌بندی invocationها روشن باشه.</span><span class="en">Think of it this way — durable workflows, replay, and side effects are gold for serious backend work. But only when outcome decisions and in-flight versioning are explicit.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">نوبتی هم باشه نوبت workflow واقعیه: موجودی و پرداخت و ارسال. طوری طراحیش کن که crash و retry نترکونتش. شناسهٔ هر گام و log پایدار و نتیجهٔ ذخیره‌شده و compensation رو مشخص کن. تغییر ترتیب گام‌ها و branching و schema رو برای invocationهای در جریان نسخه‌بندی کن و خرج recovery رو هم بگو.</span><span class="en">Picture this, friend — a real workflow with inventory, payment, and shipping. Design it so crashes and retries don&#x27;t blow it apart. Pin down each step&#x27;s ID, the durable log, stored results, and compensation. Version step reordering, branching, and payload schemas for invocations already in flight, and state the recovery cost.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">شناسه بین retryها ثابت می‌مونه</span><span class="en">Your IDs stay stable across retries</span></li><li><span class="fa">پرداخت و ارسال بیرونی با قرارداد idempotency پوشش داده می‌شن</span><span class="en">External payment and shipping sit behind an idempotency contract</span></li><li><span class="fa">کد جدید replay تاریخچهٔ قدیم رو نمی‌شکنه</span><span class="en">New code doesn&#x27;t break replay of old histories</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">provider ارسال idempotency key نداره. تضمینت چطور عوض می‌شه؟</span><span class="en">The shipping provider has no idempotency key. How does your guarantee change?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳–۶ ساعت</span><span class="en">Extended hands-on laboratory · estimated 3–6 hours</span></summary><div class="fa"><p>یه workflow سه‌مرحله‌ای «ثبت‌سفارش» بساز (موجودی، پرداخت، ارسال) که قابل بازپخشه. برای هر گام شناسهٔ idempotency تعریف کن، مشخص کن دقیقاً چی توی log پایدار می‌ره و بنویس اگه مرحلهٔ سوم دوبار اجرا بشه چی می‌شه. آخرش سه تا تغییر کد که بازپخش invocationهای در جریان رو می‌شکنن فهرست کن و برای هرکدوم راه «نسخهٔ جدا» رو شرح بده.</p></div><div class="en"><p>Design a replayable three-step "place-order" workflow (inventory, payment, shipping), friend. Define one idempotency ID per step, pin down exactly what lands in the durable log, and write out what happens if step three runs twice. Finish by listing three code changes that break in-flight replay, with the "separate version" remedy for each.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch5-ex3"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-3"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/" target="_blank" rel="noopener">AWS · safe retries with idempotent APIs</a> · <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering" target="_blank" rel="noopener">Atlassian · engineering interview handbook</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch5-ex3"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+<div class="doc-nav"><a href="../ch4-storage-retrieval/index.html"><span class="fa">→ فصل ۴: ذخیره‌سازی و بازیابی</span><span class="en">→ Chapter 4: Storage and retrieval</span></a><a href="../ch6-replication/index.html"><span class="fa">فصل ۶: تکثیر ←</span><span class="en">Chapter 6: Replication →</span></a></div></section>
+
+</main>
+</div>
+
+<footer class="footer">
+  <div class="giant">DDIA<em>·</em>05</div>
+  <p class="small">
+    <span class="fa">بر پایه «Designing Data-Intensive Applications، ویرایش ۲» · فصل ۵ · نمودارهای تعاملی با Archify، نمودارهای مفهومی دستی</span>
+    <span class="en">Based on “Designing Data-Intensive Applications, 2nd Edition” · Chapter 5 · Interactive diagrams with Archify, concept diagrams hand-built</span>
+  </p>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/concept-labs.js" defer></script>
+<script src="../assets/glossary-data.js"></script>
+<script src="../assets/glossary.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-hue="butter" data-title-fa="DDIA فصل ۲: تعریف نیازمندی‌های غیرعملکردی" data-title-en="DDIA Chapter 2: Defining Nonfunctional Requirements">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA Chapter 2: Defining Nonfunctional Requirements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/ddia.css">
+<link rel="stylesheet" href="../assets/exercise-audit.css">
+<link rel="stylesheet" href="../assets/concept-labs.css">
+<link rel="stylesheet" href="../assets/glossary.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="../index.html">DDIA<em>·</em><span class="fa">مطالعه</span><span class="en">STUDY</span></a>
+  <nav class="topnav">
+    <a href="../index.html"><span class="fa">نقشه راه</span><span class="en">Roadmap</span></a>
+    <a href="index.html" aria-current="page"><span class="fa">فصل ۲</span><span class="en">Chapter 2</span></a>
+    <a href="../ch3-data-models/index.html"><span class="fa">فصل بعد</span><span class="en">Next chapter</span></a>
+    <a href="../glossary/index.html"><span class="fa">واژه‌نامه</span><span class="en">Glossary</span></a>
+  </nav>
+  <button class="langbtn" data-lang-toggle><span class="fa">EN</span><span class="en">فارسی</span></button>
+  <button class="iconbtn" data-theme-toggle aria-label="theme">
+    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+
+<section class="doc-hero">
+  <div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <p class="crumb"><a href="../index.html"><span class="fa">نقشه راه</span><span class="en">Roadmap</span></a>/ <span class="fa">فصل ۲</span><span class="en">Chapter 2</span></p>
+  <h1 class="reveal"><span class="fa">تعریف نیازمندی‌های غیرعملکردی</span><span class="en">Defining nonfunctional requirements</span></h1>
+  <p class="lede reveal">
+    <span class="fa">تو این فصل کیفیت سرویس رو تبدیل می‌کنیم به سؤال‌هایی که می‌شه سنجید: جواب چقدر طول می‌کشه، سیستم چقدر بار تحمل می‌کنه و موقع خرابی چی می‌شه؟ هدف حفظ کردن عددها نیست؛ باید بفهمی هر عدد برای کاربر چه حسی می‌سازه.</span>
+    <span class="en">How long does a user wait? How much traffic can the service handle? What happens when a component breaks? In this chapter, you'll turn those questions into requirements you can test. Give each number a meaning before you memorize it.</span>
+  </p>
+  <div class="meta-row reveal">
+    <span><b><span class="fa">۱۰</span><span class="en">10</span></b> <span class="fa">۱۰ نمودار + روایت گام‌به‌گام</span><span class="en">10 diagrams with step-by-step narration</span></span><span class="dot">·</span>
+    <span><span class="fa">محور: performance · reliability · scalability · maintainability</span><span class="en">Theme: performance · reliability · scalability · maintainability</span></span><span class="dot">·</span>
+    <span><span class="fa">زمان مطالعه: حدود ۵۵ دقیقه</span><span class="en">Reading time: ~55 min</span></span>
+  </div>
+</section>
+
+<div class="doc-wrap">
+<nav class="toc">
+<a class="fa" href="#chapter-examples">مثال‌های فنی این فصل</a>
+
+  <h3><span class="fa">فهرست موضوع‌ها</span><span class="en">Contents</span></h3>
+  <a href="#s0"><span class="fa">۰. نیازمندی غیرعملکردی چیست؟</span><span class="en">0. What are nonfunctional requirements?</span></a>
+  <a href="#s1"><span class="fa">۱. بررسی یک نمونه: تایم‌لاین شبکهٔ اجتماعی</span><span class="en">1. Case study: social-network timeline</span></a>
+  <a class="lvl2" href="#s1-0"><span class="fa">۱.۱. نمودار ER: اسکیمای شبکهٔ اجتماعی</span><span class="en">1.1. ER diagram: the social schema</span></a>
+  <a class="lvl2" href="#s1-1"><span class="fa">۱.۲. نمودار fan-out</span><span class="en">1.2. Fan-out diagram</span></a>
+  <a href="#s2"><span class="fa">۲. توصیف Performance</span><span class="en">2. Describing performance</span></a>
+  <a class="lvl2" href="#s2-1"><span class="fa">۲.۱. Response time در برابر Throughput</span><span class="en">2.1. Response time vs throughput</span></a>
+  <a class="lvl2" href="#s2-0"><span class="fa">۲.۲. نمودار وضعیت: اضافه‌بار تا فروپاشی</span><span class="en">2.2. State diagram: overload to collapse</span></a>
+  <a class="lvl2" href="#s2-2"><span class="fa">۲.۳. میانگین در برابر Percentile</span><span class="en">2.3. Mean vs percentiles</span></a>
+  <a class="lvl2" href="#s2-3"><span class="fa">۲.۴. SLO، SLA و نمودار tail latency</span><span class="en">2.4. SLO, SLA and the tail-latency diagram</span></a>
+  <a href="#s3"><span class="fa">۳. Reliability و Fault Tolerance</span><span class="en">3. Reliability and fault tolerance</span></a>
+  <a class="lvl2" href="#s3-1"><span class="fa">۳.۱. خرابی سخت‌افزار، نرم‌افزار و انسان</span><span class="en">3.1. Hardware, software and human faults</span></a>
+  <a class="lvl2" href="#s3-2"><span class="fa">۳.۲. نمودار تحمل خرابی</span><span class="en">3.2. Fault-tolerance diagram</span></a>
+  <a href="#s4"><span class="fa">۴. Scalability</span><span class="en">4. Scalability</span></a>
+  <a class="lvl2" href="#s4-1"><span class="fa">۴.۱. مدل‌های مقیاس‌پذیری</span><span class="en">4.1. Scalability models</span></a>
+  <a class="lvl2" href="#s4-2"><span class="fa">۴.۲. نمودار تصمیم مقیاس</span><span class="en">4.2. Scaling-decision diagram</span></a>
+  <a href="#s5"><span class="fa">۵. Maintainability</span><span class="en">5. Maintainability</span></a>
+  <a href="#s6"><span class="fa">۶. بستهٔ مصاحبه</span><span class="en">6. Interview pack</span></a>
+  <a class="lvl2" href="#s6-1"><span class="fa">۶.۱. همه‌چیز در یک نگاه</span><span class="en">6.1. Everything at a glance</span></a>
+  <a class="lvl2" href="#s6-2"><span class="fa">۶.۲. سوالات پرتکرار</span><span class="en">6.2. Frequent questions</span></a>
+  <a class="lvl2" href="#s6-3"><span class="fa">۶.۳. اشتباهات رایج</span><span class="en">6.3. Common mistakes</span></a>
+  <a class="lvl2" href="#s6-4"><span class="fa">۶.۴. چک‌لیست ۵ دقیقه‌ای</span><span class="en">6.4. Five-minute checklist</span></a>
+  <a href="#s7"><span class="fa">۷. تمرین‌های عملی</span><span class="en">7. Hands-on exercises</span></a>
+
+
+
+<!-- concept-lab-toc:start -->
+<a href="#try-queue"><span class="en">Try it: A burst meets a fixed service rate</span><span class="fa">امتحان کن: برخورد موج درخواست با ظرفیت محدود</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-fanout"><span class="en">Try it: One post, many followers</span><span class="fa">امتحان کن: یک پست، چند دنبال‌کننده</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-tail"><span class="en">Try it: The average hides the slow user</span><span class="fa">امتحان کن: میانگین کاربر کند را پنهان می‌کند</span></a>
+<!-- concept-lab-toc:end -->
+</nav>
+
+<main class="doc">
+<!-- ============ SECTION 0 ============ -->
+<section id="s0">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۰</span><span class="en">0</span></span> <span class="fa">نیازمندی غیرعملکردی چیست؟</span><span class="en">What are nonfunctional requirements?</span></h2>
+<aside class="callout fa example-index" id="chapter-examples" aria-label="مثال‌های فنی فصل ۲">
+<div class="tag">مثال‌های فنی فصل ۲</div>
+<p>هر مثال رو مثل یه قصهٔ سه‌تیکه بخون: اول صحنه، بعد قدم‌به‌قدم، آخرش هم نتیجه و چراش. عددها فرضین، مال کلاسن؛ اسم ابزار هم فقط اونجایی اومده که خود اون ابزار موضوع بحثه.</p>
+<details><summary>فهرستِ مثال‌ها؛ رفتن مستقیم به هر موضوع</summary><ul>
+<li><a href="#example-ch2-0">نیاز قابل‌آزمون برای جست‌وجو</a></li>
+<li><a href="#example-ch2-1">ساخت تایم‌لاین یک کاربر</a></li>
+<li><a href="#example-ch2-2">محاسبهٔ بار polling</a></li>
+<li><a href="#example-ch2-3">پرس‌وجوی تکراری بدون تغییر داده</a></li>
+<li><a href="#example-ch2-4">Fan-out در لحظهٔ انتشار</a></li>
+<li><a href="#example-ch2-5">زمان پاسخ و ظرفیت</a></li>
+<li><a href="#example-ch2-6">میانگین، کندترین‌ها را پنهان می‌کند</a></li>
+<li><a href="#example-ch2-7">بودجهٔ خطا</a></li>
+<li><a href="#example-ch2-8">خرابی قطعه بدون قطع سرویس</a></li>
+<li><a href="#example-ch2-9">سه خرابی با سه درمان</a></li>
+<li><a href="#example-ch2-10">از دست رفتن دیسک</a></li>
+<li><a href="#example-ch2-11">باگ مشترک همهٔ نسخه‌ها</a></li>
+<li><a href="#example-ch2-12">مقیاس‌پذیری برای کدام بُعد؟</a></li>
+<li><a href="#example-ch2-13">دو سؤال آزمایش ظرفیت</a></li>
+<li><a href="#example-ch2-14">عمودی و افقی</a></li>
+<li><a href="#example-ch2-15">گلوگاهِ اشتباه</a></li>
+<li><a href="#example-ch2-16">تغییرِ قابل‌فهم و قابل‌بازگشت</a></li>
+<li><a href="#example-ch2-17">پیدا کردن علت تأخیر</a></li>
+<li><a href="#example-ch2-18">یک قانون به‌جای چند نسخه</a></li>
+</ul></details>
+<p class="small">برای بررسیِ رفتار ابزار: <a href="https://sre.google/sre-book/handling-overload/">Google SRE: مهار اضافه‌بار</a>.</p>
+</aside>
+
+
+
+  <div class="callout">
+    <div class="tag"><span class="fa">ایدهٔ کلیدی فصل</span><span class="en">Chapter thesis</span></div>
+    <div class="fa"><p>تو این فصل کیفیت سرویس رو تبدیل می‌کنیم به سؤال‌هایی که می‌شه سنجید: جواب چقدر طول می‌کشه، سیستم چقدر بار تحمل می‌کنه و موقع خرابی چی می‌شه؟ هدف حفظ کردن عددها نیست؛ باید بفهمی هر عدد برای کاربر چه حسی می‌سازه.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-0">
+<p class="example-title"><b>مثال فنی: نیاز قابل‌آزمون برای جست‌وجو</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن هدف API اینه: با <code dir="ltr">1000 req/s</code>، حداقل ۹۹٪ درخواست‌های موفق زیر <code dir="ltr">300 ms</code> تموم بشن.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا آزمون بار نرخ ورودی، خطا و توزیع زمان پاسخ رو با هم ثبت می‌کنه؛ صرف جواب سریع به ۱۰ تا درخواست معیار نیست.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس نیاز غیرعملکردی وقتی به درد می‌خوره که مقدار، شرایط بار و تعریف موفقیت مشخص باشه — وگرنه حرفه، نه قرارداد.</p>
+</div>
+<p>مثال‌های این فصل قصه‌های کلاسین از کارهای روزمره‌ست، نه افشای معماری یه شرکت خاص. عددها رو برای فهم انتخاب کردیم.</p></div>
+    <div class="en"><p>“Return search results” tells you what the software does. That's a <b>functional requirement</b>. “Return them quickly under a stated load” tells you how well it needs to work. That's a <b>nonfunctional requirement</b>.</p><p>Speed, reliability, security, compliance and maintainability need to be stated, even when they seem obvious. A feature that people can't use because it's too slow or unreliable hasn't met their need.</p><p>The examples here are teaching scenarios based on everyday engineering work. They don't describe a particular company's architecture, and the numbers are chosen to make the ideas easier to follow.</p>
+<div class="callout" data-en-example="example-ch2-0">
+<p class="example-title"><b>Example: A search requirement you can test</b></p>
+<p><b>Setup:</b> At <code dir="ltr">1000 req/s</code>, the API's target is to finish at least 99% of successful requests within <code dir="ltr">300 ms</code>.</p>
+<p><b>Walk through it:</b> The load test records the arrival rate, errors and response-time distribution together. Ten quick responses don't establish the target.</p>
+<p><b>What this tells you:</b> A useful nonfunctional requirement states the value, the load conditions and what counts as success. That gives the test something concrete to check.</p>
+</div></div>
+  </div>
+
+  <div class="fa"><p>تو این فصل می‌چسبیم به چهار تا از این نیازمندی‌ها (بقیه مثل security بیرون کتابه):</p></div>
+  <div class="en"><p>We'll work through four of these requirements. Other areas, such as security, are outside this book's scope:</p></div>
+  <div class="fa"><ul>
+    <li><b>Performance:</b> تعریف و سنجش سرعت سیستم</li>
+    <li><b>Reliability:</b> درست کار کردن، حتی وقتی یه چیزی می‌ترکه</li>
+    <li><b>Scalability:</b> ظرفیت رو درست‌وحسابی زیاد کردن وقتی بار رشد می‌کنه</li>
+    <li><b>Maintainability:</b> آسون نگه‌داشتن نگه‌داری بلندمدت سیستم</li>
+  </ul></div>
+  <div class="en"><ul>
+<li><b>Performance:</b> define and measure how quickly the system responds and how much work it completes</li>
+<li><b>Reliability:</b> keep doing the right thing when components break</li>
+<li><b>Scalability:</b> add capacity effectively as load grows</li>
+<li><b>Maintainability:</b> keep the system understandable, operable and changeable over time</li>
+</ul></div>
+  <div class="fa"><p>
+    لغت‌های این فصل پایهٔ فصل‌های بعدیه؛ برای همین کتاب با یه کیس عینی شروع می‌کنه — بزن بریم.
+  </p></div>
+  <div class="en"><p>You'll use this vocabulary throughout the later chapters. Start with a timeline people can open and refresh; it gives each term a concrete job.</p></div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نقشهٔ چهار ستون — نیازمندی‌های غیرعملکردی این فصل</span><span class="en">Four pillars — this chapter’s nonfunctional requirements</span></b>
+      <a class="open" href="diagrams/nfr-pillars.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/nfr-pillars.html" title="Four NFR pillars" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+<p>این نقشه را مثل چهار ستون کنار هم بخوانید. ستون اول (<span class="ltr">Performance</span>): زمان پاسخ، توان عملیاتی، صدک‌ها و SLO/SLA — موضوع بخش ۲. ستون دوم (<span class="ltr">Reliability</span>): فرق خرابی جزء و خرابی کل، نبود نقطهٔ شکست واحد، تزریق خرابی و مرور بی‌سرزنش — بخش ۳. ستون سوم (<span class="ltr">Scalability</span>): توصیف بار، مقیاس عمودی یا افقی، بازاندیشی با هر ۱۰ برابر رشد — بخش ۴. ستون چهارم (<span class="ltr">Maintainability</span>): قابلیت اجرا، سادگی و تکامل‌پذیری — بخش ۵. پانوشت پایین شکل هم مرز کتاب را می‌گوید: امنیت و انطباق بیرون از دامنه‌اند.</p></div>
+    <div class="en">
+<p>Read the four pillars side by side. The first, <span class="ltr">Performance</span>, takes you to response time, throughput, percentiles and SLO/SLA in section 2. The second, <span class="ltr">Reliability</span>, covers faults, failures, single points of failure, fault injection and blameless reviews in section 3.</p><p>The third, <span class="ltr">Scalability</span>, asks how load grows and whether to scale up or out, with a fresh look at each 10x increase in section 4. The fourth, <span class="ltr">Maintainability</span>, covers operability, simplicity and evolvability in section 5. Check the footnote too: security and compliance are outside the book's scope.</p></div>
+  </div>
+</section>
+
+<!-- ============ SECTION 1 ============ -->
+<section id="s1">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۱</span><span class="en">1</span></span> <span class="fa">بررسی یک نمونه: تایم‌لاین خانگی شبکهٔ اجتماعی</span><span class="en">Case study: a social network's home timeline</span></h2>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">ایدهٔ کلیدی</span><span class="en">Key idea</span></div>
+    <div class="fa">
+<p>داستان اینه: صفحهٔ خونهٔ یه شبکهٔ اجتماعی باید پست‌های دنبال‌شده‌ها رو جمع کنه. سؤال اینه: این جمع کردن رو موقع انتشار پست انجام بدیم یا موقع باز شدن صفحه؟ — همین یه سؤال کل فصله.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-1">
+<p class="example-title"><b>مثال فنی: ساخت تایم‌لاین یک کاربر</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن کاربر <code dir="ltr">u1</code> دویست نفر رو دنبال می‌کنه و صفحه ۲۰ تا پست می‌خواد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا دو راه داری: موقع خوندن پست‌های اون ۲۰۰ نفر رو جمع و مرتب کنی، یا از قبل شناسهٔ پست‌ها رو ریخته باشی توی فهرست <code dir="ltr">u1</code>.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس روش دوم خوندن رو سبک می‌کنه، ولی هزینه می‌ره سمت انتشار پست و تازه نگه داشتن فهرست — بار از دوش خوندن برداشته می‌شه، می‌افته رو دوش نوشتن.</p>
+</div>
+</div>
+    <div class="en"><p>Picture an X-style network, formerly Twitter: people post and follow each other. The <b>home timeline</b> shows recent posts from the people a user follows. Start with three relational tables: <code>users</code>, <code>posts</code> and <code>follows</code>.</p><p>The design question is simple: assemble the timeline when someone opens it, or prepare it when a post is published? Moving that work changes which part of the system pays for it.</p>
+<div class="callout" data-en-example="example-ch2-1">
+<p class="example-title"><b>Example: Building one user’s timeline</b></p>
+<p><b>Setup:</b> User <code dir="ltr">u1</code> follows 200 people, and the page needs 20 posts.</p>
+<p><b>Walk through it:</b> You can collect and sort those 200 authors' posts at read time, or keep a prepared list of post IDs for <code dir="ltr">u1</code>.</p>
+<p><b>What this tells you:</b> The prepared list makes reads cheaper. Publication and keeping the list fresh take more work instead. The work moved; it didn't disappear.</p>
+</div></div>
+  </div>
+
+  <h3><span class="fa">اعداد بار کاری (برای فهمِ اثرِ بار بر طراحی)</span><span class="en">Workload numbers (memorize these — interviews ask for them)</span></h3>
+<div class="fa">
+<p>برای شناخت بار فقط شمردن کاربرها کافی نیست رفیق. باید تعداد درخواست و حجم داده و نسبت خوندن به نوشتن و اینکه ترافیک کجا جمع می‌شه رو هم بدونی.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-2">
+<p class="example-title"><b>مثال فنی: محاسبهٔ بار polling</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن ده میلیون کاربر فعال هر <code dir="ltr">5 s</code> صفحه رو تازه می‌کنن.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا حساب کن: نرخ درخواست <code dir="ltr">10,000,000 / 5 = 2,000,000 req/s</code> ـه؛ با دنبال کردن ۲۰۰ نفر، هر درخواست ممکنه دادهٔ چند نویسنده رو قاطی کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس تعداد کاربر به‌تنهایی ظرفیت لازم رو نمی‌گه. فاصلهٔ polling و هزینهٔ هر درخواست هم تعیین‌کننده‌ان — فقط سرشماری نکن.</p>
+</div>
+</div>
+
+  <div class="fa"><ul>
+    <li>روزانه <b>۵۰۰ میلیون پست</b> ≈ میانگین <b>۵,۸۰۰ پست/ثانیه</b>؛ اوج مراسم خاص تا <b>۱۵۰,۰۰۰ پست/ثانیه</b> — آتیش‌بازی.</li>
+    <li>هر کاربر میانگین <b>۲۰۰ نفر</b> رو دنبال می‌کنه و <b>۲۰۰ فالوور</b> داره (ولی توزیع خیلی کجه: اکثرا فالوور کم، چند تا سلبریتی بالای ۱۰۰ میلیون).</li>
+  </ul></div>
+  <div class="en"><p>Counting users alone won't tell you the load. You also need request rates, data volume, the read/write ratio and where traffic concentrates. Use these case-study inputs:</p><ul>
+<li><b>500 million posts</b> per day ≈ <b>5,800 posts/second</b> on average, with special-event peaks up to <b>150,000 posts/second</b>.</li>
+<li>Each user follows <b>200 people</b> and has <b>200 followers</b> on average. The distribution is uneven: most have few followers; a few celebrities have more than 100 million.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-2">
+<p class="example-title"><b>Example: Calculating polling load</b></p>
+<p><b>Setup:</b> Ten million active users refresh every <code dir="ltr">5 s</code>.</p>
+<p><b>Walk through it:</b> That's <code dir="ltr">10,000,000 / 5 = 2,000,000 req/s</code>. With 200 followees per user, each request can also need to merge several authors' posts.</p>
+<p><b>What this tells you:</b> User count alone doesn't tell you the required capacity. Include the refresh interval and the work per request.</p>
+</div></div>
+
+  <h3 id="s1-0"><span class="fa">نمودار ER — اسکیمای شبکهٔ اجتماعی</span><span class="en">ER diagram — the social-network schema</span></h3>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ER (Entity-Relationship) — جدول‌ها و کلیدهای خارجی</span><span class="en">ER diagram — tables and foreign keys</span></b>
+      <a class="open" href="diagrams/social-schema.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/social-schema.html" title="Social network schema" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      این یه نمودار ER ـه: جعبه‌ها «موجودیت» (جدول)‌ان و فلش‌ها رابطه‌های کلید خارجی با کاردینالیتی — شناسنامهٔ دیتابیس.
+      از جعبهٔ سمت چپ شروع کن: <span class="ltr">«users»</span> با زیرنویس «PK user_id, name».
+      دو تا فلش ازش میاد بیرون: «1..N writes» به بالا، به جدول <span class="ltr">«posts»</span>
+      («PK post_id, FK sender_id, ts»)، و «1..N follower» به پایین، به جدولِ <span class="ltr">«follows»</span>.
+    </p>
+    <p>
+      جدول follows برچسب «join table» داره و زیرنویسش دو تا کلید خارجی رو نشون می‌ده: follower_id و followee_id.
+      فلش چین‌چین «N..1 followee» از follows به users دقیقاً همین رو می‌گه: هر ردیف follows به دو تا کاربر اشاره می‌کنه،
+      یکی دنبال‌کننده، یکی دنبال‌شونده — همین یه خط، کوئری تایم‌لاین رو گرون می‌کنه.
+    </p>
+    <p>
+      حالا سمت راست، جعبهٔ <span class="ltr">«Home Timeline»</span> رو بگیر با برچسب «derived view».
+      دو تا فلش پررنگ بهش می‌رسن: «JOIN follows» از posts و «JOIN posts» از follows.
+      این دقیقاً همون کوئری گرون بالاست: ۲ میلیون کوئری در ثانیه × ۲۰۰ فالوور ≈ ۴۰۰ میلیون lookup در ثانیه — عدد رو هضم کن.
+      و چون «derived» ـه، می‌تونیم از پیش بسازیمش — همون راه‌حلی که تو نمودار بعدی می‌بینی.
+    </p>
+    </div>
+    <div class="en">
+<p>Read the boxes as tables and the arrows as foreign-key relationships with cardinality. Begin on the left with <span class="ltr">“users”</span>, labelled “PK user_id, name”. The “1..N writes” arrow leads to <span class="ltr">“posts”</span>, labelled “PK post_id, FK sender_id, ts”. The “1..N follower” arrow leads to <span class="ltr">“follows”</span>.</p><p>The follows table is a join table with two foreign keys, follower_id and followee_id. Follow the dashed “N..1 followee” arrow back to users. Each follows row points to two users: the person following and the person being followed. The timeline query has to use those relationships to find the right posts.</p><p>Now look at <span class="ltr">“Home Timeline”</span> on the right, labelled “derived view”. The incoming arrows say “JOIN follows” and “JOIN posts”. Under the case-study assumptions, 2M queries/second × 200 followees ≈ 400M lookups/second. Because the timeline is derived, you can prepare it ahead of time. That's the option to compare next.</p></div>
+  </div>
+
+  <h3><span class="fa">راه‌حل اولیه: کوئری JOIN + Polling (چرا شکست می‌خورد)</span><span class="en">First attempt: JOIN query + polling (why it fails)</span></h3>
+  <div class="fa">
+<p>تو روش ساده، موقع هر خوندن رابطهٔ دنبال کردن رو با پست‌ها قاطی می‌کنیم. تکرار مداوم همون کوئری، حتی بدون پست تازه، می‌تونه خروار کار تولید کنه — دور باطل.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-3">
+<p class="example-title"><b>مثال فنی: پرس‌وجوی تکراری بدون تغییر داده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن کاربر <code dir="ltr">u1</code> هر ۵ ثانیه کوئری پست‌های دنبال‌شده‌ها رو اجرا می‌کنه؛ توی یه دقیقه هیچ پست تازه‌ای نیومده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا ۱۲ بار همون join و مرتب‌سازی انجام می‌شه. cache یا ارسال تغییر می‌تونه محاسبهٔ تکراری رو کم کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس polling همیشه ممنوع نیست؛ توی این بار، هزینهٔ تکرار بی‌تغییر علت فشاره — ۱۲ بار همون جواب!</p>
+</div>
+</div>
+  <div class="en"><p>The read-time approach runs a <code>JOIN</code> over <code>posts</code> and <code>follows</code>, sorts newest first, and applies <code>LIMIT 1000</code>. Even without a new post, each refresh repeats that work. Try <span class="ltr">polling</span> every 5 seconds with 10 million users online:</p>
+<div class="callout" data-en-example="example-ch2-3">
+<p class="example-title"><b>Example: Repeating a query when nothing changed</b></p>
+<p><b>Setup:</b> User <code dir="ltr">u1</code> queries followed accounts' posts every 5 seconds. No new posts arrive for a minute.</p>
+<p><b>Walk through it:</b> The same join and sort run 12 times. A cache or sending changes can reduce that repeated calculation.</p>
+<p><b>What this tells you:</b> Polling isn't always wrong. In this workload, repeating unchanged work is the pressure to address. Twelve queries can still return the same answer.</p>
+</div></div>
+  <div class="fa"><ul>
+    <li><b>۲ میلیون کوئری تایم‌لاین در ثانیه</b> (۱۰ میلیون ÷ ۵ ثانیه) — حساب کتابش با تو</li>
+    <li>هر کوئری باید پست‌های ۲۰۰ نفر رو جمع کنه ← <b>۴۰۰ میلیون lookup در ثانیه</b> — اون هم تو حالت میانگین! نفست بند اومد؟</li>
+    <li>کاربرهایی که ده‌ها هزار نفر رو دنبال می‌کنن، این کوئری رو در عمل بسیار پرهزینه و غیراقتصادی می‌کنن.</li>
+  </ul></div>
+  <div class="en"><ul>
+<li><b>2 million timeline queries a second</b>: 10M ÷ 5s.</li>
+<li>Each query collects posts from 200 followees: about <b>400M lookups/second</b> under this average-case estimate.</li>
+<li>Users following tens of thousands of accounts make the read-time query impractical or much more expensive.</li>
+</ul><p>The refresh interval and work per query matter just as much as the user count.</p></div>
+
+  <h3 id="s1-1"><span class="fa">راه‌حل بهتر: Materialization و Fan-out on Write</span><span class="en">Better fix: materialization and fan-out on write</span></h3>
+  <div class="fa">
+<p>نمای ازپیش‌ساخته یعنی جواب خوندن رو زودتر آماده کنی. تو fan-out موقع نوشتن، انتشار یه پست باعث می‌شه فهرست کلی دنبال‌کننده به‌روز بشه — کار رو بنداز گردن نوشتن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-4">
+<p class="example-title"><b>مثال فنی: Fan-out در لحظهٔ انتشار</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن پست <code dir="ltr">p9</code> نویسنده‌ای با ۱۰۰۰ تا دنبال‌کننده داره.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا worker شناسهٔ <code dir="ltr">p9</code> رو به ۱۰۰۰ تا timeline اضافه می‌کنه؛ خواننده بعداً فقط فهرست آماده رو می‌خونه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس یه نوشتن اولیه ۱۰۰۰ تا نوشتن مشتق می‌سازه. برای نویسندهٔ خیلی پرطرفدار می‌تونی ادغام موقع خوندن رو جدا بررسی کنی — سلبریتی استثناست، یادت باشه.</p>
+</div>
+</div>
+  <div class="en"><p>Move the work earlier. Prepare a timeline per user and update it when posts arrive, so opening the page reads a ready-made list. That's materialization with fan-out on write: cheaper reads, more work at publication time.</p>
+<div class="callout" data-en-example="example-ch2-4">
+<p class="example-title"><b>Example: Fan-out when a post is published</b></p>
+<p><b>Setup:</b> Post <code dir="ltr">p9</code> comes from an author with 1,000 followers.</p>
+<p><b>Walk through it:</b> A worker adds <code dir="ltr">p9</code> to 1,000 timelines. Later, each reader opens a prepared list.</p>
+<p><b>What this tells you:</b> One original write creates 1,000 derived writes. For a very popular author, consider merging posts at read time instead. The follower distribution changes the cost.</p>
+</div></div>
+  <div class="fa"><ol>
+    <li><b>Push به‌جای Poll:</b> سرور پست‌های تازه رو هل بده سمت فالوورهای آنلاین.</li>
+    <li><b>Materialized View:</b> برای هر کاربر یه تایم‌لاین آماده نگه دار (مثل رسوندن نامه به صندوق پستی — پستچی باش).</li>
+    <li><b>Fan-out:</b> وقتی کسی پست می‌ذاره، اون پست می‌ره تو تایم‌لاین هر فالوور.
+      نسبت درخواست‌های پایین‌دستی به درخواست اولیه رو می‌گن <b>fan-out factor</b> — اسمش رو یاد بگیر.</li>
+    <li>حسابش کن: ۵,۸۰۰ پست/ثانیه × ۲۰۰ فالوور ≈ <b>۱.۱۶ میلیون نوشتن تایم‌لاین در ثانیه</b> —
+      آره زیاده، ولی جلو ۴۰۰ میلیون lookup/ثانیه صرفه‌جوییش عظیمه — معاملهٔ قرن.</li>
+    <li>تو اوج بار تحویل‌ها رو بنداز تو صف (<span class="ltr">enqueue</span>)؛ تایم‌لاین‌ها همچنان تند بالا میان چون از کش میان.</li>
+  </ol></div>
+  <div class="en"><ol>
+<li><b>Push instead of poll:</b> send new posts to online followers.</li>
+<li><b>Materialized view:</b> keep a prepared timeline for each user.</li>
+<li><b>Fan-out:</b> publishing one post adds it to each follower's timeline. The number of downstream operations per original operation is the <b>fan-out factor</b>.</li>
+<li>With these inputs, 5,800 posts/s × 200 followers ≈ <b>1.16M timeline writes/second</b>. Compare that with 400M lookups/second in the read-time design.</li>
+<li>At peak load, <span class="ltr">enqueue</span> the deliveries. Reads still use the cached timeline while queued updates catch up.</li>
+</ol></div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">حالت‌های حدی (Extreme Cases)</span><span class="en">Edge cases</span></div>
+    <div class="fa"><ul>
+      <li><b>کاربر با دنبال‌شونده‌های خیلی زیاد:</b> چون همه‌چی رو نمی‌خونه، می‌شه بخشی از نوشتن‌ها رو حذف کرد (نمونه‌برداری) — قبوله.</li>
+      <li><b>سلبریتی با میلیون‌ها فالوور:</b> حذف نوشتن‌ها قبول نیست. راه‌حل: پست‌های سلبریتی رو جدا ذخیره کن و موقع خوندن با تایم‌لاین آماده <b>قاطی</b> کن.</li>
+    </ul></div>
+    <div class="en"><ul>
+<li><b>A user following thousands:</b> sampling some timeline writes can reduce work in this design, since the user won't read every post.</li>
+<li><b>A celebrity with millions of followers:</b> keep those posts separately and <b>merge</b> them into the prepared timeline at read time. This avoids a write to every follower's timeline for each celebrity post.</li>
+</ul></div>
+  </div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۱ · Sequence — fan-out on write و تایم‌لاین متریالایزشده</span><span class="en">Diagram 1 · Sequence — fan-out on write and the materialized timeline</span></b>
+      <a class="open" href="diagrams/timeline-fanout.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/timeline-fanout.html" title="Fan-out on write" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      این یه نمودار Sequence ـه: شش تا بازیگر از چپ به راست، زیر سه تا بخش جدا — بزن بریم معرفیشون کنیم.
+      اول همه رو اسم ببر: <span class="ltr">«Author»</span> با زیرنویس «posts 5,800/s»،
+      <span class="ltr">«Publish API»</span> («ingest post»)، <span class="ltr">«Posts DB»</span> («system of record»)،
+      <span class="ltr">«Fan-out Worker»</span> («per-follower insert»)، <span class="ltr">«Timeline Cache»</span> («materialized view»)
+      و <span class="ltr">«Reader App»</span> («home timeline»). سه تا بخش بالای جدول هم اینان:
+      <span class="ltr">«Publish»</span>، <span class="ltr">«Fan-out on write»</span> و <span class="ltr">«Read home timeline»</span>.
+    </p>
+    <p>
+      از بخش اول، <span class="ltr">«Publish»</span>، شروع کن. فلش پررنگ «POST /posts» از Author می‌ره به Publish API،
+      بعد فلش پررنگ «insert post» از Publish API به Posts DB — که زیرنویس «system of record» داره، یعنی خونهٔ اصلی نوشتن پست.
+      فلش برگشتی «post id» از Posts DB برمی‌گرده به Publish API و مسیر نوشتن با «201 created» به Author بسته می‌شه — تمام.
+    </p>
+    <p>
+      بخش دوم، <span class="ltr">«Fan-out on write»</span>: فلش چین‌چین «enqueue delivery» از Publish API می‌ره به Fan-out Worker —
+      یعنی تحویل پست می‌ره تو <span class="ltr">queue</span> و صف تا اوج ۱۵۰,۰۰۰ پست/ثانیه نوسان رو جذب می‌کنه
+      («queue absorbs spikes up to 150,000 posts/s»). بعد فلش پررنگ «insert per follower» از Fan-out Worker می‌ره به Timeline Cache:
+      پست می‌ره تو تایم‌لاین هر فالوور — برچسب کنار فلش می‌گه «fan-out factor 200: about 1.16M timeline writes/s»،
+      یعنی ضریب ۲۰۰ و تقریباً ۱.۱۶ میلیون نوشتن تایم‌لاین در ثانیه. فلش برگشتی «ack» هم از Timeline Cache برمی‌گرده به Fan-out Worker.
+    </p>
+    <p>
+      بخش سوم، <span class="ltr">«Read home timeline»</span>: فلش پررنگ «GET home timeline» از Reader App می‌ره به Timeline Cache
+      و برگشتی «1,000 recent posts» هزار تا پست آخر رو میاره. برچسب کنار این مسیر می‌گه «served from cache, no joins»:
+      خوندن تایم‌لاین فقط یه hit رو کشه — نه <code>JOIN</code>، نه مرتب‌سازی. و فلش چین‌چین آخر، «push new items»،
+      مستقیم از Fan-out Worker می‌ره به Reader App: «push replaces polling every 5s» — هل دادن پست‌های تازه به‌جای کوئری هر ۵ ثانیه.
+    </p>
+    <p>
+      درس شکل تو دو تا فلش چین‌چینه، <span class="ltr">«enqueue delivery»</span> و <span class="ltr">«push new items»</span>:
+      هر دو <span class="ltr">async</span>‌ان (تو legend با «async trace» مشخص شدن) — صف برای اوج بار و push به‌جای polling.
+      نتیجه همون trade-off معروفه: خوندن ارزون و نوشتن گرون؛ ۱.۱۶ میلیون نوشتن/ثانیه رو قبول می‌کنیم تا ۴۰۰ میلیون lookup/ثانیه رو حذف کنیم — معامله رو یادت باشه.
+    </p>
+    </div>
+    <div class="en">
+<p>Read this sequence diagram from top to bottom. The six participants run left to right: <span class="ltr">“Author”</span> (“posts 5,800/s”), <span class="ltr">“Publish API”</span> (“ingest post”), <span class="ltr">“Posts DB”</span> (“system of record”), <span class="ltr">“Fan-out Worker”</span> (“per-follower insert”), <span class="ltr">“Timeline Cache”</span> (“materialized view”) and <span class="ltr">“Reader App”</span> (“home timeline”). The three bands separate <span class="ltr">“Publish”</span>, <span class="ltr">“Fan-out on write”</span> and <span class="ltr">“Read home timeline”</span>.</p><p>In <span class="ltr">“Publish”</span>, follow “POST /posts” from Author to Publish API, then “insert post” into Posts DB. This is the authoritative write. “post id” returns to the API, which replies “201 created” to the author.</p><p>In <span class="ltr">“Fan-out on write”</span>, the dashed “enqueue delivery” arrow hands the fan-out work to a queue. The diagram uses a peak of 150,000 posts/s. “insert per follower” adds the post to the Timeline Cache, followed by “ack”. The label “fan-out factor 200: about 1.16M timeline writes/s” uses the average publication rate.</p><p>In <span class="ltr">“Read home timeline”</span>, Reader App sends “GET home timeline” to the cache and receives “1,000 recent posts”. The prepared list avoids a read-time <code>JOIN</code> and sort. The dashed “push new items” arrow sends updates to online readers instead of polling every 5s.</p><p>Check the two dashed arrows, <span class="ltr">“enqueue delivery”</span> and <span class="ltr">“push new items”</span>. Both are <span class="ltr">async</span>; the legend calls this an “async trace”. The queue absorbs bursts and push avoids repeated polling. Under these assumptions, the design trades 400M lookups/second for about 1.16M timeline writes/second. Reads get cheaper because writes do more work.</p></div>
+  </div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">نکتهٔ مصاحبه (سیستم‌دیزاین)</span><span class="en">Interview tip (system design)</span></div>
+    <div class="fa"><p>
+      این کیس دقیقاً همون سؤال معروف «Design Twitter Timeline» ـه. جواب قوی سه تا لایه داره — گوش کن:
+      <b>۱) عددها رو حساب کن</b> (load)، <b>۲) trade-off رو بگو</b> (materialized view: خوندن ارزون، نوشتن گرون)،
+      <b>۳) حالت حدی رو فراموش نکن</b> (سلبریتی و کاربر پرمصرف) — اینجا خیلی‌ها لو می‌رن.
+      همین الگو تو دنیاهای دیگه هم تکرار می‌شه: مثلاً گزارش‌های مالی دوره‌ای رو «متریالایز» می‌کنن تا خوندن تند بمونه و خرجش رو موقع نوشتن بدن.
+    </p></div>
+    <div class="en"><p>For a “Design Twitter Timeline” discussion, build the answer in three steps: <b>1) calculate the load</b>, <b>2) explain the trade-off</b> of a materialized view, and <b>3) handle the extremes</b>, including celebrities and users who follow many people.</p><p>You can reuse that reasoning elsewhere. A prepared financial report also makes reads faster by doing more work when the source data changes.</p></div>
+  </div>
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-fanout" data-lab="fanout" data-chapter="2">
+<h3><span class="en">One post, many followers</span><span class="fa">یک پست، چند دنبال‌کننده</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+<!-- ============ SECTION 2 ============ -->
+<section id="s2">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۲</span><span class="en">2</span></span> <span class="fa">توصیف Performance</span><span class="en">Describing performance</span></h2>
+
+  <h3 id="s2-1"><span class="fa">Response Time در برابر Throughput</span><span class="en">Response time vs throughput</span></h3>
+  <div class="fa"><table>
+    <thead><tr><th>معیار</th><th>تعریف</th><th>مثال بررسی یک نمونه</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ltr">Response Time</span></td><td>مدت از کلیک کاربر تا رسیدن جواب (ثانیه/میلی‌ثانیه)</td><td>زمان بارگذاری تایم‌لاین</td></tr>
+      <tr><td><span class="ltr">Throughput</span></td><td>تعداد درخواست یا حجم داده در ثانیه؛ هر سخت‌افزاری یه سقفی داره</td><td>پست/ثانیه، نوشتن تایم‌لاین/ثانیه</td></tr>
+    </tbody>
+  </table></div>
+  <div class="en"><table>
+<thead><tr><th>Metric</th><th>Definition</th><th>Case-study example</th></tr></thead>
+<tbody>
+<tr><td><span class="ltr">Response Time</span></td><td>Elapsed time from the user's action to receiving the answer (seconds or milliseconds)</td><td>Timeline load time</td></tr>
+<tr><td><span class="ltr">Throughput</span></td><td>Requests completed or bytes processed per second</td><td>Posts per second, timeline writes per second</td></tr>
+</tbody></table></div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">زیر ذره‌بین</span><span class="en">Under the lens</span></div>
+    <div class="fa"><ul>
+      <li><b>رابطهٔ این دو:</b> بار که زیاد بشه، <span class="ltr">response time</span> بالا می‌ره؛ مقصر <b>صف‌کشی (queueing)</b> ـه.
+        وقتی می‌رسی نزدیک سقف سخت‌افزار، تأخیر صف منفجر می‌شه — نمودارش عمودیه.</li>
+      <li><b>فرمول چهارتیکه:</b> <span class="ltr">response time</span> (همونی که کلاینت می‌بینه) =
+        <span class="ltr">service time</span> (کار واقعی) + <span class="ltr">queueing delay</span> (توی صف علاف شدن) +
+        <span class="ltr">network latency</span> (سفر تو شبکه). این سه‌تا رو جمع بزن.</li>
+      <li><b>نوسان (jitter):</b> حتی همون یه درخواست تکراری هر بار یه زمانی می‌بره: جابه‌جایی context، گم شدن بسته و retransmission،
+        مکث <span class="ltr">garbage collection</span>، <span class="ltr">page fault</span>، حتی لرزش مکانیکی رک! دنیا پر سر و صداست.</li>
+      <li><b>Head-of-line blocking:</b> چون سرور فقط چند تا کار رو با هم می‌کنه، چند تا درخواست کند پشت خودشون صف می‌سازن؛
+        بقیه با اینکه زود تموم می‌شن، کند به نظر می‌رسن. ← <b>response time رو سمت کلاینت اندازه بگیر، نه سرور.</b> — اینو با طلا بنویس.</li>
+    </ul></div>
+    <div class="en"><ul>
+<li><b>How they relate:</b> as load approaches capacity, <span class="ltr">response time</span> can rise sharply because of <b>queueing</b>. Requests spend more time waiting even if the work itself stays short.</li>
+<li><b>Separate the pieces:</b> <span class="ltr">response time</span> at the client includes <span class="ltr">service time</span>, plus <span class="ltr">queueing delay</span>, plus <span class="ltr">network latency</span>. Measure the whole path, then find which part grew.</li>
+<li><b>Jitter:</b> repeating the same request doesn't guarantee the same time. Context switches, packet loss and retransmission, <span class="ltr">garbage collection</span>, <span class="ltr">page faults</span> and even mechanical vibration can change it.</li>
+<li><b>Head-of-line blocking:</b> a few slow requests can hold up others behind them when concurrency is limited. <b>Measure response time at the client</b> so that waiting doesn't disappear from the result.</li>
+</ul></div>
+  </div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">وقتی سیستمِ اضافه‌بار از افتادن بلند نمی‌شود: Metastable Failure</span><span class="en">When an overloaded system never recovers: metastable failure</span></div>
+    <div class="fa">
+<p>یادت باشه: زمان پاسخ همون مدت انتظاره؛ توان عملیاتی تعداد کار تموم‌شده تو واحد زمانه. صف و بازتلاش می‌تونن زمان پاسخ رو خراب کنن، حتی اگه خود پردازش کوتاه باشه — دشمن از پشتن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-5">
+<p class="example-title"><b>مثال فنی: زمان پاسخ و ظرفیت</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن یه worker هر درخواست رو توی <code dir="ltr">20 ms</code> پردازش می‌کنه، ولی درخواست <code dir="ltr">180 ms</code> توی صف می‌مونه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا زمان پاسخ سمت سرور <code dir="ltr">200 ms</code> ـه؛ با چند worker ممکنه مجموعاً <code dir="ltr">1000 req/s</code> تموم بشه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس service time همون زمان اجرای کاره؛ response time انتظار رو هم داره. throughput هم تعداد کار تموم‌شده توی واحد زمانه — سه‌تا عدد جدا، قاطی‌شون نکن.</p>
+</div>
+</div>
+    <div class="en"><p>Follow the loop: a longer queue means slower responses; clients time out and retry; those retries add more load. A <span class="ltr">retry storm</span> can keep the service overloaded after the original traffic spike has passed.</p><p>Break the loop with <span class="ltr">exponential backoff</span> and jitter to spread retries, a <span class="ltr">circuit breaker</span> to stop calling an unhealthy dependency, a <span class="ltr">token bucket</span> to limit the request rate, <span class="ltr">load shedding</span> to reject work deliberately, and <span class="ltr">backpressure</span> to tell upstream callers to slow down. A bigger queue alone doesn't fix excess load.</p>
+<div class="callout" data-en-example="example-ch2-5">
+<p class="example-title"><b>Example: Response time and capacity</b></p>
+<p><b>Setup:</b> A worker processes a request in <code dir="ltr">20 ms</code>, but the request spends <code dir="ltr">180 ms</code> waiting in a queue.</p>
+<p><b>Walk through it:</b> The server-side response time is <code dir="ltr">200 ms</code>. Several workers might collectively complete <code dir="ltr">1000 req/s</code>.</p>
+<p><b>What this tells you:</b> Service time measures the work. Response time also includes waiting. Throughput counts completed work per unit of time. Keep those three measurements separate.</p>
+</div></div>
+  </div>
+
+  <h3 id="s2-0"><span class="fa">نمودار وضعیت — از اضافه‌بار تا فروپاشی پایدار</span><span class="en">State diagram — from overload to stable collapse</span></h3>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار وضعیت (State Machine) — حلقهٔ بازخوردیِ retry</span><span class="en">State machine — the retry feedback loop</span></b>
+      <a class="open" href="diagrams/overload-lifecycle.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/overload-lifecycle.html" title="Overload lifecycle" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      این شکل یه ماشین وضعیته و باید خط‌به‌خط خونده بشه. از ردیف بالا شروع کن،
+      <span class="ltr">«Service health»</span>: جعبهٔ آغازِ <span class="ltr">«Healthy»</span> با زیرنویسِ «load within capacity».
+      فلش «load grows» می‌رسه به <span class="ltr">«Near Overload»</span> («throughput at capacity»)،
+      و از اون‌جا فلش پررنگ «near capacity» پرتت می‌کنه به ردیف وسط: <span class="ltr">«Overload spiral»</span> — گرداب.
+    </p>
+    <p>
+      تو این لین سه تا جعبه پشت سر همن: <span class="ltr">«Queueing»</span> («response time rises») ←
+      فلشِ «delay exceeds timeout» → <span class="ltr">«Client Timeouts»</span> («requests abandoned») ←
+      فلشِ چین‌چینِ «clients retry» → <span class="ltr">«Retry Storm»</span> («requests multiply»).
+      حالا ترسناک‌ترین فلش شکل: «more load» از «Retry Storm» دوباره برمی‌گرده به «Queueing». مو به تنت سیخ شد؟
+      یه حلقه‌ست که خودش خودش رو چاق می‌کنه — بخور بخور.
+    </p>
+    <p>
+      سه تا راه فرار از این مارپیچ هست. فلش امنیتی «levers applied» می‌ره به لین
+      <span class="ltr">«Mitigations»</span> می‌رود: جعبهٔ <span class="ltr">«Mitigation On»</span> با زیرنویسِ
+      «backoff, breaker, shedding» و بعد «queue drains» به <span class="ltr">«Recovered»</span>.
+      ولی فلش «no reset» یه راه دیگه‌ست: می‌رسه به <span class="ltr">«Metastable Failure»</span> —
+      جعبه‌ای که زیرنویسش می‌گه «persists after load drops». یعنی حتی بعد رفتن بار هم سیستم بلند نمی‌شه؛
+      همون‌طور که فلش چین‌چین «reboot / reset» نشون می‌ده، گاهی فقط یه ری‌استارت برش می‌گردونه به «Healthy» — دکمهٔ پاور، آخرین راه.
+    </p>
+    </div>
+    <div class="en">
+<p>Start in the <span class="ltr">“Service health”</span> lane at <span class="ltr">“Healthy”</span>, labelled “load within capacity”. Follow “load grows” to <span class="ltr">“Near Overload”</span>, where throughput reaches capacity. The “near capacity” arrow leads into <span class="ltr">“Overload spiral”</span>.</p><p>Read that loop carefully. <span class="ltr">“Queueing”</span> raises response time. “delay exceeds timeout” leads to <span class="ltr">“Client Timeouts”</span>. The dashed “clients retry” arrow reaches <span class="ltr">“Retry Storm”</span>, then “more load” loops back to Queueing. Each retry can make the next request wait longer.</p><p>For the recovery path, follow “levers applied” into <span class="ltr">“Mitigations”</span>. At <span class="ltr">“Mitigation On”</span>, backoff, a breaker and shedding let the queue drain toward <span class="ltr">“Recovered”</span>. The alternative “no reset” path leads to <span class="ltr">“Metastable Failure”</span>, labelled “persists after load drops”. The dashed “reboot / reset” arrow shows a last-resort route back to Healthy. The point is to control admitted work before the queue and retries keep each other alive.</p></div>
+  </div>
+
+  <h3 id="s2-2"><span class="fa">میانگین در برابر Percentile</span><span class="en">Mean vs percentiles</span></h3>
+  <div class="fa">
+<p>میانگین ممکنه حال بد بخشی از کاربرها رو قایم کنه. صدک می‌گه چه سهمی از درخواست‌ها زیر یه زمان مشخص جواب گرفتن — راستش رو صدک می‌گه.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-6">
+<p class="example-title"><b>مثال فنی: میانگین، کندترین‌ها را پنهان می‌کند</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن از ۱۰۰۰ تا درخواست، ۹۹۰ تاش <code dir="ltr">10 ms</code> و ۱۰ تاش <code dir="ltr">1000 ms</code> طول می‌کشن.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا میانگین <code dir="ltr">19.9 ms</code> ـه؛ با روش nearest-rank، <code dir="ltr">p95=10 ms</code>، <code dir="ltr">p99=10 ms</code> و <code dir="ltr">p99.9=1000 ms</code> می‌شه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس هدف صدک باید مشخص باشه. میانگین خوب می‌تونه با تجربهٔ بد یه گروه از کاربرها همراه باشه — میانگین دروغگوی خوش‌روئه!</p>
+</div>
+</div>
+  <div class="en"><p>A mean response time compresses many different waits into one number. Look at the distribution too: what share of requests finished before a given time, and how long did the slowest group wait?</p>
+<div class="callout" data-en-example="example-ch2-6">
+<p class="example-title"><b>Example: An average can hide the slowest requests</b></p>
+<p><b>Setup:</b> Out of 1,000 requests, 990 finish in <code dir="ltr">10 ms</code> and 10 take <code dir="ltr">1000 ms</code>.</p>
+<p><b>Walk through it:</b> The mean is <code dir="ltr">19.9 ms</code>. With the nearest-rank method, <code dir="ltr">p95=10 ms</code>, <code dir="ltr">p99=10 ms</code> and <code dir="ltr">p99.9=1000 ms</code>.</p>
+<p><b>What this tells you:</b> Choose the percentile explicitly. A good-looking mean can coexist with a poor experience for a smaller group of users.</p>
+</div></div>
+  <div class="fa"><ul>
+    <li><b>میانگین (mean):</b> برای حدس سقف throughput خوبه، ولی «معمولی بودن» حس کاربر رو نشون نمی‌ده.</li>
+    <li><b>میانه / p50:</b> نصف درخواست‌ها تندتر و نصف کندتر — بهترین معیار برای «کاربر معمولی چقدر معطله».</li>
+    <li><b>p95، p99، p999:</b> برای دیدن کندترین بخش توزیع (outlier). مثلاً p95 = ۱۰ میلی‌ثانیه یعنی ۵ تا از هر ۱۰۰ درخواست، ۱۰ میلی‌ثانیه یا بیشتر معطلن.</li>
+    <li><b>Tail latency:</b> همون درصدهای بالا. مثال کتاب از <b>p99.9</b> آمازون می‌گه چون مشتریانی با سابقهٔ خرید طولانی
+      ممکنه پاسخ‌های کندتری داشته باشن؛ بهینه کردن p99.99 هم گرون و کم‌بازده گزارش شده. این رو مثال کتاب بخون، نه سیاست ثابت امروز یه شرکت.</li>
+  </ul></div>
+  <div class="en"><ul>
+<li><b>Mean:</b> useful for estimating throughput capacity, but it doesn't show the typical user's wait.</li>
+<li><b>Median / p50:</b> half the requests finish sooner and half later.</li>
+<li><b>p95, p99, p999:</b> show the slower end of the distribution. For example, p95 = 10 ms means roughly 5 in 100 requests wait 10 ms or longer.</li>
+<li><b>Tail latency:</b> the high percentiles. The book's Amazon example uses <b>p99.9</b> because customers with long purchase histories could have slower requests. The book reports that improving p99.99 costs much more for less benefit. Read that as the book's example, rather than a statement of a company's policy today.</li>
+</ul></div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">توزیع تأخیر — میانگین پنهان می‌کند، صدک آشکار</span><span class="en">Latency distribution — the mean hides, the percentile reveals</span></b>
+      <a class="open" href="diagrams/percentile-tail.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/percentile-tail.html" title="Mean versus percentiles" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+<p>میله‌ها رو از چپ بخون: بیشتر درخواست‌ها (<span class="ltr">most users</span>) سمت چپ و تندن، بعد میله‌ها کوتاه و کوتاه‌تر می‌شن تا دم باریک سمت راست (<span class="ltr">tail: rare but real</span>). چهار تا خط‌چین عمودی رو به ترتیب نگاه کن: <span class="ltr">p50 median</span> وسط شلوغی، <span class="ltr">mean</span> یه ذره جلوتر چون پرت‌ها می‌کشوننش راست، <span class="ltr">p95</span> و <span class="ltr">p99 tail</span> تو دل دم. جملهٔ پایین شکل حکم رو می‌گه: ۵ تا از هر ۱۰۰ درخواست از p95 کندترن — میانگین قایمشون می‌کنه.</p></div>
+    <div class="en">
+<p>Follow the bars from left to right. <span class="ltr">most users</span> sit in the fast group on the left; the smaller bars stretch into the right-hand <span class="ltr">tail: rare but real</span>. The dashed <span class="ltr">p50 median</span> line sits in the main group. The <span class="ltr">mean</span> is further right because slow requests pull it upward. <span class="ltr">p95</span> and <span class="ltr">p99 tail</span> mark the tail.</p><p>The bottom label asks you to notice the requests beyond p95: about 5 in 100. A reasonable-looking average doesn't tell you how long that group waited.</p></div>
+  </div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">نکات فنیِ اندازه‌گیری</span><span class="en">Measurement details</span></div>
+    <div class="fa"><ul>
+      <li>تو <span class="ltr">backend</span>هایی که یه درخواست کاربر چند تا فراخوانی داره، درصدهای بالا حیاتین
+        (نمودار ۲ رو از دست نده).</li>
+      <li>حساب percentile: پنجرهٔ متحرک (مثلاً ۱۰ دقیقه) + کتابخونه‌های تخمین مثل
+        <span class="ltr">HdrHistogram</span>، <span class="ltr">t-digest</span>، <span class="ltr">OpenHistogram</span>، <span class="ltr">DDSketch</span>.</li>
+      <li><b>هشدار:</b> میانگین گرفتن از percentileها (برای قاطی کردن دادهٔ چند ماشین یا کم کردن دقت زمانی) <b>غلط ریاضیه</b>؛
+        راه درستش جمع کردن هیستوگرام‌هاست — همین.</li>
+    </ul></div>
+    <div class="en"><ul>
+<li>If a user request waits on several <span class="ltr">backend</span> calls, one slow call can delay the answer. Diagram 2 follows that path.</li>
+<li>Estimate percentiles over a defined sliding window, such as 10 minutes, using a suitable summary: <span class="ltr">HdrHistogram</span>, <span class="ltr">t-digest</span>, <span class="ltr">OpenHistogram</span> or <span class="ltr">DDSketch</span>.</li>
+<li><b>Don't average percentiles.</b> To combine machines or time windows, merge the underlying samples or compatible histograms and preserve their sample counts. Then calculate the combined percentile.</li>
+</ul></div>
+  </div>
+
+  <h3 id="s2-3"><span class="fa">SLO، SLA و نمودار ۲</span><span class="en">SLO, SLA and Diagram 2</span></h3>
+<div class="fa">
+<p>SLO همون هدف قابل‌سنجش خودمونه برای کیفیت سرویس. SLA قول قراردادی به مشتریه و ممکنه نقضش جریمه داشته باشه — فرقشون رو بگیر.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-7">
+<p class="example-title"><b>مثال فنی: بودجهٔ خطا</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن یه SLO آموزشی اینه: موفقیت <code dir="ltr">99.9%</code> از یه میلیون درخواست توی ماه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا حداکثر ۱۰۰۰ تا درخواست ناموفق توی بودجه می‌گنجه؛ SLA ممکنه برای نقض هدف قراردادی جبران مالی تعیین کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس SLO هدف مهندسیه؛ پیامد قراردادی فقط وقتی مطرحه که SLA چنین تعهدی داشته باشه — SLO هدف داخلی است، SLA تعهد به مشتری.</p>
+</div>
+</div>
+
+  <div class="fa"><ul>
+    <li><b>SLO</b> (Service Level Objective): هدف درونی خودمون — مثلاً «میانه &lt; 200ms و p99 &lt; 1s و ۹۹.۹٪ درخواست‌های معتبر بدون خطا».</li>
+    <li><b>SLA</b> (Service Level Agreement): قرارداد بیرونی دربارهٔ جریمهٔ نقض SLO (مثلاً پس دادن پول).</li>
+  </ul></div>
+  <div class="en"><p>Keep the engineering target separate from the customer contract. Both need clear metrics, measurement windows and conditions.</p><ul>
+<li><b>SLO</b> (Service Level Objective): an internal target, for example “median &lt; 200ms, p99 &lt; 1s, 99.9% of valid requests error-free”.</li>
+<li><b>SLA</b> (Service Level Agreement): the customer contract, including any agreed consequences for missing its target, such as a refund.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-7">
+<p class="example-title"><b>Example: An error budget</b></p>
+<p><b>Setup:</b> Use a teaching SLO of <code dir="ltr">99.9%</code> success across one million requests in a month.</p>
+<p><b>Walk through it:</b> That leaves room for at most 1,000 unsuccessful requests. An SLA may separately define compensation for missing its contractual target.</p>
+<p><b>What this tells you:</b> The SLO is the engineering target, and a contractual consequence applies only if the SLA includes it. In short, the SLO is the internal target and the SLA is the customer commitment.</p>
+</div></div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۲ · Sequence — کالبد response time و تقویت tail latency</span><span class="en">Diagram 2 · Sequence — response-time anatomy and tail-latency amplification</span></b>
+      <a class="open" href="diagrams/response-time.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/response-time.html" title="Response time anatomy" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      این هم یه نمودار Sequence ـه با پنج تا بازیگر. از چپ: <span class="ltr">«End User»</span> با زیرنویس «sees response time»،
+      بعد <span class="ltr">«Frontend API»</span> («one user request»)، و بعد سه تا سرویس backend:
+      <span class="ltr">«Recommendation»</span> با زیرنویسِ «fast service»، <span class="ltr">«Timeline Svc»</span> («slow service»)
+      و <span class="ltr">«Ads Svc»</span> («fast service»). دو تا قاب بالای جدول اسم مسیر رو گذاشتن:
+      <span class="ltr">«Fan-out to backends»</span> و <span class="ltr">«Rejoin at the slowest»</span>.
+    </p>
+    <p>
+      از بالا شروع کن: فلش پررنگ «GET /home» از End User می‌ره به Frontend API و برچسب کنارش نکتهٔ کلیدی سنجشه —
+      «response time is what the client measures»: همونی که کلاینت می‌سنجه، نه چیزی که سرور حس می‌کنه — ساعته دست کیه؟ دست کلاینت.
+      حالا تو قاب «Fan-out to backends» سه تا فلش موازی با یه برچسب مشترک می‌بینی: «call: network 2ms» از Frontend API
+      به هر سه سرویس — یعنی یه درخواست کاربر می‌ره به چند تا backend (حتی موازی) و هر فراخوانی ۲ میلی‌ثانیه خرج شبکه داره.
+    </p>
+    <p>
+      حالا فلش‌های برگشتی رو دونه‌دونه بخون؛ هر جواب دو تیکه داره: تأخیر صف + زمان سرویس.
+      Recommendation برمی‌گردونه «queue 2ms + service 25ms» و Ads Svc برمی‌گردونه «queue 5ms + service 20ms» — هر دو تند.
+      ولی Timeline Svc با زیرنویس «slow service» برمی‌گردونه «queue 180ms + service 40ms»؛ برچسب کنار همون فلش می‌گه
+      «head-of-line blocking in the queue»: چند تا درخواست کند پشت خودشون صف ساختن و همین صف رو کرده ۱۸۰ میلی‌ثانیه.
+      سرویس Timeline با همین صف ۱۸۰ms کل درخواست رو کند می‌کنه — یه نفر خواب‌آلود، همه دیر می‌رسن.
+    </p>
+    <p>
+      تو قاب <span class="ltr">«Rejoin at the slowest»</span> همه‌چی جمع می‌شه: فلش نهایی «200 OK in 230ms» از Frontend API برمی‌گرده به End User —
+      همون عددی که کاربر حس می‌کنه. برچسب پایانی حکم شکل رو می‌نویسه: «the slowest call dominates the whole request»؛
+      فراخوانی‌های موازی تند فایده ندارن، چون کل درخواست به اندازهٔ <b>کندترین</b> فراخوانی طول می‌کشه — کاروان به پای شتر لنگ.
+    </p>
+    <p>
+      درس شکل همون <span class="ltr">tail latency amplification</span> ـه: حتی اگه درصد کمی از فراخوانی‌های backend کند باشن،
+      چون هر درخواست کاربر چند تا فراخوانی داره، احتمال گیر افتادن به یکیشون بالا می‌ره و حس کاربر کند می‌شه.
+      برای همین درصدهای بالای تأخیر (مثل p99) رو باید سمت کلاینت و جدا برای هر فراخوانی دید — نسخهٔ شفابخش همینه.
+    </p>
+    </div>
+    <div class="en">
+<p>Meet the five participants from left to right: <span class="ltr">“End User”</span>, <span class="ltr">“Frontend API”</span>, <span class="ltr">“Recommendation”</span>, <span class="ltr">“Timeline Svc”</span> and <span class="ltr">“Ads Svc”</span>. The frames separate <span class="ltr">“Fan-out to backends”</span> from <span class="ltr">“Rejoin at the slowest”</span>. You'll follow one page request through parallel calls and back to the user.</p><p>“GET /home” starts the client's stopwatch. The Frontend API calls all three services in parallel; each outbound arrow says “call: network 2ms”. Count that network time as part of what the client waits for.</p><p>Read the returns next. Recommendation has “queue 2ms + service 25ms”; Ads Svc has “queue 5ms + service 20ms”. Timeline Svc has “queue 180ms + service 40ms”. Most of its delay is waiting in a queue, labelled “head-of-line blocking in the queue”. Faster computation alone won't remove that 180ms wait.</p><p>At <span class="ltr">“Rejoin at the slowest”</span>, the frontend waits for the required replies before sending “200 OK in 230ms”. The <b>slowest</b> call dominates the answer, with the rest of the path contributing too. The two faster calls don't cancel out the slow one.</p><p>That's <span class="ltr">tail latency amplification</span>: each extra required backend call adds another chance to encounter a slow response. Measure the full request at the client and look at each call's high percentiles to find the delay.</p></div>
+  </div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">استنتاج تفکیک‌شده با مسیریابی کش‌آگاه: prefill و decode جدا (مورد صنعتی Together AI)</span><span class="en">Disaggregated inference with cache-aware routing: separate prefill/decode (Together AI industry case)</span></b>
+      <a class="open" href="diagrams/together-cpd-inference.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/together-cpd-inference.html" title="Cache-aware disaggregated inference" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      تو این نمودار چهار ستون را از چپ بگیر: <span class="ltr">«01 / Request»</span>، <span class="ltr">«02 / Prefill»</span>،
+      <span class="ltr">«03 / Memory»</span> و <span class="ltr">«04 / Decode»</span>.
+      قضیه اینه که prefill (ساخت حافظهٔ KV برای پرامپت) از decode (تولید توکن‌به‌توکن) جدا شده تا هر کدام روی سخت‌افزارِ خودش بهینه شود.
+      از جعبهٔ <span class="ltr">«Client Request»</span> با زیرنویسِ <span class="ltr">«long-context prompt»</span> و برچسبِ
+      <span class="ltr">«100K-token class»</span> شروع کن؛ فلشِ پررنگِ <span class="ltr">«new prompt»</span> می‌رسد به
+      <span class="ltr">«Cache-Aware Router»</span> با زیرنویسِ <span class="ltr">«cold vs warm estimate»</span> — همون نگهبانی که حدس می‌زند
+      چقدر از پرامپت قبلاً دیده شده (<span class="ltr">«reuse check»</span>).
+    </p>
+    <p>
+      حالا دوراهیِ روتر را بگیر: فلشِ <span class="ltr">«cold prompt»</span> با حاشیهٔ <span class="ltr">«low cache reuse (reported)»</span>
+      می‌رود به <span class="ltr">«Pre-Prefill Tier»</span> (<span class="ltr">«cold prompts, full compute»</span> — همونی که کش رو شارژ می‌کنه،
+      <span class="ltr">«primes cache»</span>)، و فلشِ پررنگِ <span class="ltr">«warm prompt»</span> با حاشیهٔ
+      <span class="ltr">«high cache reuse (reported)»</span> می‌رود مستقیم به <span class="ltr">«Prefill Pool»</span>
+      (<span class="ltr">«warm requests, cache read»</span> — مسیرِ سریع، <span class="ltr">«fast path»</span>).
+      نکته‌ش اینجاست: پرامپت سرد محاسبهٔ کامل می‌خواد، پرامپت گرم فقط خوندن کش — و همین جداسازی نمی‌ذاره تأخیرها قاطی بشن.
+    </p>
+    <p>
+      ستونِ حافظه را مثل سه طبقه بخوان: <span class="ltr">«GPU Memory»</span> (<span class="ltr">«L1 KV blocks»</span> — سریع‌ترین طبقه)،
+      <span class="ltr">«Host DRAM»</span> (<span class="ltr">«L2 KV blocks»</span> — طبقهٔ نزدیک) و
+      <span class="ltr">«Distributed Cache»</span> (<span class="ltr">«L3 over RDMA»</span> — حافظهٔ سراسریِ خوشه).
+      فلشِ چین‌چینِ <span class="ltr">«new KV blocks»</span> با حاشیهٔ <span class="ltr">«cache fill (reported)»</span> از Pre-Prefill به Distributed Cache می‌رود،
+      یعنی خروجی محاسبهٔ سرد می‌ره تو کش. بعد دو تا فلش برگشتی رو دنبال کن: <span class="ltr">«KV fetch over RDMA»</span>
+      (<span class="ltr">«RDMA bulk fetch (reported)»</span>) از Distributed Cache به Prefill Pool، و
+      <span class="ltr">«local KV reuse»</span> (<span class="ltr">«no transfer needed (reported)»</span>) از GPU Memory به Prefill Pool —
+      اگه بلوکِ KV همین‌جا ساکن باشد، هیچ انتقالی لازم نیست.
+    </p>
+    <p>
+      تهِ مسیر دو فلش به <span class="ltr">«Decode Pool»</span> (<span class="ltr">«latency-isolated»</span> روی
+      <span class="ltr">«B200 GPUs»</span>) می‌رسد: <span class="ltr">«TTFT path»</span> با حاشیهٔ <span class="ltr">«warm hit (reported)»</span>
+      از Prefill Pool، و <span class="ltr">«cold prefill output»</span> با حاشیهٔ <span class="ltr">«cold path (reported)»</span> از Distributed Cache.
+      آخرش هم فلشِ <span class="ltr">«generated tokens»</span> از Decode Pool به <span class="ltr">«Response»</span>
+      (<span class="ltr">«tokens to client»</span> — جریانی، <span class="ltr">«streaming»</span>).
+      درسِ شکل برای دمِ تأخیر این است: با جدا کردنِ decode از prefill و reuse کردنِ پیشوندهای تکراری،
+      به گزارشِ منتشرشده حدود <span class="ltr">1.1 QPS/GPU</span> در برابر <span class="ltr">0.75</span> مبنا نگه داشته شده —
+      یعنی حدود <span class="ltr">۴۷٪</span> توانِ پایدارِ بیشتر زیر SLO حساس به دم، در ارزیابیِ گزارش‌شده روی <span class="ltr">B200</span> — یادت باشه، این عددها گزارشِ همان منبع‌اند، نه قانونِ عام.
+    </p>
+    </div>
+    <div class="en">
+<p>Take the four lanes from left to right: <span class="ltr">“01 / Request”</span>, <span class="ltr">“02 / Prefill”</span>, <span class="ltr">“03 / Memory”</span> and <span class="ltr">“04 / Decode”</span>. Prefill builds KV memory for the prompt; decode generates tokens one at a time. This reported design separates them so each can use its own hardware capacity.</p><p>Begin at <span class="ltr">“Client Request”</span>, labelled “long-context prompt” and “100K-token class”. The “new prompt” arrow reaches <span class="ltr">“Cache-Aware Router”</span>. Its “cold vs warm estimate” and “reuse check” labels ask how much of the prompt has already been processed.</p><p>Follow the fork. A cold prompt with low reported cache reuse goes to <span class="ltr">“Pre-Prefill Tier”</span> for full computation and cache fill. A warm prompt with high reported reuse goes to <span class="ltr">“Prefill Pool”</span>, where the path reuses prepared KV memory. Keep the cold and warm paths separate as you trace them.</p><p>The memory lane has three tiers: <span class="ltr">“GPU Memory”</span> holds L1 KV blocks, <span class="ltr">“Host DRAM”</span> holds L2 KV blocks, and <span class="ltr">“Distributed Cache”</span> provides L3 over RDMA. “new KV blocks” fills the distributed cache. “KV fetch over RDMA” brings blocks into the Prefill Pool; “local KV reuse” needs no transfer when the block is already on the GPU.</p><p>The warm “TTFT path” and the cold “cold prefill output” path lead into the latency-isolated <span class="ltr">“Decode Pool”</span> on B200 GPUs. “generated tokens” then streams to <span class="ltr">“Response”</span>. By separating prefill and decode and reusing repeated prefixes, the source reports about <span class="ltr">1.1 QPS/GPU</span> against a <span class="ltr">0.75</span> baseline, roughly <span class="ltr">47%</span> more sustained throughput under its tail-sensitive SLO in the reported <span class="ltr">B200</span> evaluation. Those are that source's reported results, with that setup's conditions.</p></div>
+  </div>
+  <div class="fa"><p class="small">منبعِ مورد صنعتی: گزارش Together AI دربارهٔ استنتاج تفکیک‌شدهٔ کش‌آگاه (۴ مارس ۲۰۲۶) — <a href="https://www.together.ai/blog/cache-aware-disaggregated-inference">Cache-Aware Disaggregated Inference</a>.</p></div>
+  <div class="en"><p class="small">Industry-case source: the Together AI report on cache-aware disaggregated inference (2026-03-04) — <a href="https://www.together.ai/blog/cache-aware-disaggregated-inference">Cache-Aware Disaggregated Inference</a>.</p></div>
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-queue" data-lab="queue" data-chapter="2">
+<h3><span class="en">A burst meets a fixed service rate</span><span class="fa">برخورد موج درخواست با ظرفیت محدود</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-tail" data-lab="tail" data-chapter="2">
+<h3><span class="en">The average hides the slow user</span><span class="fa">میانگین کاربر کند را پنهان می‌کند</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+
+
+<!-- ============ SECTION 3 ============ -->
+<section id="s3">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۳</span><span class="en">3</span></span> <span class="fa">Reliability و Fault Tolerance</span><span class="en">Reliability and fault tolerance</span></h2>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">ایدهٔ کلیدی</span><span class="en">Key idea</span></div>
+    <div class="fa">
+<p>قابلیت اطمینان یعنی سیستم تو شرایط تعریف‌شده به کار درستش ادامه بده. تحمل خرابی یعنی خراب شدن یه تیکه، الزاماً کل خدمت رو نخوابونه — فرقشون رو بگیر.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-8">
+<p class="example-title"><b>مثال فنی: خرابی قطعه بدون قطع سرویس</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن سه تا replica پشت یه مسیریابن و یه replica خاموش می‌شه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا health check مسیر اون رو قطع می‌کنه و دو replica باقی‌مونده درخواست‌ها رو می‌گیرن؛ ظرفیت باقی‌مونده باید بار رو تحمل کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس خاموشی یه قطعه fault ـه؛ اگه هدف سرویس حفظ بشه failure توی سطح کاربر رخ نداده — قطعه مرد، سرویس زنده.</p>
+</div>
+</div>
+    <div class="en"><p>Reliability means <b>continuing to work correctly under stated conditions</b>. That includes doing the requested job, handling user mistakes, performing well enough and preventing unauthorized access. Fault tolerance helps keep a broken component from becoming a broken service.</p><p><b><span class="ltr">Fault</span>:</b> a component stops working, such as a disk, machine or dependency.<br><b><span class="ltr">Failure</span>:</b> the system no longer provides the service the user needs, for example by breaching its SLO. Keep the two levels separate.</p>
+<div class="callout" data-en-example="example-ch2-8">
+<p class="example-title"><b>Example: A component stops; the service continues</b></p>
+<p><b>Setup:</b> Three replicas sit behind a router. One replica shuts down.</p>
+<p><b>Walk through it:</b> A health check removes it from routing. The two remaining replicas take requests, provided they have enough capacity for the load.</p>
+<p><b>What this tells you:</b> Losing the component is a fault. If the service target still holds, it hasn't become a user-level failure. Check the surviving capacity too.</p>
+</div></div>
+  </div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">Fault Tolerance، SPOF و محدودیت ذاتی</span><span class="en">Fault tolerance, SPOF and inherent limits</span></div>
+    <div class="fa"><ul>
+      <li>سیستم <b>متحمل خرابی</b> یعنی با وجود یه سری خرابی مشخص همچنان سرویس بده — قولش همون‌قدره، نه بیشتر.</li>
+      <li>هر تیکه که خرابیش رو تحمل نکنی، همون <b>Single Point of Failure (SPOF)</b> ـه — تک‌ستون خیمه.</li>
+      <li>تحمل خرابی همیشه سقف داره (مثلاً حداکثر ۲ تا دیسک، یا ۱ گره از ۳ گره). تحمل «هر تعداد خرابی» حرف مفته!</li>
+      <li>تو مسیر fan-out اگه ماشین به‌روزرسانی تایم‌لاین بیفته، یه ماشین دیگه باید کار رو بدون گم شدن و بدون تکرار پست ادامه بده
+        ← به این می‌گن <span class="ltr">exactly-once semantics</span> (فصل ۱۲) — سرنوشتش اون‌جاست.</li>
+      <li><b>تزریق خرابی (Fault Injection) و Chaos Engineering:</b> برخلاف حس اولت، عمداً کشتن تصادفی فرآیندها باعث می‌شه
+        مکانیزم‌های تحمل خرابی همیشه تمرین بخورن؛ خیلی از باگ‌های بحرانی تو «مدیریت خطا» قایم شدن نه تو مسیر اصلی — آتش‌نشانی رو باید تمرین داد.</li>
+    </ul></div>
+    <div class="en"><ul>
+<li>A <b>fault-tolerant</b> system keeps serving through a specified set of faults.</li>
+<li>A component whose failure the service can't tolerate is a <b>Single Point of Failure (SPOF)</b>.</li>
+<li>State the limit: for example, at most 2 of N disks, or 1 of 3 nodes. “Any number of faults” isn't a useful guarantee.</li>
+<li>If a timeline worker dies, its replacement needs to continue without lost or duplicate posts. That goal needs <span class="ltr">exactly-once semantics</span> within a defined boundary; Chapter 12 examines the mechanism.</li>
+<li><b>Fault injection and chaos engineering:</b> controlled faults exercise recovery paths. Test the error handling too; many serious bugs appear there rather than on the normal path.</li>
+</ul></div>
+  </div>
+
+  <h3 id="s3-1"><span class="fa">سه منبع خرابی: سخت‌افزار، نرم‌افزار، انسان</span><span class="en">Three fault sources: hardware, software, humans</span></h3>
+<div class="fa">
+<p>خرابی می‌تونه از سخت‌افزار بیاد، از نرم‌افزار، یا از دست آدم. راه‌حل باید به درد همون نوع خرابی بخوره؛ کپی کردن یه نرم‌افزار باگ‌دار، باگ رو پاک نمی‌کنه — بدیهیه ولی خیلی‌ها یادشون می‌ره.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-9">
+<p class="example-title"><b>مثال فنی: سه خرابی با سه درمان</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن دیسک یه replica خراب می‌شه، نسخهٔ جدید برنامه همهٔ ورودی‌های خاص رو crash می‌کنه، و دستور اشتباه جدول رو پاک می‌کنه. سه بلا!</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا replica خرابی دیسک رو پوشش می‌ده؛ rollback انتشار باگ رو محدود می‌کنه؛ restore یا بازیابی زمانی برای حذف اشتباه لازمه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس چند کپی زنده جای backup رو نمی‌گیره؛ حذف اشتباه ممکنه به همهٔ replicaها تکثیر بشه — replica نجاتت می‌ده، ولی از دست خودت نه!</p>
+</div>
+</div>
+
+
+  <div class="grid2">
+    <div class="cardmini">
+      <h4><span class="fa">سخت‌افزار</span><span class="en">Hardware</span></h4>
+<div class="fa"><p>خرابیِ قطعه را باید در طراحی محتمل بدانیم و راهِ ادامهٔ خدمت و بازیابی داشته باشیم.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-10">
+<p class="example-title"><b>مثال فنی: از دست رفتن دیسک</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن replica A داده رو روی دیسک محلی داره و دیسکش می‌ترکه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا B با کپی سالم سرویس رو ادامه می‌ده؛ A از snapshot و لاگ بعدی بازسازی می‌شه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس افزونگی باید توی دامنهٔ خرابی مناسب باشه؛ دو تا فرایند روی همون دیسک از خرابیش مستقل نیستن — تخم‌مرغ‌ها رو یه سبد نچین.</p>
+</div></div>
+
+      <div class="fa"><ul>
+        <li>سالانه ۲ تا ۵ درصد هاردها می‌ترکن؛ تو خوشهٔ ۱۰,۰۰۰ دیسکی ≈ روزی یه خرابی — عادت کن.</li>
+        <li>SSDها یه ذره بهترن (۰.۵ تا ۱ درصد) ولی خطای بی‌درمون ~سالی یه بار میاد سراغت.</li>
+        <li>تقریباً ۱ از ۱,۰۰۰ ماشین یه هستهٔ CPU داره که گاهی جواب غلط می‌ده؛ RAM هم ممکنه بیت جابه‌جا کنه — سخت‌افزار هم دروغ می‌گه.</li>
+        <li>کل دیتاسنتر ممکنه بره هوا (برق، آتیش، سیل، حتی طوفان خورشیدی) — آره، واقعاً.</li>
+        <li>جواب: افزونگی (<span class="ltr">RAID</span>، برق دوگانه، رپلیکا) + پخش شدن تو چند تا <span class="ltr">availability zone</span> — تخم‌مرغ‌ها رو یه سبد نچین.</li>
+      </ul></div>
+      <div class="en"><p>Hardware faults, software bugs and mistaken operations need different recovery paths. A live copy cannot undo every kind of damage.</p>
+<div class="callout" data-en-example="example-ch2-9">
+<p class="example-title"><b>Example: Three faults need three recovery methods</b></p>
+<p><b>Setup:</b> A replica's disk fails, a new release crashes on certain inputs, and an incorrect command deletes a table.</p>
+<p><b>Walk through it:</b> A healthy replica covers the disk failure. Rolling back the release limits the bug. The deletion needs a restore or point-in-time recovery.</p>
+<p><b>What this tells you:</b> Live replicas don't replace backups. A mistaken deletion can be replicated to every copy. Pick the recovery method for the fault.</p>
+</div>
+<p>Plan for a failed component and a way to continue serving while recovering it. The book's hardware examples give a sense of the scale:</p><ul>
+<li>Hard disks: 2–5% fail per year; a 10,000-disk cluster sees roughly one failure a day.</li>
+<li>SSDs: 0.5–1% fail per year, with an uncorrectable error around once a year.</li>
+<li>Roughly 1 in 1,000 machines has a CPU core that occasionally returns a wrong result; RAM can also flip bits.</li>
+<li>Power loss, fire, flood or even solar storms can affect a whole datacenter.</li>
+<li>Use redundancy, such as <span class="ltr">RAID</span>, dual power and replicas, and spread it across <span class="ltr">availability zones</span>. Check that the copies don't share the failure you're trying to survive.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-10">
+<p class="example-title"><b>Example: Losing a disk</b></p>
+<p><b>Setup:</b> Replica A stores data on a local disk, and that disk fails.</p>
+<p><b>Walk through it:</b> B continues serving from its healthy copy. Rebuild A from a snapshot and the subsequent log.</p>
+<p><b>What this tells you:</b> Redundancy needs the right failure boundaries. Two processes on the same disk aren't independent of that disk's failure.</p>
+</div></div>
+    </div>
+    <div class="cardmini">
+      <h4><span class="fa">نرم‌افزار (خطرناک‌تر چون همبسته است)</span><span class="en">Software (riskier because it is correlated)</span></h4>
+<div class="fa"><p>باگِ مشترک ممکن است همهٔ نسخه‌ها را در شرایطِ مشابه خراب کند؛ بنابراین چند نسخهٔ سخت‌افزاری همیشه کافی نیست.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-11">
+<p class="example-title"><b>مثال فنی: باگ مشترک همهٔ نسخه‌ها</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن ورودی <code dir="ltr">size=-1</code> توی نسخهٔ جدید worker باعث crash می‌شه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا توزیع همون نسخه روی ۲۰ تا replica، باگ رو ۲۰ بار تکثیر می‌کنه؛ canary و امکان rollback دامنهٔ اثر انتشار رو محدود می‌کنن.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس replication خرابی مستقل سخت‌افزار رو بهتر پوشش می‌ده؛ خطای مشترک کد می‌تونه همهٔ کپی‌ها رو هم‌زمان بزنه — باگ همه‌جا پخش می‌شه، نگران باش.</p>
+</div></div>
+
+      <div class="fa"><ul>
+        <li>همهٔ گره‌ها یه نرم‌افزار دارن ⇒ یه باگ، همه رو هم‌زمان می‌ندازه — قتل عام.</li>
+        <li>مثال‌ها: باگ ثانیهٔ کبیسهٔ ۲۰۱۲ که اپ‌های Java رو هنگ کرد؛ باگ firmware که SSDها رو بعد دقیقاً ۳۲,۷۶۸ ساعت می‌کشت.</li>
+        <li>فرآیند سرکش که منبع مشترک (CPU، حافظه، نوار شبکه) رو می‌خوره؛ سرویس وابسته که کند می‌شه؛ رفتارهای یهویی.</li>
+        <li><b>خرابی آبشاری:</b> درد یه تیکه می‌فته به جون تیکهٔ بعدی، اون رو خفه و کند می‌کنه و زنجیره ادامه داره — دومینو.</li>
+      </ul></div>
+      <div class="en"><p>Making more copies of the same buggy software can copy the fault too. Match the recovery method to the failure:</p><ul>
+<li>A shared software bug can affect every node running that version.</li>
+<li>The examples include the 2012 leap-second bug that hung Java apps and SSD firmware that failed after exactly 32,768 hours.</li>
+<li>A process can consume shared CPU, memory or network capacity; a dependency can slow down; interactions can produce unexpected behavior.</li>
+<li><b>Cascading failure:</b> one component's trouble overloads the next, which passes the pressure onward.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-11">
+<p class="example-title"><b>Example: A bug shared by every copy</b></p>
+<p><b>Setup:</b> Input <code dir="ltr">size=-1</code> crashes the new worker version.</p>
+<p><b>Walk through it:</b> Deploy that version to 20 replicas and you copy the bug 20 times. A canary and a rollback path limit how far a bad release spreads.</p>
+<p><b>What this tells you:</b> Replication helps with independent hardware faults. A shared code bug can hit every copy at once. More replicas won't remove that bug.</p>
+</div></div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">انسان‌ها و قابلیت اطمینان</span><span class="en">Humans and reliability</span></div>
+    <div class="fa"><ul>
+      <li>تحقیق‌ها می‌گن <b>تغییرات کانفیگ دست اپراتورها</b> علت اصلی قطعی‌هاست؛ خرابی سخت‌افزار فقط ۱۰ تا ۲۵ درصد ماجرا.</li>
+      <li>چسبوندن برچسب «خطای انسانی» ضدتولیده؛ چیزی که بهش می‌گیم «خطای انسانی» <b>علامته</b> نه علت — درد تو سیستم اجتماعی‌فنیه. آدم رو مقصر نکن، سیستم رو درست کن.</li>
+      <li>راه‌حل‌ها: تست حسابی (دستی + <span class="ltr">property testing</span>)، راه برگشت (rollback) برای تغییرات کانفیگ،
+        انتشار ذره‌ذره، مانیتورینگ شفاف، و رابط‌هایی که «کار درست» رو آسون کنن — راه درست باید راحت‌ترین راه باشه.</li>
+      <li>فرهنگ <b><span class="ltr">blameless postmortem</span></b>: بعد حادثه بدون ترس از توبیخ همه چی رو بگین تا سازمان یاد بگیره — دادگاه نه، کلاس درس.</li>
+      <li>به جواب‌های ساده‌لوحانه شک کن: نه «بوب باید دقت می‌کرد»، نه «بک‌اند رو با Haskell بنویسیم» — هر دو فرار از مسئله‌ست.</li>
+    </ul></div>
+    <div class="en"><ul>
+<li>The studies discussed here put <b>operator configuration changes</b> among the leading causes of outages; hardware accounts for 10–25% of cases.</li>
+<li>“Human error” describes a <b>symptom</b>. Keep investigating the tools, permissions, review process and recovery options that allowed the error to cause an outage.</li>
+<li>Use manual tests and <span class="ltr">property testing</span>, reversible configuration changes, gradual rollout, clear monitoring and interfaces that make safe actions easy.</li>
+<li>A <b><span class="ltr">blameless postmortem</span></b> shares what happened without fear of punishment so the team can prevent a repeat.</li>
+<li>“Bob should have been more careful” and “rewrite the backend in Haskell” both leave the actual prevention mechanism unexplained.</li>
+</ul></div>
+  </div>
+
+  <h3 id="s3-2"><span class="fa">نمودار ۳ — از SPOF به معماری متحمل خرابی</span><span class="en">Diagram 3 — from SPOF to a fault-tolerant architecture</span></h3>
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۳ · Architecture — افزونگی در دو Availability Zone</span><span class="en">Diagram 3 · Architecture — redundancy across two availability zones</span></b>
+      <a class="open" href="diagrams/fault-tolerance.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/fault-tolerance.html" title="Fault tolerance" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      این نمودار Architecture ـه و کل شکل تو دو تا قاب مرزبندی‌شده‌ست — بزن بریم توش:
+      <span class="ltr">«Availability Zone A»</span> (برچسبِ ریزِ «AZ-a») و <span class="ltr">«Availability Zone B»</span> («AZ-b»).
+      بیرون این دو قاب، بالای شکل، جعبهٔ <span class="ltr">«Users»</span> با زیرنویس «web / mobile» نشسته.
+      تو قاب A دو تا جعبه‌ست: <span class="ltr">«Load Balancer»</span> («health checks») و <span class="ltr">«Service Node A»</span>
+      («stateless handlers») و کنارش <span class="ltr">«Primary DB»</span> با زیرنویسِ «writes accepted».
+      تو قاب B آینهٔ هموناست: <span class="ltr">«Service Node B»</span> («stateless handlers») و <span class="ltr">«Replica DB»</span>
+      («failover target»).
+    </p>
+    <p>
+      مسیر عادی ترافیک رو دنبال کن: فلش «HTTPS» از Users می‌ره به Load Balancer، و فلش پررنگ «route request» از Load Balancer
+      به Service Node A. زیرنویس «health checks» همین‌جا معنا می‌ده: Load Balancer با <span class="ltr">health check</span>
+      ترافیک رو بین دو تا گرهٔ <span class="ltr">stateless</span> پخش می‌کنه. بعد فلش «read / write» از Service Node A می‌ره به Primary DB —
+      دیتابیس اصلی که فقط تو همین قاب A نوشتن قبول می‌کنه.
+    </p>
+    <p>
+      حالا مسیر خرابی: فلش چین‌چین «failover» از Load Balancer می‌ره به Service Node B. معنیش اینه:
+      یه گره افتاد ⇐ <span class="ltr">failover</span>؛ چون گره‌ها stateless‌ان، Load Balancer می‌تونه ترافیک رو ببره سمت گرهٔ سالم.
+      فلش «read / write» از Service Node B هم می‌رسه به Replica DB — جعبه‌ای که با زیرنویس «failover target» دقیقاً همین نقش رو جار زده:
+      رپلیکا همون هدف failover ـه.
+    </p>
+    <p>
+      و آخرین فلش شکل، چین‌چین «async replication»، از Primary DB می‌ره به Replica DB: اصلی و رپلیکا با
+      <span class="ltr">async replication</span> به‌روز می‌مونن. کل طراحی رو این شرط وایساده که هر گره تو یه
+      <b>Availability Zone</b> جدا خوابیده — چون خرابی‌ها دسته‌جمعی‌ان و یه رک یا یه منطقه می‌تونه با هم بیفته؛
+      اگه هر دو گره تو یه قاب بودن، خرابی قاب هر دو رو با خودش می‌برد و دوباره می‌رسیدیم به <span class="ltr">SPOF</span> — برگشتیم سر خونهٔ اول.
+    </p>
+    <p>
+      درس شکل: افزونگی به‌جای تک‌ستون، و تحمل خرابی همیشه سقف داره (اینجا: یه گره یا یه منطقه).
+      جایزهٔ عملیاتی همین معماری <b>rolling upgrade</b> ـه — دونه‌دونه گره‌ها رو ری‌استارت کن بدون <span class="ltr">downtime</span>،
+      چون Load Balancer همیشه یه گرهٔ سالم دم دست داره.
+    </p>
+    </div>
+    <div class="en">
+<p>Begin with the two failure boundaries: <span class="ltr">“Availability Zone A”</span> (“AZ-a”) and <span class="ltr">“Availability Zone B”</span> (“AZ-b”). <span class="ltr">“Users”</span> sit outside them. Zone A contains a <span class="ltr">“Load Balancer”</span>, <span class="ltr">“Service Node A”</span> with stateless handlers, and <span class="ltr">“Primary DB”</span>, which accepts writes. Zone B contains <span class="ltr">“Service Node B”</span> and <span class="ltr">“Replica DB”</span>, labelled “failover target”.</p><p>Follow normal traffic: HTTPS reaches the Load Balancer, then “route request” reaches Service Node A. The nodes are <span class="ltr">stateless</span>, and <span class="ltr">health checks</span> help the balancer find a healthy one. The service's “read / write” path reaches the primary database.</p><p>Now trace the dashed path to Service Node B. Service-node <span class="ltr">failover</span> moves traffic to the healthy handler. The database path points at the replica as the failover target; handling writes there requires the database failover as well. Rerouting the API alone doesn't complete that step.</p><p>The dashed primary-to-replica arrow is <span class="ltr">async replication</span>. Keep its lag in mind when reasoning about recovery. Separate <b>availability zones</b> protect against a shared zone failure; two nodes inside the same failed zone don't. Also inspect shared dependencies, including the load balancer, before claiming there's no <span class="ltr">SPOF</span>.</p><p>The diagram's intended tolerance is bounded: a node or a zone, with enough surviving capacity and a working failover path. The same service-node redundancy supports <b>rolling upgrades</b>: restart nodes one at a time while healthy nodes serve traffic. Avoiding <span class="ltr">downtime</span> still depends on that capacity and compatible changes.</p></div>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section id="s4">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۴</span><span class="en">4</span></span> <span class="fa">Scalability</span><span class="en">Scalability</span></h2>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">ایدهٔ کلیدی</span><span class="en">Key idea</span></div>
+    <div class="fa">
+<p>مقیاس‌پذیری یعنی بدونی با زیاد شدن یه نوع بار، برای نگه‌داشتن کیفیت چه منابعی یا چه تغییری لازمه. بدون گفتن بار و کیفیت، این کلمه هیچی نمی‌گه — حرف مفته.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-12">
+<p class="example-title"><b>مثال فنی: مقیاس‌پذیری برای کدام بُعد؟</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن ۱۰ هزار راننده هر ۵ ثانیه موقعیت می‌فرستن: <code dir="ltr">2000 update/s</code>.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا افزایش به ۱۰۰ هزار راننده نرخ رو می‌رسونه به <code dir="ltr">20,000 update/s</code>، حتی اگه تعداد جست‌وجوی سفر ثابت بمونه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس ظرفیت نوشتن موقعیت، جست‌وجوی مکانی و تاریخچه باید جدا سنجیده بشن؛ «مقیاس‌پذیر» یه عدد واحد نیست.</p>
+</div>
+</div>
+    <div class="en"><p>“This system is scalable” leaves out the useful part. Scalable for which <b>growing load</b>, while keeping which quality target? Describe how the load changes, what resources or design changes maintain performance, and where this architecture reaches its limit.</p>
+<div class="callout" data-en-example="example-ch2-12">
+<p class="example-title"><b>Example: Which dimension needs to scale?</b></p>
+<p><b>Setup:</b> Ten thousand drivers send a location every 5 seconds: <code dir="ltr">2000 update/s</code>.</p>
+<p><b>Walk through it:</b> A hundred thousand drivers raise that to <code dir="ltr">20,000 update/s</code>, even if ride-search traffic stays the same.</p>
+<p><b>What this tells you:</b> Measure capacity for location writes, spatial search and history separately. “Scalable” isn't a single number.</p>
+</div></div>
+  </div>
+
+  <div class="callout warn">
+    <div class="tag"><span class="fa">هشدار به استارتاپ‌ها</span><span class="en">A note to startups</span></div>
+    <div class="fa"><p>
+      اگه محصول تازه‌ست و کاربر کم داری، هدف اصلی مهندسی «ساده و منعطف نگه‌داشتن» سیستمه تا تند یاد بگیری — فعلاً شاگردی کن.
+      نگرانی برای مقیاس خیالی یا تلاش دورریختیه (بهینه‌سازی زودرس) یا بدتر: تو رو تو یه طراحی خشک قفل می‌کنه.
+      وقتی محصول گرفت، گلوگاه‌ها رو می‌بینی و اون‌وقت نوبت فکر کردن به مقیاسه — عجله نکن، نوبتت می‌رسه.
+    </p></div>
+    <div class="en"><p>For a new product with few users, keep the system simple enough to learn from and easy enough to change. Building for imaginary scale can waste effort or lock the team into a design before the needs are clear.</p><p>Watch real growth and capacity headroom. When the product grows, measure the bottlenecks and revise the design around them.</p></div>
+  </div>
+
+  <h3><span class="fa">فهم بار و دو سؤال کلیدی</span><span class="en">Understanding load, and two key questions</span></h3>
+<div class="fa">
+<p>دو تا سؤال اصلی اینه: با همین منابع، زیاد شدن بار چه بلایی سر کیفیت میاره؟ و برای ثابت نگه‌داشتن کیفیت، چقدر باید خرج منابع کنی؟</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-13">
+<p class="example-title"><b>مثال فنی: دو سؤال آزمایش ظرفیت</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن توی <code dir="ltr">500 req/s</code>، <code dir="ltr">p99=100 ms</code> ـه؛ توی <code dir="ltr">1000 req/s</code> می‌رسه به <code dir="ltr">900 ms</code>.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا اول روی سخت‌افزار ثابت علت صف رو پیدا می‌کنیم؛ بعد می‌سنجیم برای حفظ <code dir="ltr">100 ms</code> چه منابع یا تغییر طراحی لازمه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس دو برابر کردن بار الزاماً فقط دو برابر کردن CPU نمی‌خواد؛ گلوگاه ممکنه قفل یا دیسک باشه — اول قاتل رو پیدا کن، بعد اسلحه بخر.</p>
+</div>
+</div>
+
+  <div class="fa"><ul>
+    <li><b>بار رو توصیف کن:</b> درخواست/ثانیه، گیگابایت/روز، اوج کاربر همزمان، نسبت خوندن/نوشتن، نرخ hit کش، تعداد آیتم به‌ازای هر کاربر — شناسنامهٔ بار.
+      گاهی میانگین مهمه و گاهی چند تا حالت حدی (مثل سلبریتی) کل سیستم رو می‌چرخونه — غول‌ها رو دست‌کم نگیر.</li>
+    <li><b>سؤال اول:</b> با همین منابع، اگه بار دو برابر بشه performance چی می‌شه؟</li>
+    <li><b>سؤال دوم:</b> برای ثابت نگه‌داشتن performance، چقدر باید منابع اضافه کنی؟</li>
+    <li><b>مقیاس‌پذیری خطی:</b> دو برابر منابع ⇐ دو برابر بار با performance ثابت (آرزوه، ولی نادره؛ معمولاً خرج تندتر از خطی بالا می‌ره).</li>
+  </ul></div>
+  <div class="en"><p>Ask two questions: what happens if load grows on the same resources, and what resources would keep performance steady?</p><ul>
+<li><b>Describe the load:</b> requests/second, GB/day, peak concurrent users, read/write ratio, cache hit rate and items per user. Inspect averages and extremes, such as celebrity traffic.</li>
+<li><b>First question:</b> on fixed resources, what happens to performance when load doubles?</li>
+<li><b>Second question:</b> how much additional hardware or design work keeps performance at the target?</li>
+<li><b>Linear scalability:</b> twice the resources handle twice the load at the same performance. Don't assume this; costs can grow faster than load.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-13">
+<p class="example-title"><b>Example: Two capacity-test questions</b></p>
+<p><b>Setup:</b> At <code dir="ltr">500 req/s</code>, the result is <code dir="ltr">p99=100 ms</code>. At <code dir="ltr">1000 req/s</code>, it rises to <code dir="ltr">900 ms</code>.</p>
+<p><b>Walk through it:</b> First find why the queue grows on the fixed hardware. Then measure which resources or design changes would keep response time at <code dir="ltr">100 ms</code>.</p>
+<p><b>What this tells you:</b> Doubling traffic doesn't automatically mean doubling CPU. A lock or disk may be the limit. Find that limit before buying more capacity.</p>
+</div></div>
+
+  <h3 id="s4-1"><span class="fa">مدل‌های مقیاس‌پذیری</span><span class="en">Scalability models</span></h3>
+  <div class="fa"><table>
+    <thead><tr><th>معماری</th><th>ایده</th><th>نقطهٔ ضعف اصلی</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="ltr">Shared-Memory</span> (مقیاس عمودی / scale up)</td>
+        <td>یه ماشین گنده‌تر با هسته/RAM/دیسک بیشتر؛ موازی‌کاری با thread و فرآیند — زور بازو</td>
+        <td>خرج تندتر از خطی بالا می‌ره؛ گلوگاه‌ها نمی‌ذارن واقعاً دو برابر بشی</td>
+      </tr>
+      <tr>
+        <td><span class="ltr">Shared-Disk</span> (NAS / SAN)</td>
+        <td>چند تا ماشین با CPU/RAM مستقل، رو یه آرایهٔ دیسک مشترک — خونهٔ جدا، انباری مشترک</td>
+        <td>دعوا سر منابع و خرج قفل‌گذاری مقیاس رو محدود می‌کنه (مدل سنتی انباردادهٔ on-prem)</td>
+      </tr>
+      <tr>
+        <td><span class="ltr">Shared-Nothing</span> (مقیاس افقی / scale out)</td>
+        <td>گره‌های مستقل با CPU/RAM/دیسک خودشون؛ هماهنگی تو نرم‌افزار و شبکه — هرکی خونهٔ خودش</td>
+        <td><span class="ltr">sharding</span> صریح می‌خواد با همهٔ دردسرهای سیستم پخش‌شده</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <div class="en"><table><thead><tr><th>Architecture</th><th>Idea</th><th>Main weakness</th></tr></thead><tbody>
+<tr><td><span class="ltr">Shared-Memory</span> (scale up)</td><td>One machine with more cores, RAM and disk; parallel work through threads and processes</td><td>Costs can grow faster than capacity; bottlenecks limit gains</td></tr>
+<tr><td><span class="ltr">Shared-Disk</span> (NAS / SAN)</td><td>Several machines with separate CPU/RAM and shared storage</td><td>Resource contention and locking limit scale</td></tr>
+<tr><td><span class="ltr">Shared-Nothing</span> (scale out)</td><td>Each node has its own CPU/RAM/disk and coordinates over the network</td><td>Requires explicit <span class="ltr">sharding</span> and distributed coordination</td></tr>
+</tbody></table></div>
+  <div class="fa">
+<p>تو مقیاس عمودی یه ماشین قوی‌تر می‌گیری؛ تو افقی ماشین‌های بیشتری اضافه می‌کنی. اینکه حافظه و دیسک مشترکن یا جدا، خرج هماهنگی رو عوض می‌کنه — خونهٔ مشترک، دعوای مشترک.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-14">
+<p class="example-title"><b>مثال فنی: عمودی و افقی</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن job روی ۸ هسته ۱۰ دقیقه زمان می‌بره و حافظه‌ش پره.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا افزودن RAM و هسته به همون ماشین scale-up ـه؛ تقسیم ورودی بین چند ماشین scale-out ـه و انتقال و ادغام خروجی می‌خواد.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس تقسیم‌پذیری کار و هزینهٔ هماهنگی تعیین می‌کنه روش افقی چقدر سود بده — همهٔ کارها افقی نمی‌شن.</p>
+</div>
+</div>
+  <div class="en"><p>Scaling up gives one machine more capacity. Scaling out adds machines. Which resources they share changes the coordination work. <span class="ltr">Cloud-native</span> databases that separate storage and compute may resemble shared-disk designs, but expose a purpose-built database API instead of a shared filesystem. You still need to measure the limits of that design.</p>
+<div class="callout" data-en-example="example-ch2-14">
+<p class="example-title"><b>Example: Scaling up and scaling out</b></p>
+<p><b>Setup:</b> A job takes 10 minutes on 8 cores, and its memory is full.</p>
+<p><b>Walk through it:</b> Adding RAM and cores to that machine is scale-up. Splitting the input across machines is scale-out, with data transfer and result merging to account for.</p>
+<p><b>What this tells you:</b> How well the work splits, and what coordination costs, determine the benefit of scale-out. Not every job divides cheaply.</p>
+</div></div>
+
+  <h3 id="s4-2"><span class="fa">اصول مقیاس‌پذیری + نمودار ۴</span><span class="en">Scalability principles + Diagram 4</span></h3>
+<div class="fa">
+<p>برای رشد اول گلوگاه واقعی رو اندازه بگیر، بعد همون تیکه رو عوض کن. منابع ریختن تو بخشی که گلوگاه نیست الزاماً کیفیت رو بهتر نمی‌کنه — پولتو دور نریز.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-15">
+<p class="example-title"><b>مثال فنی: گلوگاهِ اشتباه</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن ۱۰ تا سرور API فقط ۳۰٪ CPU مصرف می‌کنن، ولی اتصال‌های دیتابیس منتظر یه قفلن.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا افزودن ۱۰ تا سرور API درخواست‌های منتظر قفل رو بیشتر می‌کنه؛ کوتاه کردن تراکنش نگهدارندهٔ قفل مسیر مؤثرتریه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس برای ظرفیت بیشتر باید منبع محدودکننده رو اصلاح کرد؛ افزایش هر منبع دلخواه کافی نیست — به دیوار لگد نزن، در رو پیدا کن.</p>
+</div>
+</div>
+
+  <div class="fa"><ul>
+    <li><b>«سس جادویی مقیاس» وجود نداره:</b> سیستم ۱۰۰ هزار درخواست/ثانیه × ۱ کیلوبایت هیچ شباهتی به ۳ درخواست/دقیقه × ۲ گیگابایت نداره — با اینکه throughput یکیه! عدد گولت نزنه.</li>
+    <li><b>معماری خوب برای یه سطح بار، برای ۱۰ برابرش جواب نمی‌ده:</b> با هر مرتبهٔ بزرگی (order of magnitude) رشد، معماری رو از نو فکر کن؛ برنامه‌ریزی بیشتر از یه مرتبه جلوتر پول دور ریختنه.</li>
+    <li><b>تیکه‌تیکه کردن به اجزای مستقل:</b> اصل پشت میکروسرویس و sharding و پردازش جریانی و shared-nothing. هنر اینه «خط رو کجا بکشی».</li>
+    <li><b>بیشتر از نیاز پیچیده‌ش نکن:</b> اگه دیتابیس تک‌ماشینی کار رو می‌کنه، همون بهتر. ۵ تا سرویس از ۵۰ تا ساده‌تره؛ autoscaling برای بار قابل پیش‌بینی سورپرایز عملیاتی کمتری داره — ساده بمون تا مجبور شی.</li>
+  </ul></div>
+  <div class="en"><p>Measure the bottleneck before buying more of a resource. Extra capacity in the wrong place may leave response time unchanged.</p><ul>
+<li><b>The workload matters:</b> 100K requests/s × 1KB and 3 requests/min × 2GB have roughly the same byte throughput, but very different request sizes and rates.</li>
+<li><b>Revisit at 10x growth:</b> a design that works at one scale may need changes at the next order of magnitude. Planning several orders ahead can waste effort.</li>
+<li><b>Find useful boundaries:</b> microservices, sharding, streaming and shared-nothing designs split work into independent parts. Where you split determines the coordination cost.</li>
+<li><b>Keep the necessary complexity:</b> use a single-machine database if it meets the need. Operating 5 services is simpler than 50. Predictable load also makes autoscaling easier to reason about.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-15">
+<p class="example-title"><b>Example: Adding capacity at the wrong bottleneck</b></p>
+<p><b>Setup:</b> Ten API servers use only 30% CPU, while database connections wait on a lock.</p>
+<p><b>Walk through it:</b> Adding 10 API servers creates more requests waiting on the same lock. Shortening the transaction holding the lock is a more direct fix.</p>
+<p><b>What this tells you:</b> More capacity helps when it addresses the limiting resource. Measure what's blocking progress before adding servers.</p>
+</div></div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نمودار ۴ · Workflow — از توصیف بار تا تصمیم مقیاس</span><span class="en">Diagram 4 · Workflow — from describing load to the scaling decision</span></b>
+      <a class="open" href="diagrams/scalability-decision.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/scalability-decision.html" title="Scalability decision" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+
+    <p>
+      این نمودار یه Workflow ـه: سه تا قاب مرزبندی‌شده به نام‌های <span class="ltr">«01 / Understand Load»</span>،
+      <span class="ltr">«02 / Scaling Decision»</span> و <span class="ltr">«EX / Revisit»</span>، و بالای جریان سه تا اسم مرحله:
+      <span class="ltr">«Describe the load»</span>، <span class="ltr">«Ask and decide»</span> و <span class="ltr">«Scale and review»</span>.
+      جریان از قاب اول شروع می‌شه، تو قاب دوم به تصمیم می‌رسه، و با قاب سوم حلقه می‌بنده — دور می‌زنه.
+    </p>
+    <p>
+      تو قاب <span class="ltr">«01 / Understand Load»</span> دو تا جعبه پشت سر همن: <span class="ltr">«Load Metrics»</span>
+      با زیرنویس «QPS, GB/day, peaks» و بعد فلش پررنگ «collect» به <span class="ltr">«Access Profile»</span>
+      («read/write, cache hits») که برچسب کوچیک «avg vs extremes» کنارش نشسته — یعنی بار رو توصیف کن:
+      حجم (کوئری/ثانیه، گیگابایت/روز، اوج‌ها) و الگوی دسترسی (نسبت خوندن/نوشتن، نرخ hit کش)، هم میانگین و هم حالت‌های حدی — هر دو لازم‌ان.
+    </p>
+    <p>
+      از «Access Profile» فلش «feed» می‌ره پایین و می‌رسه به زیرگروه <span class="ltr">«Two questions before scaling»</span>
+      تو قاب <span class="ltr">«02 / Scaling Decision»</span>. اون‌جا دو تا جعبهٔ پرسشی هستن: اول
+      <span class="ltr">«Load Doubles?»</span> با زیرنویس «fixed resources: then what» (سؤال اول: با منابع ثابت، دو برابر شدن بار چی می‌کنه؟)،
+      بعد فلش «answer both» به <span class="ltr">«Cost to Hold SLA?»</span> («resources for same speed»؛ سؤال دوم: برای سرعت ثابت چقدر منبع لازمه؟).
+      جواب هر دو از فلش پررنگ «decide» می‌گذره و می‌رسه به جعبهٔ <span class="ltr">«Scaling Model»</span>: زیرنویس «up, shared-disk, out»
+      سه تا مدل مقیاس‌پذیری رو اسم می‌بره و برچسب «minimal complexity» کنارش قانون بازیه — کمترین پیچیدگی ممکن.
+    </p>
+    <p>
+      حالا فلش «grow» از «Scaling Model» می‌ره پایین و می‌رسه به قاب <span class="ltr">«EX / Revisit»</span>:
+      جعبهٔ <span class="ltr">«Revisit per 10x»</span> با زیرنویس «rethink architecture». ولی شکل اینجا تموم نمی‌شه؛
+      فلش چین‌چین «new order of magnitude» از «Revisit per 10x» برمی‌گرده عقب و دوباره وصل می‌شه به «Load Doubles?».
+      یه حلقه‌ست: با هر مرتبهٔ بزرگی تازه (order of magnitude)، معماری رو از نو فکر کن و برگرد سر سؤال‌های تصمیم — چرخه.
+    </p>
+    <p>
+      درس شکل دقیقاً همون چیزیه که تو فهرست بالا خوندی: «سس جادویی مقیاس» وجود نداره،
+      معماری خوب یه سطح بار برای ۱۰ برابرش جواب نمی‌ده، و بیشتر از نیاز پیچیده‌ش نکن.
+      ترتیب فلش‌ها هم حرف می‌زنه: اول بار رو توصیف کن («collect»)، بعد هر دو سؤال رو جواب بده («answer both»)، بعد تصمیم بگیر («decide»)،
+      و هر بار که بار یه مرتبه بزرگ شد، همین مسیر رو دوباره برو («new order of magnitude») — چرخه رو فراموش نکن.
+    </p>
+    </div>
+    <div class="en">
+<p>Read the workflow through three frames: <span class="ltr">“01 / Understand Load”</span>, <span class="ltr">“02 / Scaling Decision”</span> and <span class="ltr">“EX / Revisit”</span>. The stage names above them are <span class="ltr">“Describe the load”</span>, <span class="ltr">“Ask and decide”</span> and <span class="ltr">“Scale and review”</span>. You'll measure, decide, then return to the questions as load grows.</p><p>Inside <span class="ltr">“01 / Understand Load”</span>, begin at <span class="ltr">“Load Metrics”</span>, labelled “QPS, GB/day, peaks”. The “collect” arrow reaches <span class="ltr">“Access Profile”</span>, labelled “read/write, cache hits”. The “avg vs extremes” tag asks you to look at the distribution too. Averages alone can miss the workload that sets the limit.</p><p>Follow “feed” into <span class="ltr">“Two questions before scaling”</span> inside <span class="ltr">“02 / Scaling Decision”</span>. <span class="ltr">“Load Doubles?”</span> asks what happens on fixed resources. “answer both” leads to <span class="ltr">“Cost to Hold SLA?”</span>, asking what resources keep the target performance. The “decide” arrow reaches <span class="ltr">“Scaling Model”</span>, where “up, shared-disk, out” are the options and “minimal complexity” is the constraint.</p><p>Then follow “grow” into <span class="ltr">“EX / Revisit”</span> and <span class="ltr">“Revisit per 10x”</span>. The dashed “new order of magnitude” arrow loops back to Load Doubles? at each 10x increase. Measure the changed load, ask both questions again, and revise the design where the evidence calls for it.</p><p>The order matters: collect the load, answer both capacity questions, choose a model, then revisit it with growth. Adding machines is one possible answer. Finding the actual limit comes first.</p></div>
+  </div>
+</section>
+<!-- ============ SECTION 5 ============ -->
+<section id="s5">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۵</span><span class="en">5</span></span> <span class="fa">Maintainability</span><span class="en">Maintainability</span></h2>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">ایدهٔ کلیدی</span><span class="en">Key idea</span></div>
+    <div class="fa">
+<p>نگه‌داشت‌پذیری یعنی تیم بتونه سیستم رو بفهمه، اجراش کنه و تغییرش بده. سادگی طراحی و ابزار عملیاتی و امکان تغییر ذره‌ذره، خرج آینده رو کم می‌کنن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-16">
+<p class="example-title"><b>مثال فنی: تغییرِ قابل‌فهم و قابل‌بازگشت</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن قراره <code dir="ltr">phone</code> به دو فیلد <code dir="ltr">country_code</code> و <code dir="ltr">number</code> تبدیل بشه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا اول فیلدهای تازه افزوده و پر می‌شن؛ خوندن نسخهٔ جدید بعد کنترل داده فعال می‌شه؛ حذف فیلد قدیمی می‌افته به بعد.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس تغییر مرحله‌ای زمان تشخیص و بازگشت می‌ده؛ حذف فوری فیلد قدیمی انتشار نسخهٔ قبلی رو ناممکن می‌کنه — پل رو پشت سرت خراب نکن.</p>
+</div>
+</div>
+    <div class="en"><p>Can the team understand the system, run it and change it safely? That's <b>maintainability</b>. Much of software's cost arrives after the first release, as requirements, environments and bugs change. Keep three concerns in view: <b>operability, simplicity and evolvability</b>.</p>
+<div class="callout" data-en-example="example-ch2-16">
+<p class="example-title"><b>Example: A change you can understand and reverse</b></p>
+<p><b>Setup:</b> The application will replace <code dir="ltr">phone</code> with <code dir="ltr">country_code</code> and <code dir="ltr">number</code>.</p>
+<p><b>Walk through it:</b> Add and populate the new fields first. Check the data before enabling the new read path. Remove the old field later.</p>
+<p><b>What this tells you:</b> Staging the change leaves time to detect problems and roll back. Deleting the old field immediately can make the old application version unusable.</p>
+</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="cardmini">
+      <h4><span class="fa">Operability — زندگی را برای عملیات آسان کن</span><span class="en">Operability — make life easy for operations</span></h4>
+<div class="fa"><p>عملیات‌پذیری یعنی تیم بتواند وضعیتِ سرویس را ببیند و مشکلاتش را با ابزارِ روشن مدیریت کند.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-17">
+<p class="example-title"><b>مثال فنی: پیدا کردن علت تأخیر</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن درخواست <code dir="ltr">r42</code> از API به دیتابیس می‌ره؛ کل مسیر <code dir="ltr">1200 ms</code> ـه.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا trace نشون می‌ده <code dir="ltr">1100 ms</code> صرف انتظار اتصال شده، نه اجرای SQL؛ نمودار تعداد اتصال‌های فعال این یافته رو تأیید می‌کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس شناسهٔ مشترک و سنجهٔ صف محل اصلاح رو معلوم می‌کنن؛ پیام کلی «سیستم کنده» کمکی نمی‌کنه — دکتر بدون آزمایش نسخه نمی‌ده.</p>
+</div></div>
+
+      <div class="fa"><ul>
+        <li>مانیتور کردن معیارهای کلیدی + ابزار observability برای رفتار موقع اجرا — چشم‌هات باز.</li>
+        <li>به هیچ ماشین خاصی وابسته نباش (بتونی هر گره رو برای تعمیر بخوابونی).</li>
+        <li>داک و مدل عملیاتی روشن: «اگه X کنم، Y می‌شه» — بدون غافلگیری.</li>
+        <li>دیفالت خوب + حق override؛ خودترمیمی + فرمون دستی — هر دو رو داشته باش.</li>
+        <li>رفتار قابل پیش‌بینی، غافلگیری ممنوع.</li>
+        <li>اتوماسیون شمشیر دو لبه‌ست: موردهای خاص همیشه یه آدم کاربلد می‌خوان.</li>
+      </ul></div>
+      <div class="en"><p>Operability gives the team a clear view of the running service and practical ways to manage problems.</p><ul>
+<li>Monitor key metrics and use observability to understand runtime behavior.</li>
+<li>Avoid depending on a particular machine; any node should be replaceable or available for maintenance.</li>
+<li>Document the operating model so people can predict what an action will do.</li>
+<li>Provide safe defaults and explicit overrides, automatic recovery and manual controls.</li>
+<li>Prefer predictable behavior over operational surprises.</li>
+<li>Keep skilled operators able to handle cases the automation doesn't cover.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-17">
+<p class="example-title"><b>Example: Finding the cause of a slow request</b></p>
+<p><b>Setup:</b> Request <code dir="ltr">r42</code> travels from the API to the database. The full path takes <code dir="ltr">1200 ms</code>.</p>
+<p><b>Walk through it:</b> A trace shows that <code dir="ltr">1100 ms</code> is spent waiting for a connection, rather than executing SQL. The active-connection metric supports that finding.</p>
+<p><b>What this tells you:</b> A shared request identifier and queue metrics show where to act. “The system is slow” doesn't tell the team which part to fix.</p>
+</div></div>
+    </div>
+    <div class="cardmini">
+      <h4><span class="fa">Simplicity — پیچیدگی را مهار کن</span><span class="en">Simplicity — tame complexity</span></h4>
+<div class="fa"><p>سادگی یعنی قواعدِ مهمِ سیستم آشکار باشند و برای انجام یک تغییر، وابستگی‌های بی‌دلیل زیاد نشوند.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch2-18">
+<p class="example-title"><b>مثال فنی: یک قانون به‌جای چند نسخه</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> فرض کن شرط تخفیف «خرید بالای ۵۰۰» توی وب و worker به دو شکل کپی شده.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> حالا شرط می‌ره توی یه ماژول دامنه و هر دو مسیر از همون منطق و ورودی استفاده می‌کنن.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> پس تغییر آستانه توی یه محل اعمال می‌شه؛ سادگی یعنی تعداد قواعد مستقل کمتر بشه، نه فقط تعداد خط کد — دو ساعت که یه حرف رو نمی‌زنن، یکیشون رو دور بنداز.</p>
+</div></div>
+
+      <div class="fa"><ul>
+        <li>به پروژهٔ بزرگ درهم‌وبرهم می‌گن «<span class="ltr">big ball of mud</span>»؛ پیچیدگی ریسک باگ موقع تغییر رو بالا می‌بره — گلولهٔ برفی.</li>
+        <li>جدا کردن پیچیدگی ذاتی (مال خود مسئله) از اکتسابی (مال ابزار) — به درد می‌خوره ولی کامل نیست.</li>
+        <li>بهترین اسلحه ضد پیچیدگی: <b>انتزاع (Abstraction)</b> — مثل SQL که چیدمان دیسک و درخواست‌های همزمان و به‌هم‌ریختگی بعد crash رو قایم می‌کنه.</li>
+      </ul></div>
+      <div class="en"><p>A simple design makes important rules visible and avoids unnecessary dependencies when they change.</p><ul>
+<li>A <span class="ltr">big ball of mud</span> is a tangled system where a small change can trigger bugs elsewhere.</li>
+<li>Distinguish essential complexity from accidental complexity. The distinction helps, even though the boundary isn't always clear.</li>
+<li>Use <b>abstraction</b> to hide details that callers don't need. SQL, for example, hides disk layout, concurrency handling and crash recovery behind a query interface.</li>
+</ul>
+<div class="callout" data-en-example="example-ch2-18">
+<p class="example-title"><b>Example: One rule instead of two copies</b></p>
+<p><b>Setup:</b> A “purchase above 500” discount rule is copied into the web code and a worker, with different implementations.</p>
+<p><b>Walk through it:</b> Move the rule into one domain module. Both paths use the same logic and inputs.</p>
+<p><b>What this tells you:</b> Now a threshold change happens in one place. Simplicity reduces independent rules and dependencies, rather than merely counting fewer lines.</p>
+</div></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="tag"><span class="fa">Evolvability — تغییر را آسان کن</span><span class="en">Evolvability — make change easy</span></div>
+    <div class="fa"><ul>
+      <li>نیازمندی‌ها همیشه در حال عوض شدنن: واقعیت تازه، اولویت تازه، قانون تازه، رشد سیستم — ثبات توهمه.</li>
+      <li>سیستم‌های ساده و <b>شل‌وصل (loosely coupled)</b> راحت‌تر عوض می‌شن؛ به این چابکی تو سطح سیستم داده می‌گیم evolvability.</li>
+      <li><b>برگشت‌ناپذیری (Irreversibility)</b> دشمن تغییره: اگه تو مهاجرت از دیتابیس A به B راه برگشت نداشته باشی، ریسکت خیلی بالاتره — پل‌های پشت سرت رو خراب نکن.
+        کم کردن برگشت‌ناپذیری ⇐ انعطاف بیشتر. همیشه راه برگشت بذار.</li>
+    </ul></div>
+    <div class="en"><ul>
+<li>New information, priorities, laws and growth change requirements over time.</li>
+<li>Simple, <b>loosely coupled</b> parts are easier to change. That ability to adapt is evolvability.</li>
+<li><b>Irreversibility</b> makes changes riskier. A migration from database A to B is easier to manage when the team has a way back. Preserve that option while checking the new path.</li>
+</ul></div>
+  </div>
+
+  <div class="diagram">
+    <div class="cap">
+      <b><span class="fa">نقشهٔ فصل — همهٔ مفاهیم کلیدی در یک نگاه</span><span class="en">Chapter map — all key concepts at a glance</span></b>
+      <a class="open" href="diagrams/ch2-map.html" target="_blank"><span class="fa">باز کردن در صفحهٔ جدا ↗</span><span class="en">Open standalone ↗</span></a>
+    </div>
+    <iframe src="diagrams/ch2-map.html" title="Chapter 2 concept map" loading="lazy"></iframe>
+  </div>
+  <div class="teacher">
+    <div class="tag"><span class="fa">روایت مدرس از نمودار</span><span class="en">Teacher narration</span></div>
+    <div class="fa">
+
+<p>گرهٔ مرکزی (<span class="ltr">Nonfunctional Requirements</span>) رو بخون و شش تا یال رو دونه‌دونه دنبال کن: <span class="ltr">story</span> به قصهٔ تایم‌لاین (۵۰۰ میلیون پست در روز)، <span class="ltr">measure</span> به Performance با p99 و SLO، <span class="ltr">survive</span> به Reliability بدون SPOF، <span class="ltr">grow</span> به Scalability با بازنگری هر ۱۰ برابر، <span class="ltr">simplify</span> به Maintainability برای تکامل امن، و <span class="ltr">recall</span> به بستهٔ ۲۰ سؤالی مصاحبه. هر یال یه فعله: قصه بگو، اندازه بگیر، زنده بمون، رشد کن، ساده کن، مرور کن — شش تا فعل، کل فصل.</p></div>
+    <div class="en">
+<p>Begin at <span class="ltr">Nonfunctional Requirements</span> and follow its six branches. <span class="ltr">story</span> leads to the timeline case with 500M posts/day. <span class="ltr">measure</span> leads to performance, p99 and SLOs. <span class="ltr">survive</span> leads to reliability and checking for SPOFs.</p><p>Continue with <span class="ltr">grow</span>: revisit scalability at each 10x increase. <span class="ltr">simplify</span> leads to maintainability and safe changes. <span class="ltr">recall</span> leads to the 20-question interview pack. Use those six verbs to recall the chapter: tell the story, measure, survive faults, grow, simplify and review.</p></div>
+  </div>
+</section>
+
+<!-- ============ SECTION 6 ============ -->
+<section id="s6">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۶</span><span class="en">6</span></span> <span class="fa">بستهٔ مصاحبه</span><span class="en">Interview pack</span></h2>
+
+  <h3 id="s6-1"><span class="fa">۶.۱ همه‌چیز در یک نگاه</span><span class="en">6.1 Everything at a glance</span></h3>
+  <div class="fa"><table>
+    <thead><tr><th>اصطلاح</th><th>تعریف یک‌خطی</th><th>کلیدواژهٔ مصاحبه</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ltr">Response Time</span></td><td>مدتی که کلاینت می‌بینه</td><td>شامل صف، سرویس و شبکه</td></tr>
+      <tr><td><span class="ltr">Throughput</span></td><td>درخواست یا داده در ثانیه — سرعت خط</td><td>سقفِ سخت‌افزار</td></tr>
+      <tr><td><span class="ltr">Latency</span></td><td>مدتی که درخواست معطله، نه مشغول</td><td>network delay، queueing</td></tr>
+      <tr><td><span class="ltr">p50 / p95 / p99</span></td><td>چند درصد درخواست‌ها از این زودترن</td><td>tail latency</td></tr>
+      <tr><td><span class="ltr">Tail Latency Amplification</span></td><td>چند تا فراخوانی backend، شانس کندی کل رو بالا می‌بره</td><td>کندترین فراخوانی حرف آخر رو می‌زنه</td></tr>
+      <tr><td><span class="ltr">SLO / SLA</span></td><td>قول خودمون / قرارداد با مشتری</td><td>درصدها + دسترس‌پذیری</td></tr>
+      <tr><td><span class="ltr">Materialized View</span></td><td>جواب کوئری، آماده از قبل</td><td>خوندن ارزون، نوشتن گرون</td></tr>
+      <tr><td><span class="ltr">Fan-out</span></td><td>ضریب تکثیر درخواست به پایین</td><td>×200 در کیس تایم‌لاین</td></tr>
+      <tr><td><span class="ltr">Metastable Failure</span></td><td>اضافه‌بار که بعد رفتن بار هم می‌مونه</td><td>retry storm</td></tr>
+      <tr><td><span class="ltr">Fault vs Failure</span></td><td>مردن یه تیکه در برابر مردن کل سرویس</td><td>دو سطح از یک رویداد</td></tr>
+      <tr><td><span class="ltr">SPOF</span></td><td>تیکه‌ای که خرابیش رو نداری</td><td>single point of failure</td></tr>
+      <tr><td><span class="ltr">Fault Injection</span></td><td>عمداً خراب کن که تمرین بشه</td><td>chaos engineering</td></tr>
+      <tr><td><span class="ltr">Blameless Postmortem</span></td><td>کالبدشکافی بدون دادگاه</td><td>مقصر سیستمه، نه آدم</td></tr>
+      <tr><td><span class="ltr">Scalability</span></td><td>زنده موندن زیر بار بیشتر</td><td>نه یک‌بعدی</td></tr>
+      <tr><td><span class="ltr">Shared-Nothing</span></td><td>گره‌های مستقل + هماهنگی نرم</td><td>scale out + sharding</td></tr>
+      <tr><td><span class="ltr">Operability / Simplicity / Evolvability</span></td><td>سه فرشتهٔ نگهبان</td><td>پول اصلی اون‌جاست</td></tr>
+    </tbody>
+  </table></div>
+  <div class="en"><table>
+    <thead><tr><th>Term</th><th>One-line definition</th><th>Interview keyword</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ltr">Response Time</span></td><td>Time observed by the client</td><td>Queue + service + network</td></tr>
+      <tr><td><span class="ltr">Throughput</span></td><td>Requests completed or bytes processed per second</td><td>Hardware ceiling</td></tr>
+      <tr><td><span class="ltr">Latency</span></td><td>Waiting time in this terminology</td><td>Network delay, queueing</td></tr>
+      <tr><td><span class="ltr">p50 / p95 / p99</span></td><td>Threshold for a stated share of requests</td><td>Tail latency</td></tr>
+      <tr><td><span class="ltr">Tail Latency Amplification</span></td><td>More required calls increase the chance of a slow response</td><td>Slowest required call dominates</td></tr>
+      <tr><td><span class="ltr">SLO / SLA</span></td><td>Internal quality target / customer contract</td><td>Percentiles + availability</td></tr>
+      <tr><td><span class="ltr">Materialized View</span></td><td>Query result prepared in advance</td><td>Cheaper reads, more write work</td></tr>
+      <tr><td><span class="ltr">Fan-out</span></td><td>Downstream operations per original operation</td><td>×200 in the timeline case</td></tr>
+      <tr><td><span class="ltr">Metastable Failure</span></td><td>Overload that persists after incoming load falls</td><td>Retry storm</td></tr>
+      <tr><td><span class="ltr">Fault vs Failure</span></td><td>Component fault vs service failure</td><td>Two levels, one event</td></tr>
+      <tr><td><span class="ltr">SPOF</span></td><td>A component whose failure stops the required service</td><td>Single point of failure</td></tr>
+      <tr><td><span class="ltr">Fault Injection</span></td><td>Controlled faults to exercise recovery</td><td>Chaos engineering</td></tr>
+      <tr><td><span class="ltr">Blameless Postmortem</span></td><td>Incident review without assigning blame</td><td>Find systemic ways to prevent recurrence</td></tr>
+      <tr><td><span class="ltr">Scalability</span></td><td>Maintaining quality as a specified load grows</td><td>Not one-dimensional</td></tr>
+      <tr><td><span class="ltr">Shared-Nothing</span></td><td>Independent resources with network coordination</td><td>Scale out + sharding</td></tr>
+      <tr><td><span class="ltr">Operability / Simplicity / Evolvability</span></td><td>Running, understanding and changing the system</td><td>Long-term maintenance cost</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s6-2"><span class="fa">۶.۲ سوالات پرتکرار مصاحبه (برای دیدن جواب کلیک کن)</span><span class="en">6.2 Frequent interview questions (click for answers)</span></h3>
+
+  <details><summary><span class="fa">۱. نیازمندی غیرعملکردی یعنی چه؟ سه مثال بزن.</span><span class="en">1. What is a nonfunctional requirement? Give three examples.</span></summary>
+    <div class="fa"><p>نیازمندی غیرعملکردی کیفیت انجام کار رو مشخص می‌کنه. سرعت و قابلیت اطمینان و مقیاس‌پذیری سه نمونه‌شن؛ بهتره هرکدوم معیار و شرایط قابل‌سنجش داشته باشن — وگرنه حرفه.</p>
+</div>
+    <div class="en"><p>A nonfunctional requirement states how well a feature needs to work. Performance, reliability, scalability, maintainability, security and compliance are examples. Give each requirement a metric, a load condition and a way to decide whether it was met.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۲. چرا polling برای تایم‌لاین شکست می‌خورد؟ اعدادش را بگو.</span><span class="en">2. Why does polling fail for the timeline? Give the numbers.</span></summary>
+    <div class="fa"><p><span class="ltr">Polling</span> بار رو با تعداد کاربر و دفعات تازه‌سازی زیاد می‌کنه، حتی وقتی داده تکون نخورده. تو سناریوی فصل، ده میلیون کاربر با فاصلهٔ پنج ثانیه، دو میلیون کوئری در ثانیه می‌سازن — دور باطل.</p>
+</div>
+    <div class="en"><p>Polling repeats work at a rate set by the user count and refresh interval, even when nothing changes. In this case, 10M users refreshing every 5s create 2M queries/second. Collecting posts from 200 followees gives the rough 400M lookups/second estimate. Check both the frequency and cost of a refresh.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۳. fan-out و fan-out factor را تعریف کن.</span><span class="en">3. Define fan-out and the fan-out factor.</span></summary>
+    <div class="fa"><p><span class="ltr">Fan-out</span> یعنی یه عمل چند تا کار پایین‌دستی درست کنه. ضریب <span class="ltr">fan-out</span> تعداد این کارها نسبت به عمل اولیه‌ست و برای تخمین بار مهمه — اسمش رو یاد بگیر.</p>
+</div>
+    <div class="en"><p>One action creates several downstream operations. The ratio is the fan-out factor. For the timeline example, 5,800 posts/second × 200 followers per post ≈ 1.16M timeline writes/second. Keep the original rate and the multiplier visible.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۴. Materialized View چه چیزی را قربانی می‌کند؟</span><span class="en">4. What does a materialized view sacrifice?</span></summary>
+    <div class="fa"><p>نمای آماده خوندن رو سبک می‌کنه، ولی ساخت و جا و به‌روزش خرج داره. اگه به‌روزش ناهم‌زمان باشه، تازگی رو هم باید سنجید — هیچی مفت نیست.</p>
+</div>
+    <div class="en"><p>A materialized view makes reads cheaper by preparing the answer early. Building, storing and updating it cost work. If updates are asynchronous, measure freshness too: the prepared answer can lag behind its source.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۵. مسئلهٔ سلبریتی‌ها چطور حل می‌شود؟</span><span class="en">5. How is the celebrity problem solved?</span></summary>
+    <div class="fa"><p>ترکیبی بزن: پست کاربر معمولی رو موقع انتشار تو فهرست‌ها پخش کن و پست سلبریتی رو موقع خوندن اضافه کن. این کار نوشتن‌های میلیونی برای یه پست پرطرفدار رو حذف می‌کنه، ولی خوندن گرون‌تر می‌شه. برای کاربرهایی که خیلی زیاد دنبال می‌کنن هم نمونه‌گیری از نوشتن‌ها گزینهٔ بررسی‌شده‌ست.</p>
+</div>
+    <div class="en"><p>Use a hybrid. Fan out ordinary authors' posts when they publish; merge a celebrity's posts into the prepared list when someone reads. That avoids millions of writes for a single celebrity post, at the cost of extra read-time work. For users following unusually many accounts, the case also considers sampling writes.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۶. response time، service time و latency چه فرقی دارند؟</span><span class="en">6. How do response time, service time and latency differ?</span></summary>
+    <div class="fa"><p>زمان پاسخ کل مدتیه که کلاینت می‌بینه؛ زمان خدمت مدت کار واقعیه و انتظار صف جداست. واژهٔ <span class="ltr">latency</span> تو منابع معناهای مختلف داره، پس اول تعریفش رو روشن کن — سر واژه دعوا نکن.</p>
+</div>
+    <div class="en"><p>Response time is the full wait the client observes. Service time is the actual processing; queueing is the wait before that processing. Sources use “latency” in different ways, so define it before comparing numbers. Then you can tell which part of the request needs attention.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۷. چرا به‌جای میانگین از percentile استفاده می‌کنیم؟</span><span class="en">7. Why use percentiles instead of the mean?</span></summary>
+    <div class="fa"><p>میانگین یه عدد خلاصه‌ست و توزیع رو قایم می‌کنه. صدک‌ها نشون می‌دن چه سهمی از درخواست‌ها زیر یه زمانن؛ میانه و صدک‌های ته مکمل همن — هر دو رو ببین.</p>
+</div>
+    <div class="en"><p>The mean hides the shape of the distribution. The median, p50, shows the middle; p95, p99 and p999 show the slower end. Look at both the typical wait and the tail before deciding whether the service feels fast enough.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۸. مثالِ کتاب دربارهٔ <span class="ltr">p99.9</span> و <span class="ltr">p99.99</span> چه بده‌بستانی را نشان می‌دهد؟</span><span class="en">8. What trade-off does the book’s Amazon p99.9 example show?</span></summary>
+    <div class="fa"><p>مثال کتاب کندی پاسخ رو به مشتریانی با سابقهٔ خرید طولانی وصل می‌کنه و می‌گه بهتر کردن این دم می‌تونه بیارزه. ولی رفتن از p99.9 به p99.99، یعنی یه درخواست از هر ۱۰٬۰۰۰، می‌تونه خیلی گرون‌تر و کم‌دستاوردتر باشه. کاربرهای متأثر رو با هدف محصول مقایسه کن. این رو زمینهٔ تاریخی کتاب بخون، نه سیاست ثابت امروز یه شرکت.</p>
+</div>
+    <div class="en"><p>The book's example connects slower responses with customers who have long purchase histories, and says improving that tail can matter. But pushing from p99.9 to p99.99, one request in 10,000, can cost much more for less benefit. Compare the affected users with the product target. Treat the example as historical context, rather than a company's fixed policy today.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۹. tail latency amplification چیست؟</span><span class="en">9. What is tail latency amplification?</span></summary>
+    <div class="fa"><p>اگه یه جواب به چند تا سرویس وصل باشه، کندی یکیشون می‌تونه کل جواب رو عقب بندازه. هر چی وابستگی بیشتر، شانس خوردن به یه کند بیشتر — تاس بیشتر، شانس بد بیشتر.</p>
+</div>
+    <div class="en"><p>If a page needs several backend replies, one slow reply can delay the whole page. Each extra required call adds another chance to encounter that delay. Parallel calls don't remove the need to wait for the slowest required result.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۰. SLO و SLA چه تفاوتی دارند؟</span><span class="en">10. How do SLO and SLA differ?</span></summary>
+    <div class="fa"><p><span class="ltr">SLO</span> قول خودمونه برای کیفیت؛ <span class="ltr">SLA</span> قرارداد با مشتریه و ممکنه نقضش جریمه داشته باشه. معیار و بازهٔ سنجش و شرایط هرکدوم باید روشن باشه — شفاف، مثل شیشه.</p>
+</div>
+    <div class="en"><p>An SLO is an engineering quality target, such as p99 under 1s and 99.9% successful valid requests. An SLA is the customer agreement, including any consequences it defines for a breach. State the metric, measurement window and conditions for each. A refund follows from the contract, rather than from the SLO label alone.</p>
+</div>
+  </details>
+  <details><summary><span class="fa">۱۱. چرا میانگین گرفتن از percentileها اشتباه است؟</span><span class="en">11. Why is averaging percentiles wrong?</span></summary>
+    <div class="fa"><p>میانگین صدک‌های چند تا مجموعه، صدک مجموعهٔ قاطی‌شده نیست — غلطه. برای ترکیب باید خود داده یا خلاصهٔ قابل‌قاطی مثل هیستوگرام مناسب رو با تعداد نمونه‌ها داشته باشی.</p>
+</div>
+    <div class="en"><p>Averaging percentiles doesn't give the percentile of the combined requests. Even the median of medians can be wrong. Merge the samples or compatible summaries, such as histograms or suitable HdrHistogram, t-digest and DDSketch data, while retaining sample counts. Calculate the combined percentile from that merged distribution.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۲. fault و failure را از هم جدا کن.</span><span class="en">12. Separate fault from failure.</span></summary>
+    <div class="fa"><p><span class="ltr">Fault</span> یعنی یه تیکه خراب شده؛ <span class="ltr">failure</span> یعنی خدمت موردانتظار کل سیستم انجام نمی‌شه. تحمل خرابی سعی می‌کنه خرابی تیکه به مرگ خدمت تبدیل نشه — آتش رو همون اول خاموش کن.</p>
+</div>
+    <div class="en"><p>A fault means a component broke: a disk, machine or dependency. A failure means the system no longer delivers the required service, for example by missing its SLO. Fault tolerance tries to stop the component problem from reaching the user.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۳. SPOF چیست؟ مثال بزن.</span><span class="en">13. What is a SPOF? Give an example.</span></summary>
+    <div class="fa"><p>تک‌ستون خیمه: تیکه‌ایه که خراب شدنش خدمت لازم رو می‌خوابونه، چون راه جایگزین درست‌حسابی نداریم. یه پایگاه بدون رپلیکا یا یه load balancer تنها می‌تونه همین نقش رو بازی کنه. کل مسیر درخواست رو بگرد؛ رپلیکای بیشتر برای سرویس‌ها، یه ورودی مشترک رو محافظت نمی‌کنه.</p>
+</div>
+    <div class="en"><p>A single point of failure is a component whose loss stops the required service because there's no working alternative. A database with no replica or a lone load balancer can play that role. Inspect the whole request path; extra service replicas don't protect a shared entry point.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۴. چرا خرابی‌های نرم‌افزاری از سخت‌افزاری بدترند؟</span><span class="en">14. Why are software faults worse than hardware ones?</span></summary>
+    <div class="fa"><p>باگ مشترک می‌تونه همهٔ نسخه‌های مشابه رو هم‌زمان بگیره. زیاد کردن سخت‌افزار ایراد منطقی مشترک رو خوب نمی‌کنه؛ انتشار محدود و راه برگشت نسخه هم لازمه — باگ رو نمی‌شه با سخت‌افزار شست.</p>
+</div>
+    <div class="en"><p>Nodes running the same version can share the same bug. The book's examples include the 2012 leap-second problem and SSD firmware failure. Resource-hungry processes, slow dependencies and cascading failures add other shared risks. Replication helps with independent hardware faults; canaries and rollback help limit a bad release.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۵. fault injection و chaos engineering چه فایده‌ای دارند؟</span><span class="en">15. What is fault injection and chaos engineering good for?</span></summary>
+    <div class="fa"><p>خرابی کنترل‌شده درست کردن کمک می‌کنه رفتار مسیر جایگزین و هشدار و بازیابی رو ببینی. آزمون باید دامنه و معیار روشن داشته باشه، نه فقط شلوغ کردن — تمرین با برنامه.</p>
+</div>
+    <div class="en"><p>Introduce a controlled fault to test the alternate path, alerts and recovery. Define the scope and acceptance criteria first, then measure what happens. The test should answer whether failover works under those conditions.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۶. چرا «خطای انسانی» را علت حادثه نمی‌دانیم؟</span><span class="en">16. Why isn’t “human error” the cause of an incident?</span></summary>
+    <div class="fa"><p>خطای یه نفر ممکنه شروع حادثه باشه، ولی بررسی باید برسه به طراحی ابزار و مجوز و بازبینی و راه برگشت. هدف پیدا کردن راه جلوگیری از تکراره — نه پیدا کردن مقصر.</p>
+</div>
+    <div class="en"><p>A person's action may trigger an incident, but “they made a mistake” doesn't explain how to prevent a repeat. Check tool design, permissions, review and rollback. A blameless postmortem helps the team find those improvements and share what happened.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۷. scalability چرا یک برچسب یک‌بعدی نیست؟</span><span class="en">17. Why isn’t scalability a one-dimensional label?</span></summary>
+    <div class="fa"><p>مقیاس‌پذیری به نوع بار و کیفیت موردنظر وصله. دو تا سؤال داری: با منابع ثابت چی می‌شه و برای نگه‌داشتن کیفیت چقدر منابع لازمه؟ — همین دو تا، همیشه.</p>
+</div>
+    <div class="en"><p>Scalability depends on which load grows and which quality target needs to hold. Ask two questions: what happens on fixed resources, and what resources or changes keep performance steady? Then identify where the current architecture reaches its limit.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۸. shared-memory، shared-disk و shared-nothing را مقایسه کن.</span><span class="en">18. Compare shared-memory, shared-disk and shared-nothing.</span></summary>
+    <div class="fa"><p>تو <span class="ltr">shared-memory</span> پردازنده‌ها حافظهٔ مشترک دارن و معمولاً یه ماشین رو scale-up می‌کنن. تو <span class="ltr">shared-disk</span> چند تا گره به انبار مشترکی مثل NAS/SAN وصلن. تو <span class="ltr">shared-nothing</span> هر گره CPU و حافظه و دیسک خودش رو داره و از راه شبکه هماهنگ می‌شه، معمولاً با sharding. هر مدل، جای رقابت و هماهنگی رو جای متفاوتی می‌ذاره.</p>
+</div>
+    <div class="en"><p>Shared-memory means processors use common memory, typically scaling up one machine. Shared-disk means separate nodes use common storage, such as NAS/SAN. Shared-nothing means each node owns its CPU, memory and disk and coordinates over the network, usually with sharding. Each model puts contention and coordination in different places.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۱۹. چرا طراحی برای مقیاسِ فرضی می‌تواند به یک محصولِ تازه آسیب بزند؟</span><span class="en">19. Why shouldn’t a startup worry about scale?</span></summary>
+    <div class="fa"><p>رشد واقعی رو باید دید، ولی پیچیدگی پیشاپیش برای مقیاس خیالی می‌تونه یادگیری و تغییر محصول رو کند کنه. طراحی ساده و قابل‌تغییر با بی‌خیالی نسبت به ظرفیت فرق داره — ساده بمون، نه بی‌خیال.</p>
+</div>
+    <div class="en"><p>Watch actual growth, but don't spend the team's time on complexity for imaginary demand. Keep the design simple and changeable while measuring capacity and headroom. Revisit it at each 10x increase. Being prepared means knowing when to change, rather than building every possible future design now.</p>
+</div>
+  </details>
+
+  <details><summary><span class="fa">۲۰. سه اصل maintainability و مثال irreversibility؟</span><span class="en">20. The three maintainability principles, plus an irreversibility example?</span></summary>
+    <div class="fa"><p>سه اصل اینان: عملیات آسون، فهم ساده، تغییر ممکن. تصمیم بی‌برگشت خرج آینده رو زیاد می‌کنه؛ نگه‌داشتن راه برگشت می‌ارزه — همیشه در خروج رو باز بذار.</p>
+</div>
+    <div class="en"><p>Operability makes the system easier to run, simplicity makes it easier to understand, and evolvability makes it easier to change. Irreversible decisions, such as a database migration with no way back, make future work riskier. Keep a recovery or rollback path while validating the change.</p>
+</div>
+  </details>
+
+  <h3 id="s6-3"><span class="fa">۶.۳ اشتباهات رایج در جواب‌های مصاحبه</span><span class="en">6.3 Common interview mistakes</span></h3>
+  <div class="fa"><ul>
+    <li>فقط «میانگین response time» رو گفتن، بدون percentile — نصف جواب.</li>
+    <li>گفتن «X مقیاس‌پذیره» بدون گفتن بار و نوع رشد — شعار.</li>
+    <li>عددها رو با هم مقایسه نکردن (۴۰۰M lookup در برابر ۱.۱۶M نوشتن) — مهندس عدد حرف می‌زنه.</li>
+    <li>یادش رفتن حالت‌های حدی (سلبریتی، اوج بار، کاربر پرمصرف) — همون‌جایی که همه لو می‌رن.</li>
+    <li>fault و failure رو یکی دونستن، یا SPOF رو یادش رفتن.</li>
+    <li>«خطای انسانی» رو مقصر دونستن به‌جای تحلیل سیستمی — آدم رو ول کن، سیستم رو درست کن.</li>
+  </ul></div>
+  <div class="en"><ul>
+<li>Giving only mean response time, without percentiles or the distribution.</li>
+<li>Calling a system scalable without stating the load and how it grows.</li>
+<li>Skipping the case-study comparison: 400M lookups vs 1.16M writes.</li>
+<li>Leaving out celebrities, traffic peaks and users with unusually many followees.</li>
+<li>Confusing a fault with a failure, or overlooking a SPOF.</li>
+<li>Stopping at “human error” instead of finding ways to prevent recurrence.</li>
+</ul></div>
+
+  <h3 id="s6-4"><span class="fa">۶.۴ چک‌لیست مرور ۵ دقیقه‌ای قبل از مصاحبه</span><span class="en">6.4 Five-minute pre-interview checklist</span></h3>
+  <div class="fa"><ol>
+    <li>عددهای کیس تایم‌لاین رو از حفظ بگو: ۵,۸۰۰ پست/ثانیه، ×۲۰۰ فالوور، ۱.۱۶M نوشتن/ثانیه، ۴۰۰M lookup/ثانیه — چشم‌بسته.</li>
+    <li>تعریف response/service/latency/queueing + چرا سمت کلاینت اندازه می‌گیریم — ساعته دست کیه؟</li>
+    <li>p50/p95/p99 + tail latency amplification + قانون «percentile رو average نکن، گناهه».</li>
+    <li>fault در برابر failure، SPOF، chaos engineering — مثلث بقا.</li>
+    <li>سه تا مدل مقیاس + دو تا سؤال قبل از scale — اول بپرس، بعد بساز.</li>
+    <li>سه فرشتهٔ maintainability + irreversibility — در خروج رو باز بذار.</li>
+  </ol></div>
+  <div class="en"><ol>
+<li>Explain the timeline estimates: 5,800 posts/s, ×200 followers, 1.16M writes/s and 400M lookups/s.</li>
+<li>Separate response time, service time, latency and queueing, then explain why the client measures the full wait.</li>
+<li>Explain p50/p95/p99 and tail amplification, and why you can't average percentiles.</li>
+<li>Distinguish fault from failure, find a SPOF and describe a controlled chaos test.</li>
+<li>Compare the three scaling models and ask both capacity questions before choosing one.</li>
+<li>Explain the three maintainability concerns and the cost of irreversibility.</li>
+</ol></div>
+</section>
+
+<!-- ============ SECTION 7 ============ -->
+<section id="s7">
+  <h2 class="reveal"><span class="secnum"><span class="fa">۷</span><span class="en">7</span></span> <span class="fa">تمرین‌های مصاحبه و آزمایشگاه</span><span class="en">Interview exercises and hands-on labs</span></h2>
+<p class="exercise-section-note"><span class="fa">این تمرین‌ها برای مسیر Backend / Distributed Systems در ۱۴ اکتبر ۲۰۲۶ بازبینی شدند. سطح مربوط به نسخهٔ مصاحبه‌ای است؛ زمان آزمایشگاه جداست.</span><span class="en">Reviewed on 14 October 2026 for Backend / Distributed Systems. Level refers to the interview brief; full-lab time is separate.</span> <a href="../exercise-audit.html"><span class="fa">روش ارزیابی و مسیر مطالعه</span><span class="en">Method and study path</span></a></p>
+  <article class="exercise-block" id="exercise-1" data-reviewed-exercise="1">
+<h3><span class="fa">تمرین ۱ — محاسبهٔ بار</span><span class="en">Exercise 1 — load math</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-foundation"><span class="fa">L1 · پایه</span><span class="en">L1 · Foundations</span></span><span class="exercise-label priority-core"><span class="fa">اولویت اصلی</span><span class="en">Core priority</span></span><span class="exercise-label"><span class="fa">25 دقیقه بحث</span><span class="en">25 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">حفظ کن: روز آموزشی ۸۶۴۰۰ ثانیه‌ست با ضریب اوج ۱۰؛ هر سفارش سه پیام اعلان می‌سازه. کش یه سطر خلاصهٔ سفارش با کلید order_id توی k مقصد منطقی نگه می‌داره — و k هیچ ربطی به اون سه سرویس نداره.</span><span class="en">A teaching day has 86400 seconds and the peak factor is 10; each order emits three notifications. The cache holds one order-summary row keyed by order_id in k logical destinations — and k has nothing to do with those three services.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">قضیه اینه که روزانه دو میلیون سفارش داری با اوج ده‌برابری. اول RPS میانگین و اوج رو حساب کن (یادت باشه روز آموزشی ۸۶۴۰۰ ثانیه‌ست) و بگو سه پیام داخلی به‌ازای هر سفارش چقدر بار می‌سازه. بعد یه view مشخص تعریف کن که هر سفارش توی k مقصدش نوشته می‌شه؛ write amplification، نرخ خواندن، اندازهٔ payload، تازگی و lag رو مقایسه کن و بگو materialization می‌ارزه یا نه.</span><span class="en">Here&#x27;s the thing: you&#x27;ve got 2M orders a day with 10x peaks. First work out average and peak orders/s (teaching day = 86400s) plus the load from three internal notifications per order. Then define one concrete view written to k destinations per order; compare extra writes, read savings, payload size, freshness, and lag — and decide whether materialization pays off.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">۲۳٫۱۵ و ۲۳۱٫۵ سفارش در ثانیه رو درست حساب می‌کنه</span><span class="en">Gets the average/peak math right</span></li><li><span class="fa">سه پیام اعلان رو با k نوشتن کش قاطی نمی‌کنه</span><span class="en">Keeps notification fan-out apart from view writes</span></li><li><span class="fa">فرض‌هاش و نقطهٔ سربه‌سر رو شفاف می‌گه</span><span class="en">States assumptions and the break-even point</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">حالا یه مشتری گنده k رو صد برابر کنه — tail latency چی می‌شه؟</span><span class="en">Now one giant customer pushes k up 100x — what happens to your tail latency?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳۰–۶۰ دقیقه</span><span class="en">Extended hands-on laboratory · estimated 30–60 minutes</span></summary><div class="fa"><p>حالا با این عددها: روزانه ۲ میلیون سفارش داری و سه اعلان به سرویس‌های موجودی، ریسک و اطلاع‌رسانی می‌فرستی. با فرض آموزشی اوج ده‌برابری، سفارش بر ثانیه و پیام بر ثانیه رو جدا حساب کن. برای کش، یه سطر خلاصهٔ سفارش توی k مقصد منطقی تعریف کن؛ اول k=1 بعد k=5 رو بسنج. هر تغییر سفارش توی هر مقصد یه upsert داره؛ تکثیر فیزیکی ذخیره‌ساز رو جدا بشمار. نرخ خواندن Q، خرج خواندن مرجع C_db، خرج خواندن کش C_cache و خرج نگهداری هر نوشتن C_w رو با واحد سازگار تعریف کن. شرط Q×(C_db−C_cache) > λ_order×k×C_w رو از مقایسهٔ خرج ذخیره‌شدهٔ خواندن با خرج اضافهٔ نوشتن دربیار؛ اندازهٔ payload، ترافیک و lag مجاز رو هم بسنج. آخرش بگو چرا سه اعلان لزوماً سه نوشتن کش نیست.</p></div><div class="en"><p>Say you've got 2M orders/day, three internal notifications per order, and a teaching peak factor of ten. Work out orders/s and messages/s separately. Define a cache holding one order-summary row in k logical destinations; compare k=1 against k=5, with one upsert per destination per order change. Count physical storage replication separately. Define read rate Q, source-read cost C_db, cache-read cost C_cache, and per-write maintenance cost C_w in compatible units. Derive Q×(C_db−C_cache) > λ_order×k×C_w by weighing saved read cost against added write cost. Cover payload, bandwidth, and allowed lag — and explain why three notifications don't mean three cache writes.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch2-ex1"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-1"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://www.amazon.jobs/content/en/how-we-hire/sde-iii-interview-prep" target="_blank" rel="noopener">Amazon · SDE III interview preparation</a> · <a href="https://sre.google/workbook/implementing-slos/" target="_blank" rel="noopener">Google SRE · implementing SLOs</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch2-ex1"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+  <article class="exercise-block" id="exercise-2" data-reviewed-exercise="2">
+<h3><span class="fa">تمرین ۲ — نوشتن SLO و SLA</span><span class="en">Exercise 2 — writing SLO and SLA</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label priority-core"><span class="fa">اولویت اصلی</span><span class="en">Core priority</span></span><span class="exercise-label"><span class="fa">30 دقیقه بحث</span><span class="en">30 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">SLO، حال کاربر و پیامد خرابی از به‌دردبخورترین تیکه‌های این مجموعه‌ست — داشبوردی که به اقدام وصل نشه فقط دکوره.</span><span class="en">Honestly, SLOs, user pain, and outage fallout are the most useful bits here — a dashboard that doesn&#x27;t drive action is just decoration.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">یه ترفند مصاحبه‌ای: برای استعلام وضعیت سفارش SLI و SLO با بازهٔ اندازه‌گیری، latency percentile و availability تعریف کن. مرز success و timeout و خطای وابستگی رو روشن کن؛ error budget و هشدار burn rate رو طراحی کن و SLO داخلی رو از تعهد قراردادی SLA جدا کن.</span><span class="en">Rule of thumb: for order-status lookups, define SLIs and SLOs with measurement windows, latency percentiles, and availability. Draw the line between success, timeout, and dependency errors; design the error budget and burn-rate alerts — and keep your internal SLO separate from the contractual SLA.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">صورت و مخرج SLI رو شفاف می‌گه</span><span class="en">States the SLI numerator and denominator</span></li><li><span class="fa">percentile و availability رو دو معیار جدا می‌دونه</span><span class="en">Treats latency and availability as separate bets</span></li><li><span class="fa">هشدار و rollback و تصمیم انتشار رو به budget وصل می‌کنه</span><span class="en">Ties alerts, rollback, and launch calls to the budget</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">میانگین عالیه ولی p99 خرابه — اول سراغ کدوم گروه کاربرا می‌ری؟</span><span class="en">Your average looks great but p99 is on fire — which user groups do you dig into first?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳۰–۶۰ دقیقه</span><span class="en">Extended hands-on laboratory · estimated 30–60 minutes</span></summary><div class="fa"><p>یه ترفند مصاحبه‌ای: برای سرویس «استعلام وضعیت سفارش» یه SLO بنویس با percentile و دسترس‌پذیری؛ بعد بگو اگه SLO بترکه، SLA برای مشتری چه پیامدی داره و توی داشبورد مانیتورینگ چی باید دیده بشه.</p></div><div class="en"><p>Rule of thumb: write an SLO with percentiles and availability for an “order status” service; then say what the SLA owes the customer if the SLO breaks, and what your monitoring dashboard must show.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch2-ex2"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-2"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://sre.google/workbook/implementing-slos/" target="_blank" rel="noopener">Google SRE · implementing SLOs</a> · <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering" target="_blank" rel="noopener">Atlassian · engineering interview handbook</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch2-ex2"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+  <article class="exercise-block" id="exercise-3" data-reviewed-exercise="3">
+<h3><span class="fa">تمرین ۳ — حذف SPOF</span><span class="en">Exercise 3 — removing SPOFs</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label priority-core"><span class="fa">اولویت اصلی</span><span class="en">Core priority</span></span><span class="exercise-label"><span class="fa">45 دقیقه بحث</span><span class="en">45 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">داشتن دو تا ماشین به‌تنهایی SPOFهای کنترل، state و شبکه رو پاک نمی‌کنه — multi-AZ و rolling upgrade واقعی شرطه.</span><span class="en">Here&#x27;s the thing: two machines alone don&#x27;t kill your control, state, or network SPOFs — you need real multi-AZ thinking and rolling upgrades.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">نوبتی هم باشه نوبت تحمل خرابیه: یه API ثبت سفارش با پایگاه داده و صف طراحی کن که نبود یه ماشین یا یه AZ رو حس نکنه. failure domain، quorum، fencing، session state، health check، ظرفیت AZ باقی‌مونده و RPO/RTO رو روشن کن؛ انتشار سازگار و rollback بدون توقف رو هم توضیح بده.</span><span class="en">Picture this: one machine — or a whole AZ — just died, and nobody notices. Design an order API with its database and queue that pulls that off. Spell out failure domains, quorum, fencing, session state, health checks, leftover-AZ capacity, and RPO/RTO — plus compatible rolling upgrades and downtime-free rollback.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">SPOFهای data plane و control plane رو پیدا می‌کنه</span><span class="en">Spots data- and control-plane failure domains</span></li><li><span class="fa">HA رو با backup و disaster recovery قاطی نمی‌کنه</span><span class="en">Keeps HA apart from backup and DR</span></li><li><span class="fa">برای ظرفیت و schema rollout شرط قابل آزمون می‌ده</span><span class="en">Gives testable gates for capacity and rollouts</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">حالا موقع rolling upgrade نسخهٔ قدیم و جدید کنار هم بالا هستن — تغییر schema رو چطور منتشر می‌کنی؟</span><span class="en">Old and new binaries are live side by side in a rolling upgrade — how do you ship the schema change?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳–۶ ساعت</span><span class="en">Extended hands-on laboratory · estimated 3–6 hours</span></summary><div class="fa"><p>نوبتی هم باشه نوبت حذف SPOFـه: معماری یه سرویس نمونه رو بردار، SPOFهاش رو فهرست کن و طرحی بده که با از دست رفتن یه ماشین یا یه AZ سرویس نترکه و نسخهٔ جدید هم بدون downtime بیاد بالا (rolling upgrade). هر تصمیم رو با تریدآفش بنویس.</p></div><div class="en"><p>Picture this: grab a sample service, list its SPOFs, and sketch a design where losing one machine or one AZ doesn't kill it, and new versions ship with zero downtime (rolling upgrades). Write each decision with its trade-off.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch2-ex3"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-3"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing" target="_blank" rel="noopener">Microsoft · technical interviewing</a> · <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering" target="_blank" rel="noopener">Atlassian · engineering interview handbook</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch2-ex3"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+  <article class="exercise-block" id="exercise-4">
+<h3><span class="fa">تمرین ۴ — سروینگ LLM زیر فشار دم تأخیر</span><span class="en">Exercise 4 — LLM serving under tail pressure</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label"><span class="fa">مطالعهٔ موردی صنعت</span><span class="en">Industry case study</span></span><span class="exercise-label"><span class="fa">۴۰ دقیقه بحث</span><span class="en">40 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">داستان از این قراره: سال ۲۰۲۵ است و مسئول سروینگ LLM شده‌ای؛ prefill و decode روی همان GPUها قاطی‌اند، زیر بار دم تأخیر می‌ترکد و GPU هم گران است — مسیر سرویسی را طرح بزن که این دو را از هم جدا کند.</span><span class="en">Picture this: it's 2025 and you own LLM serving; prefill and decode share the same GPUs, tail latency blows up under load, and GPUs are pricey — sketch a serving path that pulls the two apart.</span></p>
+<details class="interview-brief" open><summary><span class="fa">صورت تمرین (حل‌نشده)</span><span class="en">Exercise brief (unsolved)</span></summary><p><span class="fa">قضیه اینه که پرامپت‌های طولانی (کلاس ۱۰۰هزار توکنی) با پیشوندهای تکراری می‌آیند. روتر را کجا می‌گذاری که حدس بزند هر پرامپت سرد است یا گرم؟ کدام سطح محاسبهٔ کامل را می‌کند و کدام فقط از کش می‌خواند؟ بلوک‌های KV را در چند سطح نگه می‌داری و decode را چطور از شلوغی prefill ایزوله می‌کنی؟ مسیر را قدم‌به‌قدم طرح بزن؛ جواب آماده این‌جا نیست، خودت باید بسازی‌اش.</span><span class="en">Here's the setup: long prompts (the 100K-token class) arrive with repeated prefixes. Where do you put the router that guesses cold versus warm for each prompt? Which tier pays full compute and which one only reads the cache? How many KV levels do you keep, and how do you isolate decode from prefill noise? Sketch the path step by step — there's no ready answer here, you build it yourself.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">چرا قاطی شدن prefill و decode دم را خراب می‌کند</span><span class="en">Why mixing prefill and decode hurts the tail</span></li><li><span class="fa">منطق مسیریابی سرد در برابر گرم و هزینهٔ هر شاخه</span><span class="en">Cold-versus-warm routing logic and each branch's cost</span></li><li><span class="fa">سلسله‌مراتب KV و ایزوله نگه داشتن decode</span><span class="en">KV hierarchy and keeping decode isolated</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">اگر تقریباً همهٔ پرامپت‌ها سرد باشند، کدام تکهٔ طرح اول می‌شکند؟</span><span class="en">If almost every prompt turns out cold, which piece of your design breaks first?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳۰–۶۰ دقیقه</span><span class="en">Extended hands-on laboratory · estimated 30–60 minutes</span></summary><div class="fa"><p>همین مسیر را روی کاغذ با سه ستون بکش: درخواست، حافظه، دیکد. برای هر فلش بنویس چه چیزی منتقل می‌شود و چه زمانی هیچ انتقالی لازم نیست. بعد یک سناریوی سردِ خالص و یک سناریوی گرمِ خالص را از روی شکل رد کن و بگو دم تأخیر در کدام‌یک می‌خوابد.</p></div><div class="en"><p>Draw this path on paper with three columns: request, memory, decode. Label each arrow with what moves and when nothing needs to move at all. Then trace one all-cold and one all-warm scenario through your sketch and say where tail latency sleeps in each.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="diagrams/together-cpd-inference.html"><span class="fa">نمودار کیس صنعتی</span><span class="en">Industry case diagram</span></a> · <a href="https://www.together.ai/blog/cache-aware-disaggregated-inference" target="_blank" rel="noopener">Together AI · Cache-Aware Disaggregated Inference</a></p>
+<p class="small"><span class="fa">این تمرین خارج از مجموعهٔ بازبینی‌شدهٔ audit است.</span><span class="en">This exercise sits outside the reviewed audit set.</span></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?chapter=2"><span class="en">Explore this chapter in the studio</span><span class="fa">این فصل را در استودیو آزمایش کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+  <div class="doc-nav">
+    <a href="../ch1-tradeoffs/index.html"><span class="fa">→ فصل ۱: انتخاب‌ها و هزینه‌های معماری سیستم‌های داده</span><span class="en">→ Chapter 1: Trade-offs in data systems architecture</span></a>
+    <a href="../ch3-data-models/index.html"><span class="fa">فصل ۳: مدل‌های داده و زبان‌های کوئری ←</span><span class="en">Chapter 3: Data models and query languages →</span></a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer class="footer">
+  <div class="giant">DDIA<em>·</em>02</div>
+  <p class="small">
+    <span class="fa">بر پایه «Designing Data-Intensive Applications، ویرایش ۲» · فصل ۲ · نمودارها با Archify</span>
+    <span class="en">Based on “Designing Data-Intensive Applications, 2nd Edition” · Chapter 2 · Diagrams with Archify</span>
+  </p>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/concept-labs.js" defer></script>
+<script src="../assets/glossary-data.js"></script>
+<script src="../assets/glossary.js" defer></script>
+</body>
+</html>

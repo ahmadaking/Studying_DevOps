@@ -1,0 +1,134 @@
+{
+  "answer_en": "Draw the score→employment→income→score loop, put every model assumption on the table up front, and compare baseline against intervention with matched seeds and populations — then rerun with a second seed and parameter to feel out the sensitivity. Report the mean AND the weakest group side by side. The toy shows feedback dynamics only; it never describes a real society.",
+  "answer_fa": "اول حلقهٔ <span class=\"ltr\">score→employment→income→score</span> رو بکش، بعد همهٔ فرض‌های مدل رو روی میز بذار. مبنا و مداخله رو با بذر و جمعیت matched مقایسه کن — و بعد با بذر و پارامتر دوم حساسیت رو بسنج. تو گزارش، میانگین و ضعیف‌ترین گروه رو کنار هم بذار. اسباب‌بازی فقط دینامیک بازخورد رو نشون می‌ده؛ هیچ‌وقت جامعهٔ واقعی رو توصیف نمی‌کنه.",
+  "assumptions": [
+    {
+      "en": "SYNTHETIC agents (N=500), 50 teaching rounds, threshold 620 — every count here is a teaching assumption, never an empirical claim.",
+      "fa": "عامل‌های SYNTHETIC (۵۰۰ نفر)، ۵۰ دوره آموزشی و آستانه ۶۲۰: هر عددی یه فرض آموزشیه، هرگز ادعای تجربی نیست."
+    },
+    {
+      "en": "Each round, a random shock hits 5% of agents (illness/job loss). In the baseline there's one rule and one only: nobody gets hired below the threshold.",
+      "fa": "تو هر دوره، شوک تصادفی به ۵٪ عامل‌ها می‌خوره (بیماری/بیکاری)؛ تو مبنا هم فقط یه قاعده داریم: استخدام‌نکردن زیر آستانه."
+    },
+    {
+      "en": "Matched seeds separate the rule change from the RNG noise. A second seed tests sensitivity — not truth.",
+      "fa": "بذرهای matched اثر تغییر قاعده رو از نویز تصادفی جدا می‌کنن؛ بذر دوم حساسیت رو می‌سنجه، نه حقیقت رو."
+    }
+  ],
+  "code": {
+    "code": "import java.util.*;\n\n/**\n * SYNTHETIC toy feedback model: score -> employment -> income -> score.\n * Round count (50) and all dynamics are teaching assumptions, NOT empirical\n * claims about hiring, credit, or wealth. Matched seeds isolate the\n * intervention effect from RNG noise. Never cite this as social evidence.\n */\npublic class SpiralSimDemo {\n    static final int N = 500, ROUNDS = 50;\n    static final double THRESHOLD = 620.0;\n\n    // Returns {meanWealth, bottomDecileWealth, meanScore}.\n    static double[] run(long seed, boolean intervention) {\n        Random rnd = new Random(seed);\n        double[] score = new double[N], wealth = new double[N];\n        for (int i = 0; i < N; i++) {\n            score[i] = 600 + rnd.nextDouble() * 100; // 600..700\n            wealth[i] = 50 + rnd.nextDouble() * 20;  // 50..70\n        }\n        for (int r = 0; r < ROUNDS; r++) {\n            for (int i = 0; i < N; i++) {\n                if (rnd.nextDouble() < 0.05) score[i] -= 40; // shock: illness/job loss\n                boolean hired = intervention\n                        ? (score[i] >= THRESHOLD || wealth[i] > 55) // experienced/buffered: judged on record\n                        : (score[i] >= THRESHOLD);\n                if (hired) {\n                    wealth[i] += 2;\n                    score[i] = Math.min(750, score[i] + 1);\n                } else {\n                    wealth[i] -= 3;\n                    score[i] = Math.max(300, score[i] - 2);\n                }\n            }\n        }\n        double[] w = wealth.clone();\n        Arrays.sort(w);\n        double mean = Arrays.stream(wealth).average().orElse(0);\n        double bottom = Arrays.stream(Arrays.copyOf(w, N / 10)).average().orElse(0);\n        double meanScore = Arrays.stream(score).average().orElse(0);\n        return new double[]{mean, bottom, meanScore};\n    }\n\n    public static void main(String[] a) {\n        System.out.println(\"SYNTHETIC toy model: \" + N + \" agents x \" + ROUNDS + \" rounds (teaching assumptions, seed-matched).\");\n        double[] base = run(7, false);\n        double[] fix = run(7, true);      // same seed: only the rule changed\n        double[] fixSeed2 = run(8, true); // sensitivity: same rule, different seed\n        System.out.println(\"baseline      seed=7: meanWealth=\" + f(base[0]) + \" bottomDecile=\" + f(base[1]) + \" meanScore=\" + f(base[2]));\n        System.out.println(\"intervention  seed=7: meanWealth=\" + f(fix[0]) + \" bottomDecile=\" + f(fix[1]) + \" meanScore=\" + f(fix[2]));\n        System.out.println(\"intervention  seed=8: meanWealth=\" + f(fixSeed2[0]) + \" bottomDecile=\" + f(fixSeed2[1]) + \" meanScore=\" + f(fixSeed2[2]));\n        System.out.println(\"READ: same-seed gap isolates the rule change; seed 7-vs-8 gap shows RNG sensitivity. Neither number describes any real society.\");\n    }\n\n    static String f(double v) {\n        return String.format(\"%.2f\", v);\n    }\n}\n",
+    "expected_en": "Baseline seed 7: mean 33.35, bottom decile -94.90; intervention seed 7: 146.90 / 17.03; intervention seed 8: 147.54 / 26.52 — direction holds, level shifts with seed. (actual output of this environment)",
+    "expected_fa": "مبنا (بذر ۷): میانگین ۳۳٫۳۵ و دهک پایین ۹۴٫۹۰-؛ مداخله (بذر ۷): ۱۴۶٫۹۰ و ۱۷٫۰۳؛ مداخله (بذر ۸): ۱۴۷٫۵۴ و ۲۶٫۵۲ — جهت ماند، سطح با بذر جابه‌جا شد. (خروجی واقعی همین محیط)",
+    "lang": "java",
+    "run_en": "javac SpiralSimDemo.java && java SpiralSimDemo — stdlib Java only, instant, deterministic.",
+    "run_fa": "javac SpiralSimDemo.java && java SpiralSimDemo — فقط استاندارد جاوا، فوری و قطعی.",
+    "status": "verified"
+  },
+  "diagram": {
+    "caption_en": "The exclusion spiral, the record intervention, and the toy's honesty clause",
+    "caption_fa": "مارپیچ طرد، مداخلهٔ سوابق، و بند صداقتِ مدل اسباب‌بازی",
+    "file": "diagrams/sol2-spiral.html",
+    "kind_en": "lifecycle",
+    "kind_fa": "چرخه حالت",
+    "made": "archify",
+    "source": "assets/diagram-specs/solutions/ch14/sol2-spiral.json"
+  },
+  "followups": [
+    {
+      "a_en": "Lead with the subgroup table, the mean second: a mean gain that harms the weakest group is a rejection, not a win. Pre-register the bottom-decile metric before you run anything, report both numbers with their seeds, and say out loud which group is paying for the mean.",
+      "a_fa": "اول جدول subgroup، بعد میانگین: بهبودِ میانگینی که ضعیف‌ترین گروه رو بدتر کنه، برد نیست، رد است. معیار دهک پایین رو قبل از اجرا ثبت کن، هر دو عدد رو با بذرشون گزارش کن و صریح بگو کدوم گروه داره هزینهٔ میانگین رو می‌ده.",
+      "level": "staff",
+      "q_en": "An intervention raises mean wealth but worsens the weakest group. How do you report it?",
+      "q_fa": "مداخله میانگین ثروت رو بهتر کنه ولی بدترین گروه رو بدتر؛ نتیجه رو چطور گزارش می‌دی؟"
+    },
+    {
+      "a_en": "50 is an assumption, not a measurement: rerun at 20 and 100 rounds and see whether the direction holds. If the verdict flips with the horizon, the honest answer is that the model can't rank the interventions — say that instead of picking a flattering horizon.",
+      "a_fa": "۵۰ فرضه، نه اندازه‌گیری: تو ۲۰ و ۱۰۰ دوره دوباره بزن و ببین جهت می‌مونه یا نه. اگه حکم با افق عوض شد، جواب صادق اینه که مدل نمی‌تونه مداخله‌ها رو رتبه کنه — همین رو بگو، به‌جای انتخاب افقِ چاپلوس.",
+      "level": "senior",
+      "q_en": "Why 50 rounds — what if the verdict flips at 100?",
+      "q_fa": "چرا ۵۰ دوره — اگر حکم در ۱۰۰ دوره عوض شود چه؟"
+    }
+  ],
+  "interview_q_en": "Think of it, you draw a score, employment, and income feedback loop. You state your model assumptions, propose two interventions with matched seeds and populations, and test sensitivity, inequality, and unintended subgroup effects.",
+  "interview_q_fa": "تصور کن برای score و employment و income و score دوباره یه feedback loop می‌کشی. فرض‌های مدلت رو بگو، دو مداخله پیشنهاد بده و sensitivity analysis با seed و پارامتر مشترک طراحی کن. metric نابرابری، خروجی subgroup و آثار ناخواسته رو مشخص کن.",
+  "mental_en": "The system's output becomes its own next input: today's rejection drags tomorrow's score down, and that lower score is what justifies the next rejection. Matched seeds are the microscope — same randomness, only the rule changes — and the second seed asks whether the microscope shows the same thing twice.",
+  "mental_fa": "خروجی سیستم می‌شه ورودی بعدی خودش: ردِ امروز نمرهٔ فردا رو می‌خوابونه و همون ردِ بعدی رو توجیه می‌کنه. بذرهای matched میکروسکوپ‌ان — همون تصادفی، فقط قاعده عوض شده — و بذر دوم می‌سنجه میکروسکوپ دوبار همون رو نشون می‌ده یا نه.",
+  "mistakes": [
+    {
+      "en": "Presenting the toy as empirical hiring evidence. Fifty synthetic rounds prove a dynamic exists inside the model — they say nothing about any real labor market.",
+      "fa": "جا زدن اسباب‌بازی به‌جای مدرک تجربی استخدام. پنجاه دورهٔ مصنوعی فقط می‌گه چنین دینامیکی تو مدل وجود داره — دربارهٔ هیچ بازار کار واقعی هیچی نمی‌گه."
+    },
+    {
+      "en": "Reporting the mean alone, or comparing unmatched runs. A mean can climb while the weakest group sinks, and unmatched seeds compare luck instead of rules.",
+      "fa": "گزارش فقط میانگین، یا مقایسهٔ اجراهای unmatched. میانگین می‌تونه بالا بره ولی ضعیف‌ترین‌ها غرق بشن؛ و بذرهای نامتشابه دارن شانس رو مقایسه می‌کنن، نه قاعده رو."
+    }
+  ],
+  "narration": {
+    "failure_en": "Follow the return edge first: Less hirable loops back to Missed payments — every round causes the next one, and exclusion slowly starts looking like proof that the score was right. Then follow the dashed exit: an experienced applicant below the threshold leaves through Read the record instead of the filter.",
+    "failure_fa": "اول یال برگشت رو دنبال کن: کم‌استخدام‌پذیر برمی‌گرده به قسط‌های عقب‌افتاده — هر دور علت دور بعدیه، و طرد کم‌کم شبیه proofِ درستی نمره می‌شه. بعد خروجی چین‌دار رو دنبال کن: متقاضی باتجربهٔ زیر آستانه، به‌جای فیلتر، از خواندن سوابق می‌ره.",
+    "guarantee_en": "The figure shows the loop, the recovery edge back to Stable and the terminal Excluded state. It shows you no real hiring market at all.",
+    "guarantee_fa": "شکل حلقه، یال بازگشت به پایدار و حالت پایانیِ طردشده رو نشون می‌ده. هیچ بازار استخدام واقعی رو نشون نمی‌ده.",
+    "nonguarantee_en": "Wealth levels, round counts and the 5% shock rate are teaching assumptions; rerunning with other seeds or horizons is the sensitivity test, not a refutation of the model.",
+    "nonguarantee_fa": "سطح ثروت، تعداد دوره‌ها و نرخ شوک ۵٪ فرض آموزشی‌ان؛ اجرای دوباره با بذر یا افق دیگه، آزمون حساسیته نه ابطال.",
+    "point_en": "The decision state is Less hirable: the filter sends it around the loop, the intervention sends it down to Read the record. One state, two futures — and that fork is the whole exercise.",
+    "point_fa": "حالت تصمیم «کم‌استخدام‌پذیر»ه: فیلتر می‌فرستش دور حلقه، مداخله می‌بره‌ش خواندن سوابق. یه حالت، دو آینده — همین دوشاخه، کل تمرینه.",
+    "scenario_en": "A good worker with a good score takes one hit of bad luck. Start at Stable, walk the main lane down to Less hirable, then follow the return edge once around.",
+    "scenario_fa": "یه کارگر خوب با نمرهٔ خوب، یه ضربهٔ بدشانسی می‌خوره. از حالت پایدار شروع کن و لاین اصلی رو تا کم‌استخدام‌پذیر برو، بعد یال برگشت رو یه دور بچرخ.",
+    "steps": [
+      {
+        "en": "Main lane: Stable → Shock (bad luck, no fault) → Missed payments → Lower score → Less hirable — every step names its cause, and the filter is the last stop.",
+        "fa": "لاین اصلی: از پایدار به شوک (بدشانسی، نه تقصیر) به قسط‌های عقب‌افتاده به نمرهٔ پایین‌تر به کم‌استخدام‌پذیر — هر گام علتش رو نام می‌بره و فیلتر آخریه."
+      },
+      {
+        "en": "Return edge: Less hirable goes back to Missed payments and the loop closes — poverty deepens, the score sinks again, and the next filter finds the same person.",
+        "fa": "یال برگشت: از کم‌استخدام‌پذیر برمی‌گرده به قسط‌های عقب‌افتاده و حلقه بسته می‌شه — فقر عمیق‌تر می‌شه، نمره دوباره می‌خوابه و فیلتر بعدی همون آدم رو پیدا می‌کنه."
+      },
+      {
+        "en": "Intervention lane: from Lower score down to Read the record (judge the experience, ignore the damaged number), then the recovery edge back to Stable — hired on history.",
+        "fa": "لاین مداخله: از نمرهٔ پایین‌تر می‌ری به خواندن سوابق (تجربه رو بسنج، عدد آسیب‌دیده رو نادیده بگیر) و بعد یال بازگشت به پایدار — استخدام بر اساس سابقه."
+      },
+      {
+        "en": "Terminal lane: Excluded waits at the end of the unbroken loop — locked out of jobs and services, with no appeal anywhere on the figure. The cards carry the honesty clause: synthetic, seed-matched, never social.",
+        "fa": "لاین پایانی: «طردشده» ته حلقهٔ نشکسته منتظره — بیرون از شغل‌ها و خدمات، و روی شکل هیچ راه اعتراضی نیست. کارت‌ها هم بند صداقت رو حمل می‌کنن: مصنوعی، بذر-matched و هرگز اجتماعی."
+      }
+    ]
+  },
+  "number": 2,
+  "selfcheck": {
+    "a_en": "Report both, weakest first: mean 146.90 with bottom decile 17.03 (seed 7), plus the seed-8 rerun (147.54 / 26.52) that shows the direction holds while the levels shift. And remember: a mean gain that hurt the weakest group gets reported as a rejection.",
+    "a_fa": "هر دو رو گزارش کن، ضعیف اول: میانگین ۱۴۶٫۹۰ با دهک پایین ۱۷٫۰۳ (بذر ۷) و اجرای بذر ۸ (۱۴۷٫۵۴ و ۲۶٫۵۲) که نشون می‌ده جهت می‌مونه و سطح جابه‌جا می‌شه. و یادت باشه: بهبودِ میانگینی که به ضعیف‌ترین آسیب بزنه، رد گزارش می‌شه.",
+    "q_en": "Same seeds, two numbers each: what do you report from the demo, and in what order?",
+    "q_fa": "بذرهای یکسان و هرکدام دو عدد: از دمو چه گزارش می‌دهی و به چه ترتیبی؟"
+  },
+  "slug": "spiral-simulation",
+  "sources": [
+    "microsoft",
+    "atlassian"
+  ],
+  "steps": [
+    {
+      "en": "Draw the loop and label every assumption as a teaching input: 500 agents, 50 rounds, threshold 620, 5% shocks — none of them measured, and all of them written down.",
+      "fa": "حلقه رو بکش و هر فرض رو با برچسب آموزشی‌اش صدا بزن: ۵۰۰ عامل، ۵۰ دوره، آستانه ۶۲۰ و شوک ۵٪ — هیچ‌کدوم اندازه‌گیری نشده، ولی همه گفته شده.",
+      "t_en": "Draw the loop, state the price",
+      "t_fa": "حلقه را بکش، قیمت را بگو"
+    },
+    {
+      "en": "Compare on the same seed: baseline 33.35 mean and -94.90 bottom decile against intervention 146.90 and 17.03 — because the randomness is identical, that gap is the rule change on its own.",
+      "fa": "با همون بذر مقایسه کن: مبنا ۳۳٫۳۵ میانگین و ۹۴٫۹۰- دهک پایین، در برابر مداخله ۱۴۶٫۹۰ و ۱۷٫۰۳. چون تصادفی یکسانه، این شکاف اثرِ خودِ تغییر قاعده‌ست.",
+      "t_en": "Matched seeds compare rules",
+      "t_fa": "بذر matched قاعده را می‌سنجد"
+    },
+    {
+      "en": "Rerun with seed 8 (147.54 / 26.52): same direction, levels shifted — that's sensitivity, and you say it out loud. Report the mean and the weakest side by side, weakest first, with the seeds attached.",
+      "fa": "با بذر ۸ دوباره بزن (۱۴۷٫۵۴ و ۲۶٫۵۲): همون جهت، فقط سطح جابه‌جا — حساسیت، با صداقت. میانگین و ضعیف‌ترین رو کنار هم گزارش کن، ضعیف اول و بذر چسبیده به خودش.",
+      "t_en": "Second seed, both numbers",
+      "t_fa": "بذر دوم، هر دو عدد"
+    }
+  ],
+  "tests_en": "<p>Rerun both seeds and assert the direction holds (intervention above baseline on both metrics); sweep the horizon (20/50/100 rounds) and report any flip. Invariant: every report leads with the weakest group, then the mean, with the seeds attached.</p>",
+  "tests_fa": "<p>هر دو بذر رو دوباره بزن و assert کن که جهت همون‌جا می‌مونه (مداخله تو هر دو معیار بالاتر از مبنا)؛ افق رو هم جارو کن (۲۰/۵۰/۱۰۰ دوره) و هر چرخشی رو گزارش کن. invariant: هر گزارش با ضعیف‌ترین گروه شروع می‌شه، بعد میانگین، و بذر چسبیده به خودش.</p>",
+  "worked_en": "<p>Seed-matched runs (500 agents, 50 teaching rounds): baseline seed 7 gives mean wealth 33.35 and bottom decile -94.90 at mean score 525.90; intervention seed 7 gives 146.90 / 17.03 / 593.13; intervention seed 8 gives 147.54 / 26.52 / 591.93. How to read it: the rule change moves both metrics; the seed change moves the levels around but keeps the direction. Units: toy wealth/score points — comparable only inside this model, so don't quote them as a verdict about the real world.</p>",
+  "worked_fa": "<p>اجراهای بذر-matched (۵۰۰ عامل، ۵۰ دوره آموزشی): مبنای بذر ۷ میانگین ثروت ۳۳٫۳۵ و دهک پایین ۹۴٫۹۰- با میانگین نمره ۵۲۵٫۹۰ می‌ده؛ مداخله بذر ۷ می‌ده ۱۴۶٫۹۰ و ۱۷٫۰۳ و ۵۹۳٫۱۳؛ مداخله بذر ۸ می‌ده ۱۴۷٫۵۴ و ۲۶٫۵۲ و ۵۹۱٫۹۳. تفسیر: تغییر قاعده هر دو معیار رو تکون می‌ده؛ تغییر بذر سطح رو جابه‌جا می‌کنه ولی جهت رو نگه می‌داره. واحد: امتیاز اسباب‌بازی ثروت/نمره — فقط داخل همین مدل قابل مقایسه. پس این عددها رو به کسی نگو که فکر کنه دربارهٔ بازار کار واقعی حرفی زدی.</p>",
+  "reasoning_fa": "<p>بذر یکسان یعنی شوک‌های تصادفی سر جاشون می‌مونن، تا فرق دو سیاست از عوض‌شدن RNG نیاد؛ چند بذر فقط حساسیت مدل رو می‌سنجه. ۵۰۰ عامل، ۵۰ دور، آستانهٔ ۶۲۰ و شوک ۵٪ پارامترهای ساختگی‌ان؛ باید با تکون دادنشون ببینی نتیجه پایدار می‌مونه یا نه. میانگین ممکنه بهتر بشه و گروه ضعیف‌تر بدتر بشه، برای همین توزیع و بدترین گروه رو هم می‌خونیم — میانگین محل هزینه رو قایم می‌کنه.</p>",
+  "reasoning_en": "<p>Matched seeds keep the random shocks pinned down while you compare policies; extra seeds only test how sensitive the model is. Five hundred agents, fifty rounds, threshold 620 and 5% shocks are synthetic parameters you should go poking at. An improving mean can hide a worsening group, so read the distributions and the worst group too — the mean is where the cost likes to hide.</p>"
+}

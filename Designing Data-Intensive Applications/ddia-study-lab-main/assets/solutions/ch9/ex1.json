@@ -1,0 +1,226 @@
+{
+  "alternatives": [
+    {
+      "en": "Read-back-first when the outcome is queryable ('did you apply req-7?'): one lookup can settle the unknown without any retry policy. Cheaper than full idempotency when reads are cheap and the result log is indexed by request ID — but useless when the operation has no readable state.",
+      "fa": "اول وضعیت رو بخون، وقتی نتیجه قابل استعلامه («req-7 رو اعمال کردی؟»): یه lookup می‌تونه ناشناخته رو بدون هیچ سیاست retry حل کنه. وقتی خوندن ارزونه و لاگ نتیجه با شناسهٔ درخواست ایندکس شده، از idempotency کامل ارزون‌تره — ولی وقتی عملیات حالت خوندنی نداره، بی‌فایده‌ست."
+    },
+    {
+      "en": "Fail-loud when the operation is neither idempotent nor queryable: return an explicit error and let a human or a higher layer reconcile. It costs a visible failure and buys zero corruption — when a double charge is worse than a rejected request, that's the right trade.",
+      "fa": "شکست صریح، وقتی عملیات نه idempotent هست نه قابل استعلام: خطای صریح برگردون و بذار انسان یا لایهٔ بالاتر مغایرت رو حل کنه. قیمتش یه شکستِ دیدنیه و سودش صفر corruption — وقتی شارژ دوباره بدتر از درخواست ردشده‌ست، همین تریدآف درسته."
+    }
+  ],
+  "answer_en": "A timeout leaves the outcome UNKNOWN. Not failed, not succeeded — unknown. Three histories hide behind it: the request got lost, the server died, or the reply got lost. From out here they all look the same. So every mutating request carries one ID that the caller picks, bound to its payload. The server looks that ID up first: a repeat gets the stored result back, and the same ID with a fresh payload gets rejected. Retries need bounds too, because unbounded retries build their own storm — per-attempt deadlines, backoff with jitter, and a shared retry budget. Three layers of three attempts peak at 27 downstream tries, never more. Remember this: the wire never says 'it did not happen', it just goes quiet.",
+  "answer_fa": "بعد از timeout جواب <span class=\"ltr\">UNKNOWN</span> می‌مونه. نه شکست، نه موفقیت — ناشناخته. پشتش سه تا تاریخ مختلف خوابیده: درخواست گم شده، سرور مرده، یا پاسخ گم شده؛ از بیرون هر سه یکی دیده می‌شن. برای همین هر درخواستِ تغییردهنده یه شناسه می‌بره که caller خودش انتخابش می‌کنه و به payload گره خورده. سرور اول شناسه رو lookup می‌کنه: تکرار یعنی برگردوندن نتیجهٔ ذخیره‌شده، و همون شناسه با payload تازه یعنی رد کردن. بازتلاش‌ها هم کران دارن، وگرنه خودشون طوفان می‌سازن: deadline برای هر تلاش، backoff با jitter، و یه بودجهٔ retry مشترک. با سه لایهٔ سه‌تلاشی، اوج کار ۲۷ تلاش downstreamـه — نه یکی بیشتر. یادت باشه: سیم هیچ‌وقت نمی‌گه «نشد»، فقط ساکت می‌مونه.",
+  "assumptions": [
+    {
+      "en": "Picture it: one counter service, one client, and at-most-two attempts per request in the demo (teaching numbers).",
+      "fa": "فرض کن یه سرویس شمارنده داری و یه کلاینت. توی دمو هر درخواست حداکثر دو تلاش داره (اعداد آموزشی)."
+    },
+    {
+      "en": "Here's the setup: the layered-retry math uses 3 layers x 3 attempts each (teaching numbers) — the shape matters, not the constants.",
+      "fa": "قضیه اینه که: حساب retry لایه‌ای با ۳ لایه و ۳ تلاش برای هرکدام می‌شه (اعداد آموزشی) — شکل مهم است، نه ثابت‌ها."
+    },
+    {
+      "en": "Here's the trick: the result log keeps (request ID, payload hash, result) past the maximum retry window (teaching retention) — a retry after the window is fail-loud, not guesswork.",
+      "fa": "نکته‌ش اینه: لاگ نتیجه سه‌تایی (شناسه درخواست، hashpayload و نتیجه) رو بیشتر از پنجرهٔ حداکثر retry نگه می‌داره (نگهداری آموزشی) — retry بعد از پنجره شکست صریحه، نه حدس."
+    }
+  ],
+  "code": {
+    "code": "import java.util.*;\n// Teaching demo: after a timeout the client knows NOTHING - the request may\n// be lost, the server may have crashed, or the reply may be lost. Retry with\n// the SAME request ID collapses repeats into one effect; a fresh ID doubles it.\npublic class TimeoutDemo {\n    // What really happened on the server for one client request.\n    enum Truth { LOST_REQUEST, CRASHED_BEFORE_APPLY, APPLIED_REPLY_LOST }\n    static class Server {\n        int effects = 0;                       // real-world effects applied\n        Map<String, String> results = new HashMap<>(); // request ID -> stored result\n        Map<String, String> payloadOf = new HashMap<>(); // request ID -> bound payload\n        // Returns the result string; null means \"client never sees it\".\n        String apply(String reqId, String payload, boolean replyLost) {\n            if (results.containsKey(reqId)) {\n                if (!payloadOf.get(reqId).equals(payload)) return \"REJECTED: id reused with new payload\";\n                return results.get(reqId) + \" (duplicate suppressed)\";\n            }\n            payloadOf.put(reqId, payload);\n            effects++;\n            String r = \"ok counter=\" + effects;\n            results.put(reqId, r);\n            return replyLost ? null : r;\n        }\n    }\n    // One client request with ONE retry. naive=false reuses the request ID.\n    static String run(Truth truth, boolean naive) {\n        Server s = new Server();\n        String id = \"req-7\";\n        String first = null;\n        switch (truth) {\n            case LOST_REQUEST -> first = null;                       // never arrived\n            case CRASHED_BEFORE_APPLY -> first = null;               // died doing nothing\n            case APPLIED_REPLY_LOST -> first = s.apply(id, \"pay-100\", true);\n        }\n        boolean timeout = (first == null);                            // client only sees silence\n        String retryId = naive ? \"req-7-again\" : id;                  // naive = fresh ID\n        String second = s.apply(retryId, \"pay-100\", false);\n        return \"timeout=\" + timeout + \" outcome=UNKNOWN retry=\" + second + \" effects=\" + s.effects;\n    }\n    public static void main(String[] a) {\n        for (Truth t : Truth.values()) {\n            System.out.println(t + \" naive-retry  -> \" + run(t, true));\n            System.out.println(t + \" same-id-retry -> \" + run(t, false));\n        }\n        int layers = 3, attempts = 3;                                 // teaching numbers\n        int worst = (int) Math.pow(attempts, layers);                 // 3^3\n        System.out.println(\"layered worst case = \" + attempts + \"^\" + layers + \" = \" + worst + \" downstream attempts\");\n        Server s = new Server();\n        s.apply(\"req-7\", \"pay-100\", false);\n        System.out.println(\"payload binding -> \" + s.apply(\"req-7\", \"pay-999\", false));\n        System.out.println(\"OK: unknown stays unknown; same ID keeps one effect\");\n    }\n}\n",
+    "expected_en": "Six scenario lines: naive retry double-applies only in APPLIED_REPLY_LOST (counter=2, effects=2); same-ID retry keeps counter=1 and effects=1 in all three truths. Then 3^3 = 27, the payload-mismatch REJECTED line, and the OK line. (actual output of this environment)",
+    "expected_fa": "شش خط سناریو: retry ساده‌لوحانه فقط در حالت APPLIED_REPLY_LOST دو اثر می‌سازد (counter=2 و effects=2)؛ retry با شناسهٔ ثابت در هر سه حالت counter=1 و effects=1 نگه می‌دارد. بعد ۳^۳ = ۲۷، خط REJECTED ناسازگاری payload و خط OK. (خروجی واقعی همین محیط)",
+    "lang": "java",
+    "run_en": "javac TimeoutDemo.java && java TimeoutDemo — stdlib Java only, instant.",
+    "run_fa": "javac TimeoutDemo.java && java TimeoutDemo — فقط استاندارد جاوا، فوری.",
+    "status": "verified"
+  },
+  "design_en": "<p>Request ID: one UUID per caller intent, minted by the client before the first send and kept across retries. Server table <code>(request_id UNIQUE, payload_hash, result, kept_until)</code>: on arrival, insert-or-lookup in one atomic step — a present ID hands back its stored result (or gets rejected on a payload mismatch), an absent ID applies once and gets stored. Retention covers the longest retry window plus clock slack; a read after expiry fails loud. Every retry carries the same ID, a per-attempt deadline, backoff with jitter, and spends from a shared retry budget that sheds load when the downstream gets slow.</p>",
+  "design_fa": "<p>شناسهٔ درخواست: یه UUID برای هر قصدِ caller، که کلاینت قبل از اولین ارسال می‌سازه و در retryها نگهش می‌داره. جدول سرور <code>(request_id UNIQUE, payload_hash, result, kept_until)</code>: وقتی درخواست می‌رسه، درج-یا-lookup در یه گام اتمیک — شناسهٔ حاضر نتیجهٔ ذخیره‌شده رو برمی‌گردونه (یا روی ناسازگاری payload ردش می‌کنه)، شناسهٔ غایب یک‌بار اعمال و ذخیره می‌شه. نگهداری، طولانی‌ترین پنجرهٔ retry به‌علاوهٔ slack ساعت رو پوشش می‌ده؛ خوندن بعد از انقضا شکست صریحه. هر retry همون شناسه رو داره، با deadline هر تلاش، backoff و jitter، و از بودجهٔ مشترک retry خرج می‌کنه که وقتی downstream کند می‌شه بار رو shed می‌کنه.</p>",
+  "diagrams": [
+    {
+      "caption_en": "One ambiguous timeout, one same-ID retry, one payload rule",
+      "caption_fa": "یک timeout مبهم، یک retry با شناسهٔ ثابت، یک قاعدهٔ payload",
+      "file": "diagrams/sol1-step1-timeout-outcomes.html",
+      "height": 720,
+      "kind_en": "sequence: timeout + retry",
+      "kind_fa": "توالی: timeout و retry",
+      "made": "archify",
+      "narration": {
+        "failure_en": "Trace the dashed reply arrow: the effect is applied (counter=1 in the store) yet the client times out. Now trace a naive retry with a fresh ID down the same path: the store sees an unknown ID and applies again — counter=2. The failure is invisible on the wire; only the effect count tells it.",
+        "failure_fa": "پیکان چینِ پاسخ رو دنبال کن: اثر اعمال شده (counter=1 در فروشگاه) ولی کلاینت timeout گرفته. حالا یه retry ساده‌لوحانه با شناسهٔ تازه رو در همون مسیر دنبال کن: فروشگاه شناسهٔ ناآشنا می‌بینه و دوباره اعمال می‌کنه — counter=2. خرابی روی سیم نامرئیه؛ فقط شمارشِ اثر لو می‌ده.",
+        "guarantee_en": "Here's what the figure shows: the retry collapsing into one effect via the result lookup, and the payload-mismatch rejection. It doesn't bound retry storms across layers — that's the assembly diagram's job.",
+        "guarantee_fa": "شکل نشون می‌ده retry با lookupِ نتیجه توی یه اثر جمع می‌شه و ناسازگاری payload رد می‌شه. طوفان retry بین لایه‌ها رو کران نمی‌کنه — اون کار نمودار اسمبله.",
+        "nonguarantee_en": "It says nothing about how long results are kept, what happens after retention expires, or how layers multiply attempts — all of that lives outside this figure.",
+        "nonguarantee_fa": "دربارهٔ مدت نگهداری نتایج، سرنوشت بعد از انقضا و ضربِ تلاش‌ها بین لایه‌ها چیزی نمی‌گه — همه بیرون این شکلن.",
+        "point_en": "The decision point is the lookup-before-apply arrow: every arrival, first or retry, passes the request-ID lookup before any effect. No lookup, no safety.",
+        "point_fa": "نقطهٔ تصمیم همون پیکان lookup-قبل-از-اعماله: هر رسیدن — اولی یا retry — قبل از هر اثر از lookupِ شناسه رد می‌شه. بدون lookup، امنیتی در کار نیست.",
+        "scenario_en": "A payment request times out and nobody knows whether the money moved. Walk the lifelines top to bottom: the ambiguous silence, the budgeted retry with the same ID, and the payload rule at the end.",
+        "scenario_fa": "یک درخواست پرداخت timeout می‌گیرد و هیچ‌کس نمی‌داند پول جابه‌جا شده یا نه. خط‌های زندگی را از بالا به پایین برو: سکوت مبهم، retry بودجه‌دار با همان شناسه، و قاعدهٔ payload در پایان.",
+        "steps": [
+          {
+            "en": "Top: the Client sends req-7 with payload P; the Service applies it and records counter=1 in the Result Log — one caller intent, one ID.",
+            "fa": "بالا: کلاینت req-7 را با payload هفت می‌فرستد؛ سرویس اعمالش می‌کند و counter=1 را در لاگ نتیجه ثبت می‌کند — یک قصد caller و یک شناسه."
+          },
+          {
+            "en": "The reply is lost on the wire, so the client times out with outcome UNKNOWN — applied or not, the wire looks the same.",
+            "fa": "پاسخ روی سیم گم می‌شه، برای همین کلاینت بعد از timeout نتیجهٔ UNKNOWN می‌گیره — اعمال شده یا نه، سیم یکسان دیده می‌شه."
+          },
+          {
+            "en": "The client charges the budget, waits backoff plus jitter, and retries the SAME req-7 with the same payload — never a fresh ID.",
+            "fa": "کلاینت از بودجه خرج می‌کنه، backoff به‌علاوهٔ jitter صبر می‌کنه و همون req-7 رو با همون payload تکرار می‌کنه — هرگز شناسهٔ تازه."
+          },
+          {
+            "en": "The server looks req-7 up, finds counter=1, and returns the stored result with no second effect; reusing the ID with a new payload is rejected.",
+            "fa": "سرور req-7 رو lookup می‌کنه، counter=1 رو پیدا می‌کنه و نتیجهٔ ذخیره‌شده رو بدون اثر دوم برمی‌گردونه؛ استفادهٔ دوبارهٔ همون شناسه با payload تازه رد می‌شه."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "Because the server looks the ID up before applying: the retried req-7 hits the stored counter=1 and returns it. A fresh ID looks new, so it applies a second time.",
+        "a_fa": "چون سرور قبل از اعمال، شناسه رو lookup می‌کنه: req-7 تکراری به counter=1 ذخیره‌شده می‌خوره و همون رو برمی‌گردونه. شناسهٔ تازه نو به‌نظر می‌رسه، برای همین بار دوم اعمال می‌شه.",
+        "q_en": "The reply was lost but the effect applied. Why does the same-ID retry not double-charge?",
+        "q_fa": "پاسخ گم شده ولی اثر اعمال شده. چرا retry با شناسهٔ ثابت دو بار شارژ نمی‌کند؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch9/sol1-step1-timeout-outcomes.json"
+    },
+    {
+      "caption_en": "Idempotency first, read-back second, guard third, fail loud last",
+      "caption_fa": "اول idempotency، بعد خواندن وضعیت، بعد محافظت نوشته، آخر شکست صریح",
+      "file": "diagrams/sol1-timeout-simulator.html",
+      "height": 640,
+      "kind_en": "workflow: recovery choice",
+      "kind_fa": "گردش‌کار: انتخاب بازیابی",
+      "made": "archify",
+      "narration": {
+        "failure_en": "Trace a slow downstream with no budget: every client retries at once, three layers triple each attempt, and 27 tries land where one sufficed — the thundering herd. The Budget Gate leaf is the only arrow that stops it: attempts run out, waits spread out, the deadline cuts the tail.",
+        "failure_fa": "یه downstream کند بدون بودجه رو دنبال کن: هر کلاینت هم‌زمان retry می‌زنه، سه لایه هر تلاش رو سه‌برابر می‌کنن و ۲۷ تلاش جایی می‌نشینن که یکی کافی بود — گلهٔ رعدآسا. برگِ Budget Gate تنها پیکانیه که جلوش رو می‌گیره: تلاش‌ها تموم می‌شن، انتظارها پخش می‌شن و deadline دم رو می‌بره.",
+        "guarantee_en": "The figure orders the four responses and shows the budget governing retries. It doesn't prove the constants (3x3, the backoff base) — those are teaching numbers you measure per dependency.",
+        "guarantee_fa": "شکل چهار پاسخ رو مرتب می‌کنه و نشون می‌ده بودجهٔ retryها رو اداره می‌کنه. ثابت‌ها (۳×۳ و پایهٔ backoff) رو اثبات نمی‌کنه — اون‌ها اعداد آموزشی‌ان که برای هر وابستگی اندازه می‌گیری.",
+        "nonguarantee_en": "It does not cover what the guarded write checks (that is the fencing exercise) or how long results are retained.",
+        "nonguarantee_fa": "دربارهٔ این‌که نوشتهٔ محافظت‌شده چه چیزی را بررسی می‌کند (آن تمرین fencing است) یا نگهداری نتایج، چیزی نمی‌گوید.",
+        "point_en": "The decision order is the point: idempotency before read-back, read-back before guarding, guarding before failing. Skipping ahead (retry without an ID, guard without a read) is where corruption enters.",
+        "point_fa": "نکتهٔ ترتیب تصمیمه: idempotency قبل از خوندن وضعیت، خوندن قبل از محافظت، محافظت قبل از شکست. جلو زدن (retry بدون شناسه یا محافظت بدون خوندن) همون‌جاییه که corruption وارد می‌شه.",
+        "scenario_en": "The timeout fired and the same-ID retry needs a policy around it. Start at the timed-out request on the left and ask the three questions in order; each yes-leaf ends in exactly one effect.",
+        "scenario_fa": "timeout زده و retry با شناسهٔ ثابت به سیاست دورش نیاز دارد. از درخواستِ timeoutخورده در چپ شروع کن و سه سؤال را به‌ترتیب بپرس؛ هر برگِ «بله» در دقیقاً یک اثر تمام می‌شود.",
+        "steps": [
+          {
+            "en": "First question — Idempotent? Yes drops to Retry Same ID, governed by the Budget Gate (deadline, backoff plus jitter, 27 max).",
+            "fa": "سؤال اول — Idempotent؟ «بله» می‌رسد به Retry Same ID، زیر نظر Budget Gate (با deadline و backoff و jitter و سقف ۲۷)."
+          },
+          {
+            "en": "No leads to the second question — Queryable? Yes drops to Read Back Result: ask the result log before touching anything.",
+            "fa": "«نه» می‌رسد به سؤال دوم — Queryable؟ «بله» می‌رسد به Read Back Result: قبل از دست زدن به هر چیزی، از لاگ نتیجه بپرس."
+          },
+          {
+            "en": "No again leads to the third — Needs Guard? Yes drops to the fenced Guarded Write; no ends at Fail Explicitly.",
+            "fa": "دوباره «نه» می‌رسد به سومی — Needs Guard؟ «بله» می‌رسد به Guarded Write فنس‌دار؛ «نه» در Fail Explicitly تمام می‌شود."
+          },
+          {
+            "en": "All three yes-leaves end in one effect (dedup, stored result, or fencing); the fail leaf ends in an honest error, never a guess.",
+            "fa": "هر سه برگِ «بله» توی یه اثر تموم می‌شن (dedup یا نتیجهٔ ذخیره یا fencing)؛ برگِ شکست هم با یه خطای صادقانه تموم می‌شه، هرگز با حدس."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "27: each of the 3 layers turns 1 attempt into up to 3, so 3×3×3 downstream tries. The budget caps attempts, the deadline cuts the tail, jitter spreads the herd.",
+        "a_fa": "۲۷: هر ۳ لایه یه تلاش رو تا ۳ تلاش می‌کنه، یعنی ۳×۳×۳ تلاش downstream. بودجه تلاش‌ها رو سقف می‌زنه، deadline دم رو می‌بره و jitter گله رو پخش می‌کنه.",
+        "q_en": "Three layers each retry up to three times. What is the worst downstream fan-out, and which knob caps it?",
+        "q_fa": "سه لایه، هرکدام تا سه بار retry. بدترین fan-out به downstream چقدر است و کدام دستگیره سقفش را می‌زند؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch9/sol1-timeout-simulator.json"
+    }
+  ],
+  "failures": [
+    {
+      "en": "Retry storm on a slow downstream: without a budget every client hammers at once and layered retries multiply (up to 27x). Guards: a shared retry budget, backoff plus jitter, per-attempt deadlines, and load shedding when the budget drains.",
+      "fa": "طوفان retry روی downstream کند: بدون بودجه، همهٔ کلاینت‌ها هم‌زمان می‌کوبن و retryهای لایه‌ای چندبرابر می‌شن (تا ۲۷ برابر). نگهبان‌ها: بودجهٔ مشترک retry، backoff به‌علاوهٔ jitter، deadline هر تلاش، و shed کردن بار وقتی بودجه خالی شد."
+    },
+    {
+      "en": "A result-log entry is lost before retention ends (disk loss, early expiry): the next retry looks new and double-applies. Guards: durable, replicated result storage, and failing loud after the retention window instead of guessing.",
+      "fa": "گم شدن رکورد لاگ نتیجه قبل از پایان نگهداری (خرابی دیسک یا انقضای زودرس): retry بعدی نو به‌نظر می‌رسه و دوبار اعمال می‌شه. نگهبان: ذخیرهٔ بادوام و تکثیرشدهٔ نتیجه، و شکست صریح بعد از پنجرهٔ نگهداری به‌جای حدس زدن."
+    },
+    {
+      "en": "Payload confusion: two different caller intents share one ID (a client bug). The binding check rejects the second payload — loud, safe, debuggable — instead of silently applying the wrong intent.",
+      "fa": "قاطی payload: دو قصدِ متفاوتِ caller یه شناسه رو شریک می‌شن (باگ کلاینت). بررسی binding، payload دوم رو رد می‌کنه — بلند و امن و قابل debug — به‌جای اعمال بی‌صدای قصد اشتباه."
+    }
+  ],
+  "followups": [
+    {
+      "a_en": "27. Each layer turns one incoming attempt into up to three downstream attempts, and the layers stack multiplicatively: 3 x 3 x 3. That is the worst case with no budget and no deadline cutting tails — the teaching number assumes every layer exhausts its attempts. In production you cap it with a shared retry budget (a fraction of traffic), per-attempt deadlines, and jittered backoff so the 27 never arrive in lockstep.",
+      "a_fa": "۲۷. هر لایه یک تلاش ورودی را تا سه تلاش downstream می‌کند و لایه‌ها ضربی روی هم می‌نشینند: ۳×۳×۳. این بدترین حالت بدون بودجه و بدون deadline است که دم را ببرد — عدد آموزشی فرض می‌کند هر لایه تلاش‌هایش را تمام می‌کند. در پروداکشن با بودجهٔ مشترک retry (کسری از ترافیک)، deadline هر تلاش و backoff jitterدار سقفش می‌زنی تا ۲۷تایی هرگز هم‌قدم نرسند.",
+      "level": "senior",
+      "q_en": "You've got three layers each making up to three attempts. What's your maximum downstream attempts?",
+      "q_fa": "حالا سه لایه داری که هر کدوم تا سه بار retry می‌کنن. حداکثر چند تلاش به downstream می‌رسه؟ حساب کن."
+    },
+    {
+      "a_en": "The budget first, then the deadline — plus jitter. First the shared retry budget stops new attempts when the downstream is already sick (it is the only knob that sees global load). Then per-attempt deadlines cut each hanging try so one slow dependency cannot hold every worker. Jitter spreads the survivors so they do not arrive in lockstep, and load shedding drops the excess with an explicit error instead of queueing it. Without the budget, backoff alone just postpones the same 27x stampede. Remember: backoff delays the storm, the budget stops it.",
+      "a_fa": "اول بودجه، بعد deadline — به‌علاوهٔ jitter. اول بودجهٔ مشترک retry وقتی downstream از قبل مریضه، تلاش تازه رو متوقف می‌کنه (این تنها دستگیره‌ایه که بار سرتاسری رو می‌بینه). بعد deadline هر تلاش، تلاش آویزون رو می‌بره تا یه وابستگی کند نتونه همهٔ workerها رو نگه داره. jitter بازمانده‌ها رو پخش می‌کنه تا هم‌قدم نرسن، و shed کردن بار اضافه رو با خطای صریح می‌ندازه به‌جای صف کردنش. بدون بودجه، backoff به‌تنهایی فقط همون رمّهٔ ۲۷برابری رو عقب می‌ندازه. یادت باشه: backoff طوفان رو عقب می‌ندازه، بودجه جلوش رو می‌گیره.",
+      "level": "staff",
+      "q_en": "The downstream is slow and every client retries. What breaks first, and which knob do you turn?",
+      "q_fa": "downstream کند شده و هر کلاینت retry می‌زند. اول چه چیزی می‌شکند و کدام دستگیره را می‌چرخانی؟"
+    },
+    {
+      "q_fa": "توی overload چرا retry و rate limit را با هم طراحی می‌کنی؟",
+      "q_en": "Why design retries and rate limiting together?",
+      "a_fa": "retry ورودی تازه می‌سازه ولی ظرفیت سرویس رو بیشتر نمی‌کنه. توی token bucket، نرخ refill یعنی r درخواست بر ثانیه از ظرفیت پایدارِ اندازه‌گیری‌شده با حاشیه میاد، و burst یعنی b از کار اضافیِ قابل‌تحمل توی deadline صف: اگه ظرفیت آزاد c و انتظار مجاز T باشه، b≤c×T یه کران آموزشیه. صف رو کران‌دار نگه دار، 429/503 و Retry-After بده، و retry رو در یه لایه با deadline و jitter محدود کن. ظرفیت و fairness هر tenant رو جدا بسنج. خلاصه: retry بار میاره، ظرفیت نمیاره.",
+      "a_en": "Retries add arrivals, not capacity. In a token bucket, the refill rate r (requests per second) comes from measured sustainable capacity with margin, and the burst b comes from the spare capacity c times the tolerated queue wait T: b≤c×T is a teaching bound. Keep queues bounded, return 429/503 with Retry-After, and limit retries to one layer with deadlines and jitter. Measure capacity and per-tenant fairness separately. The short version: retries bring load, they do not bring capacity.",
+      "level": "staff"
+    }
+  ],
+  "interview_q_en": "Picture this — you've got a counter or payment where the request, commit or reply can vanish. Trace each history. Design request ID, result lookup, payload binding and retention, then add deadlines, backoff with jitter and your retry budget.",
+  "interview_q_fa": "فرض کن یه شمارنده یا پرداخت داری که درخواست، commit یا پاسخش ممکنه گم بشه. history هر حالت رو نشون بده. پروتکل رو با request ID، result lookup، payload binding و retention طراحی کن؛ deadline، backoff+jitter و retry budget رو هم اضافه کن.",
+  "mental_en": "The network owes you nothing after you send: silence is a fact about the reply, never a fact about the request. So stop asking 'did it fail?' — a question the wire cannot answer — and ask 'what does the result log say about this ID?' instead. Retries are then just polite re-askings of a question with a stored answer.",
+  "mental_fa": "شبکه بعد از ارسال هیچ بدهی به تو ندارد: سکوت واقعیتی دربارهٔ پاسخ است، هرگز واقعیتی دربارهٔ درخواست نیست. پس دست از «شکست خورد؟» بردار — سؤالی که سیم نمی‌تواند جوابش دهد — و بپرس «لاگ نتیجه دربارهٔ این شناسه چه می‌گوید؟». آن‌وقت retryها فقط دوباره‌پرسیدن مؤدبانهٔ سؤالی‌اند که جواب ذخیره‌شده دارد.",
+  "mistakes": [
+    {
+      "en": "Reading a timeout as 'it did not execute' and blindly resending: in the lost-reply case the effect already exists, so the resend doubles it. Timeout means unknown — always.",
+      "fa": "خوندن timeout به‌معنای «اجرا نشد» و فرستادن کورکورانهٔ دوباره: توی حالت پاسخ‌گمشده اثر از قبل هست، پس ارسال دوباره دوتاش می‌کنه. timeout یعنی ناشناخته — همیشه."
+    },
+    {
+      "en": "Minting a fresh request ID per attempt: the server cannot link the retry to the original, so dedup never fires and every retry is a new charge. The ID belongs to the caller intent, not to the attempt.",
+      "fa": "ساختن شناسهٔ تازه برای هر تلاش: سرور نمی‌تونه retry رو به اصل وصل کنه، وگرنه dedup هیچ‌وقت عمل نمی‌کنه و هر retry یه شارژ تازه‌ست. شناسه مال قصدِ callerـه، نه مال تلاش."
+    },
+    {
+      "en": "Unbounded retries at every layer: three innocent-looking 'retry 3 times' policies stack into 27 downstream attempts, and without jitter they arrive in lockstep. Bound attempts globally with a budget, not just locally with a count.",
+      "fa": "retry بی‌کران در هر لایه: سه سیاست معصوم «۳ بار retry» روی هم می‌نشینن و ۲۷ تلاش downstream می‌شه — و بدون jitter هم‌قدم می‌رسن. تلاش‌ها رو سرتاسری با بودجه کران کن، نه فقط محلی با شمارش."
+    }
+  ],
+  "number": 1,
+  "slug": "timeout-simulator",
+  "sources": [
+    "idempotency",
+    "retry"
+  ],
+  "steps": [
+    {
+      "en": "First, name the unknown: a timeout fits three histories — the request got lost (nothing applied), the server died (maybe applied), or the reply got lost (applied, but unconfirmed). Nothing on the client side tells them apart, so the design has to work under all three.",
+      "fa": "اول ناشناخته رو نام ببر: timeout با سه history می‌خونه — درخواست گم شده (هیچی اعمال نشده)، سرور مرده (شاید اعمال شده) و پاسخ گم شده (اعمال شده، ولی تأییدش نشده). سمت کلاینت هیچ مدرکی این سه تا رو از هم جدا نمی‌کنه، پس طراحی باید زیر هر سه جواب بده.",
+      "t_en": "Timeout is not 'not executed'",
+      "t_fa": "timeout یعنی «اجرا نشد» نیست"
+    },
+    {
+      "en": "Give every intent an ID and the server one memory: the client mints a UUID per intent and keeps it across retries; the server inserts-or-looks-up (ID, payload hash, result) atomically and returns the stored result on a repeat.",
+      "fa": "به هر قصد یه شناسه بده، به سرور هم یه حافظه: کلاینت برای هر قصد یه UUID می‌سازه و در retryها نگهش می‌داره؛ سرور (شناسه، hashpayload و نتیجه) رو اتمیک درج-یا-lookup می‌کنه و روی تکرار همون نتیجهٔ ذخیره‌شده رو برمی‌گردونه.",
+      "t_en": "Same ID, same stored result",
+      "t_fa": "همان شناسه، همان نتیجهٔ ذخیره‌شده"
+    },
+    {
+      "en": "Tie the ID to the payload and keep it past the retry window: the same ID with a different payload gets rejected (a client bug, caught loud, which is exactly what you want), and a lookup after retention expiry fails loud instead of applying blind.",
+      "fa": "شناسه رو به payload گره بزن و بیشتر از پنجرهٔ retry نگهش دار: همون شناسه با payload متفاوت رد می‌شه (باگ کلاینت، و چون بلند گرفته می‌شه همون بهتره) و lookupهای بعد از انقضای نگهداری به‌جای اعمال کور، شکست صریح می‌خورن.",
+      "t_en": "Bind payload, retain results",
+      "t_fa": "گره payload، نگهداری نتایج"
+    },
+    {
+      "en": "Bound the storm, not just the single attempt: per-attempt deadlines cut the tail, backoff plus jitter spreads the herd, and a shared retry budget sheds load. In the teaching math, 3 layers × 3 attempts peaks at 27 downstream tries. No magic here, just arithmetic.",
+      "fa": "طوفان رو کران کن، نه فقط تک‌تلاش رو: deadline هر تلاش دم رو می‌بره، backoff به‌علاوهٔ jitter گله رو پخش می‌کنه و بودجهٔ مشترک retry بار رو shed می‌کنه — توی حساب آموزشی ۳ لایه × ۳ تلاش یعنی اوج ۲۷ تلاش downstream. جادو نیست، حسابه.",
+      "t_en": "A budget, not just a count",
+      "t_fa": "بودجه، نه فقط شمارش"
+    }
+  ],
+  "tests_en": "Invariants: distinct IDs apply once each (effect count equals distinct-ID count); the same ID with the same payload retried N times still yields one effect; the same ID with a new payload is rejected, never applied. Metrics: retry rate per dependency, budget-exhaustion events, the age of the oldest unexpired result, and the tail latency of attempts — alert when the budget drains faster than the teaching drain rate.",
+  "tests_fa": "ناورداها: شناسه‌های متمایز، هرکدام دقیقاً یک‌بار اعمال می‌شن (تعداد اثر = تعداد شناسهٔ متمایز)؛ همون شناسه با همون payload، بعد از N تکرار، هنوز یه اثر داره؛ همون شناسه با payload تازه رد می‌شه، هرگز اعمال نمی‌شه. معیارها: نرخ retry هر وابستگی، رویدادهای خالی شدن بودجه، سنِ قدیمی‌ترین نتیجهٔ منقضی‌نشده و دم تأخیر تلاش‌ها — وقتی بودجه سریع‌تر از نرخ آموزشی خالی شد، هشدار بده.",
+  "worked_en": "<p>Teaching math: 3 layers, up to 3 attempts each, so the worst downstream fan-out is 3 x 3 x 3 = 27 attempts for one caller try. A shared retry budget of a teaching 10% of traffic means the 28th concurrent retry waits or fails loud instead of joining the stampede. Backoff with jitter spreads the survivors: without it all 27 arrive in lockstep; with it they spread across the backoff window and the downstream catches its breath between waves. Worst case is 27, and the budget pins it right there.</p>",
+  "worked_fa": "<p>حساب آموزشی: ۳ لایه، هرکدام تا ۳ تلاش. پس بدترین fan-out به downstream برای یه تلاشِ caller می‌شه ۳×۳×۳ = ۲۷ تلاش. بودجهٔ مشترک retry به اندازهٔ آموزشی ۱۰٪ ترافیک یعنی ۲۸مین retry هم‌زمان به‌جای پیوستن به رمّه، صبر می‌کنن یا بلند شکست می‌خورن. backoff با jitter بازمانده‌ها رو پخش می‌کنه: بدون اون هر ۲۷تایی هم‌قدم می‌رسن؛ با اون توی پنجرهٔ backoff پخش می‌شن و downstream میان موج‌ها نفس می‌کشه. یعنی بدترین‌حالت ۲۷ تاست و بودجه در همین سقف نگهش می‌داره.</p>",
+  "reasoning_fa": "<p>چرا این مدل به این تمرین می‌خورد: timeout فقط می‌گوید «جواب نرسید»، نه این‌که «اجرا نشد» — پس retry همان intent باید همان ID قبلی را حمل کند. سه لایه با سه attempt می‌توانند ۳×۳×۳=۲۷ فراخوان پایین‌دست بسازند، چون هر تلاش لایهٔ بالا دوباره همهٔ تلاش‌های پایین را روشن می‌کند. deadline مشترک، retry budget و jitter همین بار را محدود می‌کنند. واحدها: تعداد تلاش و تعداد فراخوان پایین‌دست، نه «موفقیت»؛ عددهای این حل آموزشی‌اند و باید با اندازه‌گیری خودت جایگزین شوند. اگر فرض‌ها عوض شوند: با بیشتر شدن لایه‌ها سقف از ۲۷ هم بالاتر می‌رود، و اگر downstream کندتر شود، اول این بودجه و دم را می‌شکنند، نه منطق dedup.</p>",
+  "reasoning_en": "<p>Why this model fits: a timeout only says 'no reply arrived', not 'it never ran' — so the retry of the same intent has to carry the same ID. Three layers with three attempts can produce 3×3×3=27 downstream calls, because every upper attempt re-arms all the attempts below it. Shared deadlines, retry budgets and jitter are what bound that load. Units: attempts and downstream calls, not 'successes'; every number here is a teaching input and must be replaced by your own measurements. And when the assumptions move: more layers push the ceiling past 27, and a slower downstream breaks the budget and the tail first, not the dedup logic.</p>"
+}

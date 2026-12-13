@@ -1,0 +1,54 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 assets/build_site.py",
+  "outputDirectory": "public",
+  "framework": null,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/ch1-tradeoffs/full.html",
+      "destination": "/ch1-tradeoffs/",
+      "permanent": true
+    },
+    {
+      "source": "/ch1-tradeoffs/redesign.html",
+      "destination": "/ch1-tradeoffs/",
+      "permanent": true
+    },
+    {
+      "source": "/star",
+      "destination": "https://github.com/Hurdadd/ddia-study-lab",
+      "permanent": false
+    },
+    {
+      "source": "/stargazers",
+      "destination": "https://github.com/Hurdadd/ddia-study-lab?tab=stargazers",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "own-the-stack.vercel.app"
+        }
+      ],
+      "destination": "https://ddia-study-lab.vercel.app/$1",
+      "permanent": true
+    }
+  ]
+}

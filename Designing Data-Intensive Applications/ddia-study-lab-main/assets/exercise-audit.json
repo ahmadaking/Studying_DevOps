@@ -1,0 +1,1870 @@
+{
+  "reviewed_on": "2026-10-14",
+  "scope": "Backend / Distributed Systems · Senior / Staff",
+  "exercises": [
+    {
+      "chapter": 1,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 35,
+      "lab": "۳۰–۶۰ دقیقه",
+      "reason": "دعوای اصلی اینجاست: مرجع داده کجاست، مشتق‌ها چطور می‌خونن و اگه انتشار بترکه چی می‌شه — فقط اسم بردن اجزا درد رو دوا نمی‌کنه.",
+      "prompt": "فرض کن یه فروشگاه داری که سفارش ثبت می‌کنه و کش، جست‌وجو، گزارش و پیشنهاد محصول هم داره. اول بگو مرجع هر واقعیت کجاست و کدوم نما مشتقه. بعد حساب کن: اگه سفارش commit بشه ولی انتشار رویداد بترکه چی می‌شه؟ قرارداد تازگی هر نما، مسیر بازسازیش و خرج حداقل معماری رو هم بگو.",
+      "signals": [
+        "می‌گه مرجع هر واقعیت کجاست و کدوم نما مشتقه",
+        "dual write و outbox/CDC و idempotency رو با هم مقایسه می‌کنه",
+        "برای تازگی و بازسازی یه معیار قابل اندازه‌گیری می‌ده"
+      ],
+      "followup": "حالا مشتری سفارش رو ثبت می‌کنه ولی توی جست‌وجو نمی‌بینتش — حال کاربر رو چطور خوب نگه می‌داری؟",
+      "sources": [
+        "amazon",
+        "outbox"
+      ],
+      "reason_en": "Here's the thing: the real fight is authority versus derived views and surviving a failed publication — just naming components won't cut it.",
+      "prompt_en": "Picture this: you've got a shop that takes orders, plus cache, search, reporting, and recommendations. Say which store is the authority for each fact and which views are derived. Then tell me: what happens when the order commits but publishing the event blows up? Spell out each view's freshness contract, how you'd rebuild it, and the cheapest architecture that still works.",
+      "signals_en": [
+        "Names the authority for each fact",
+        "Compares dual write with outbox/CDC and idempotency",
+        "Gives measurable freshness and rebuild criteria"
+      ],
+      "lab_fa": "<p>حالا اینا رو داری: پایگاه داده سفارش‌ها، کش وضعیت سفارش، ایندکس جست‌وجوی سفارش‌ها، گزارش ماهانه فروش، مدل پیشنهاد محصول. برای هرکدوم بگو <span class=\"ltr\">system of record</span>ـه یا <span class=\"ltr\">derived</span> و چرا. بعد حساب کن: با یه سفارش تازه، کدوم سیستم‌ها باید به‌روز بشن و خبرش با چه مکانیزمی پخش می‌شه؟</p>",
+      "lab_en": "<p>Here's your lineup: the orders database, the order-status cache, the order search index, the monthly sales report, and the recommendation model. For each, say <span class=\"ltr\">system of record</span> or <span class=\"ltr\">derived</span> — and why. Then tell me: when a fresh order lands, which systems must update, and how does the news travel?</p>",
+      "title_fa": "تمرین ۱ — معماری یک فروشگاه آنلاین",
+      "title_en": "Exercise 1 — an online shop’s architecture",
+      "folder": "ch1-tradeoffs",
+      "hue": "peach",
+      "followup_en": "Your customer places an order but can't find it in search yet — how do you keep them happy?",
+      "lab_en_duration": "30–60 minutes"
+    },
+    {
+      "chapter": 1,
+      "number": 2,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۳۰–۶۰ دقیقه",
+      "reason": "اول باید با عدد ثابت کنی توزیع لازم داری یا نه — شمارش سفارش روزانه به‌تنهایی دلیل sharding نیست.",
+      "prompt": "تصور کن روزانه دو میلیون سفارش داری با اوج ده‌برابری، گزارش فروش و قانونی که داده باید توی یه کشور بمونه. اول اندازهٔ رکورد، read/write ratio، SLO و رشد رو روشن کن. بعد سه طرح تک‌گره، primary+replica و sharding رو با عدد و رقم ظرفیت مقایسه کن؛ بکاپ، failover و جای داده رو هم حساب کن.",
+      "signals": [
+        "میانگین رو با peak قاطی نمی‌کنه",
+        "residency رو با اجبار sharding یکی نمی‌دونه",
+        "threshold مهاجرت و خرج عملیات رو می‌گه"
+      ],
+      "followup": "اگه حجم پنج برابر بشه و بودجه نصف — اول کدوم تیکه رو دست می‌زنی؟",
+      "sources": [
+        "amazon",
+        "atlassian"
+      ],
+      "reason_en": "Honestly, you've got to earn distribution with numbers — a daily order count alone doesn't justify sharding.",
+      "prompt_en": "Think of it: 2M orders a day, 10x peaks, sales analytics, and a law keeping data inside one country. First pin down record size, read/write ratio, SLOs, and growth. Then compare single-node, primary/replica, and sharded designs with real capacity numbers — and cover backup, failover, and where the data lives.",
+      "signals_en": [
+        "Keeps average apart from peak",
+        "Keeps residency apart from forced sharding",
+        "Names migration thresholds and operating cost"
+      ],
+      "lab_fa": "<p>تصور کن روزانه ۲ میلیون سفارش داری، تیم فروش گزارش تحلیلی می‌خواد و قانون می‌گه داده کاربرا باید داخل کشور بمونه. برای هر سه بگو دقیقاً کی از «تک‌ماشین» به «توزیع‌شده» می‌رسی، دلیلت چیه و کم‌خرج‌ترین معماری که کارت رو راه می‌ندازه چه شکلیه.</p>",
+      "lab_en": "<p>Think of it: 2M orders/day, analytical reports for the sales team, and a law keeping user data inside the country. For each, say exactly when you'd move from “single-node” to “distributed”, why, and what the cheapest architecture that does the job looks like.</p>",
+      "title_fa": "تمرین ۲ — تصمیم توزیع",
+      "title_en": "Exercise 2 — the distribution decision",
+      "folder": "ch1-tradeoffs",
+      "hue": "peach",
+      "followup_en": "Data grows 5x and your budget gets cut in half — which piece do you touch first?",
+      "lab_en_duration": "30–60 minutes"
+    },
+    {
+      "chapter": 1,
+      "number": 3,
+      "level": "staff",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 35,
+      "lab": "۱–۲ ساعت",
+      "reason": "پاک کردن داده توی سیستم لاگ‌محور درد واقعی پلتفرم و حریم خصوصیه — ولی از هیچ‌کس انتظار نمی‌ره متن قانون رو حفظ باشه.",
+      "prompt": "داستان از این قراره: یه کاربر می‌گه داده‌م رو پاک کن. رد درخواست رو از مرجع تا کش، ایندکس، لاگ، بکاپ و مجموعهٔ آموزش دنبال کن. جداسازی PII، retention، بازنویسی سگمنت و حذف کلید رمز رو مقایسه کن؛ بگو چی نباید با restore دوباره زنده بشه و کدوم تصمیم تفسیر حقوقی می‌خواد.",
+      "signals": [
+        "همهٔ کپی‌ها رو تا restore پوشش می‌ده",
+        "محدودیت crypto-shredding و لینک‌پذیری رو می‌دونه",
+        "تأیید حذف رو با مدرک و SLA داخلی طراحی می‌کنه"
+      ],
+      "followup": "حالا یه مصرف‌کنندهٔ قدیمی دقیقاً موقع حذف آفلاین باشه — چه تضمینی می‌دی؟",
+      "sources": [
+        "privacy",
+        "atlassian"
+      ],
+      "reason_en": "Rule of thumb: deletion in log-based systems is a real platform and privacy pain — but nobody expects you to recite the law by heart.",
+      "prompt_en": "Here's the thing: a user asks you to delete their data. Trace that request from the record through the cache, index, log, backup, and training data. Compare PII separation, retention, segment rewriting, and key deletion — then say what must never come back to life on restore, and which call needs a lawyer.",
+      "signals_en": [
+        "Covers every copy through restore",
+        "Knows key-deletion limits and re-linkability",
+        "Designs deletion proof with an internal SLA"
+      ],
+      "lab_fa": "<p>فرض کن سیستمت روی <span class=\"ltr\">append-only event log</span> ساخته شده و کاربر می‌گه داده‌م رو پاک کن. چه راه‌های مهندسی داری؟ هر راه رو با تریدآفش بگو.</p>",
+      "lab_en": "<p>Picture this: your system is built on an <span class=\"ltr\">append-only event log</span> and a user asks for deletion. What engineering moves do you have? Give each option with its trade-off.</p>",
+      "title_fa": "تمرین ۳ — چالش GDPR",
+      "title_en": "Exercise 3 — the GDPR challenge",
+      "folder": "ch1-tradeoffs",
+      "hue": "peach",
+      "followup_en": "Now an old consumer is offline for the whole deletion — what guarantee can you still give?",
+      "lab_en_duration": "1–2 hours"
+    },
+    {
+      "chapter": 2,
+      "number": 1,
+      "level": "foundation",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 25,
+      "lab": "۳۰–۶۰ دقیقه",
+      "reason": "حفظ کن: روز آموزشی ۸۶۴۰۰ ثانیه‌ست با ضریب اوج ۱۰؛ هر سفارش سه پیام اعلان می‌سازه. کش یه سطر خلاصهٔ سفارش با کلید order_id توی k مقصد منطقی نگه می‌داره — و k هیچ ربطی به اون سه سرویس نداره.",
+      "prompt": "قضیه اینه که روزانه دو میلیون سفارش داری با اوج ده‌برابری. اول RPS میانگین و اوج رو حساب کن (یادت باشه روز آموزشی ۸۶۴۰۰ ثانیه‌ست) و بگو سه پیام داخلی به‌ازای هر سفارش چقدر بار می‌سازه. بعد یه view مشخص تعریف کن که هر سفارش توی k مقصدش نوشته می‌شه؛ write amplification، نرخ خواندن، اندازهٔ payload، تازگی و lag رو مقایسه کن و بگو materialization می‌ارزه یا نه.",
+      "signals": [
+        "۲۳٫۱۵ و ۲۳۱٫۵ سفارش در ثانیه رو درست حساب می‌کنه",
+        "سه پیام اعلان رو با k نوشتن کش قاطی نمی‌کنه",
+        "فرض‌هاش و نقطهٔ سربه‌سر رو شفاف می‌گه"
+      ],
+      "followup": "حالا یه مشتری گنده k رو صد برابر کنه — tail latency چی می‌شه؟",
+      "sources": [
+        "amazon",
+        "slo"
+      ],
+      "reason_en": "A teaching day has 86400 seconds and the peak factor is 10; each order emits three notifications. The cache holds one order-summary row keyed by order_id in k logical destinations — and k has nothing to do with those three services.",
+      "prompt_en": "Here's the thing: you've got 2M orders a day with 10x peaks. First work out average and peak orders/s (teaching day = 86400s) plus the load from three internal notifications per order. Then define one concrete view written to k destinations per order; compare extra writes, read savings, payload size, freshness, and lag — and decide whether materialization pays off.",
+      "signals_en": [
+        "Gets the average/peak math right",
+        "Keeps notification fan-out apart from view writes",
+        "States assumptions and the break-even point"
+      ],
+      "lab_fa": "<p>حالا با این عددها: روزانه ۲ میلیون سفارش داری و سه اعلان به سرویس‌های موجودی، ریسک و اطلاع‌رسانی می‌فرستی. با فرض آموزشی اوج ده‌برابری، سفارش بر ثانیه و پیام بر ثانیه رو جدا حساب کن. برای کش، یه سطر خلاصهٔ سفارش توی k مقصد منطقی تعریف کن؛ اول k=1 بعد k=5 رو بسنج. هر تغییر سفارش توی هر مقصد یه upsert داره؛ تکثیر فیزیکی ذخیره‌ساز رو جدا بشمار. نرخ خواندن Q، خرج خواندن مرجع C_db، خرج خواندن کش C_cache و خرج نگهداری هر نوشتن C_w رو با واحد سازگار تعریف کن. شرط Q×(C_db−C_cache) > λ_order×k×C_w رو از مقایسهٔ خرج ذخیره‌شدهٔ خواندن با خرج اضافهٔ نوشتن دربیار؛ اندازهٔ payload، ترافیک و lag مجاز رو هم بسنج. آخرش بگو چرا سه اعلان لزوماً سه نوشتن کش نیست.</p>",
+      "lab_en": "<p>Say you've got 2M orders/day, three internal notifications per order, and a teaching peak factor of ten. Work out orders/s and messages/s separately. Define a cache holding one order-summary row in k logical destinations; compare k=1 against k=5, with one upsert per destination per order change. Count physical storage replication separately. Define read rate Q, source-read cost C_db, cache-read cost C_cache, and per-write maintenance cost C_w in compatible units. Derive Q×(C_db−C_cache) > λ_order×k×C_w by weighing saved read cost against added write cost. Cover payload, bandwidth, and allowed lag — and explain why three notifications don't mean three cache writes.</p>",
+      "title_fa": "تمرین ۱ — محاسبهٔ بار",
+      "title_en": "Exercise 1 — load math",
+      "folder": "ch2-nonfunctional",
+      "hue": "butter",
+      "followup_en": "Now one giant customer pushes k up 100x — what happens to your tail latency?",
+      "lab_en_duration": "30–60 minutes",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "حفظ کن: روز آموزشی ۸۶۴۰۰ ثانیه‌ست با ضریب اوج ۱۰؛ هر سفارش سه پیام اعلان می‌سازه. کش یه سطر خلاصهٔ سفارش با کلید order_id توی k مقصد منطقی نگه می‌داره — و k هیچ ربطی به اون سه سرویس نداره.",
+        "en": "A teaching day has 86400 seconds and the peak factor is 10; each order emits three notifications. The cache holds one order-summary row keyed by order_id in k logical destinations — and k has nothing to do with those three services."
+      }
+    },
+    {
+      "chapter": 2,
+      "number": 2,
+      "level": "senior",
+      "priority": "core",
+      "decision": "keep",
+      "minutes": 30,
+      "lab": "۳۰–۶۰ دقیقه",
+      "reason": "SLO، حال کاربر و پیامد خرابی از به‌دردبخورترین تیکه‌های این مجموعه‌ست — داشبوردی که به اقدام وصل نشه فقط دکوره.",
+      "prompt": "یه ترفند مصاحبه‌ای: برای استعلام وضعیت سفارش SLI و SLO با بازهٔ اندازه‌گیری، latency percentile و availability تعریف کن. مرز success و timeout و خطای وابستگی رو روشن کن؛ error budget و هشدار burn rate رو طراحی کن و SLO داخلی رو از تعهد قراردادی SLA جدا کن.",
+      "signals": [
+        "صورت و مخرج SLI رو شفاف می‌گه",
+        "percentile و availability رو دو معیار جدا می‌دونه",
+        "هشدار و rollback و تصمیم انتشار رو به budget وصل می‌کنه"
+      ],
+      "followup": "میانگین عالیه ولی p99 خرابه — اول سراغ کدوم گروه کاربرا می‌ری؟",
+      "sources": [
+        "slo",
+        "atlassian"
+      ],
+      "reason_en": "Honestly, SLOs, user pain, and outage fallout are the most useful bits here — a dashboard that doesn't drive action is just decoration.",
+      "prompt_en": "Rule of thumb: for order-status lookups, define SLIs and SLOs with measurement windows, latency percentiles, and availability. Draw the line between success, timeout, and dependency errors; design the error budget and burn-rate alerts — and keep your internal SLO separate from the contractual SLA.",
+      "signals_en": [
+        "States the SLI numerator and denominator",
+        "Treats latency and availability as separate bets",
+        "Ties alerts, rollback, and launch calls to the budget"
+      ],
+      "lab_fa": "<p>یه ترفند مصاحبه‌ای: برای سرویس «استعلام وضعیت سفارش» یه SLO بنویس با percentile و دسترس‌پذیری؛ بعد بگو اگه SLO بترکه، SLA برای مشتری چه پیامدی داره و توی داشبورد مانیتورینگ چی باید دیده بشه.</p>",
+      "lab_en": "<p>Rule of thumb: write an SLO with percentiles and availability for an “order status” service; then say what the SLA owes the customer if the SLO breaks, and what your monitoring dashboard must show.</p>",
+      "title_fa": "تمرین ۲ — نوشتن SLO و SLA",
+      "title_en": "Exercise 2 — writing SLO and SLA",
+      "folder": "ch2-nonfunctional",
+      "hue": "butter",
+      "followup_en": "Your average looks great but p99 is on fire — which user groups do you dig into first?",
+      "lab_en_duration": "30–60 minutes"
+    },
+    {
+      "chapter": 2,
+      "number": 3,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "داشتن دو تا ماشین به‌تنهایی SPOFهای کنترل، state و شبکه رو پاک نمی‌کنه — multi-AZ و rolling upgrade واقعی شرطه.",
+      "prompt": "نوبتی هم باشه نوبت تحمل خرابیه: یه API ثبت سفارش با پایگاه داده و صف طراحی کن که نبود یه ماشین یا یه AZ رو حس نکنه. failure domain، quorum، fencing، session state، health check، ظرفیت AZ باقی‌مونده و RPO/RTO رو روشن کن؛ انتشار سازگار و rollback بدون توقف رو هم توضیح بده.",
+      "signals": [
+        "SPOFهای data plane و control plane رو پیدا می‌کنه",
+        "HA رو با backup و disaster recovery قاطی نمی‌کنه",
+        "برای ظرفیت و schema rollout شرط قابل آزمون می‌ده"
+      ],
+      "followup": "حالا موقع rolling upgrade نسخهٔ قدیم و جدید کنار هم بالا هستن — تغییر schema رو چطور منتشر می‌کنی؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Here's the thing: two machines alone don't kill your control, state, or network SPOFs — you need real multi-AZ thinking and rolling upgrades.",
+      "prompt_en": "Picture this: one machine — or a whole AZ — just died, and nobody notices. Design an order API with its database and queue that pulls that off. Spell out failure domains, quorum, fencing, session state, health checks, leftover-AZ capacity, and RPO/RTO — plus compatible rolling upgrades and downtime-free rollback.",
+      "signals_en": [
+        "Spots data- and control-plane failure domains",
+        "Keeps HA apart from backup and DR",
+        "Gives testable gates for capacity and rollouts"
+      ],
+      "lab_fa": "<p>نوبتی هم باشه نوبت حذف SPOFـه: معماری یه سرویس نمونه رو بردار، SPOFهاش رو فهرست کن و طرحی بده که با از دست رفتن یه ماشین یا یه AZ سرویس نترکه و نسخهٔ جدید هم بدون downtime بیاد بالا (rolling upgrade). هر تصمیم رو با تریدآفش بنویس.</p>",
+      "lab_en": "<p>Picture this: grab a sample service, list its SPOFs, and sketch a design where losing one machine or one AZ doesn't kill it, and new versions ship with zero downtime (rolling upgrades). Write each decision with its trade-off.</p>",
+      "title_fa": "تمرین ۳ — حذف SPOF",
+      "title_en": "Exercise 3 — removing SPOFs",
+      "folder": "ch2-nonfunctional",
+      "hue": "butter",
+      "followup_en": "Old and new binaries are live side by side in a rolling upgrade — how do you ship the schema change?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 3,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۱–۲ ساعت",
+      "reason": "انتخاب مدل باید از query و constraint بیاد — جواب «SQL یا NoSQL» بدون workload فقط حرفه.",
+      "prompt": "فرض کن کاتالوگ محصول داری با برند، چند دسته‌بندی برای هر محصول و نظر کاربرا. مدل رابطه‌ای و سندی رو کنار هم طراحی کن؛ سه query پرتکرار، pagination، رشد نظرات، uniqueness و تغییر برند رو روشن کن. schema و index رو بکش و انتخابت رو با بار توجیه کن.",
+      "signals": [
+        "cardinality و FK و index رو روشن می‌گه",
+        "آرایهٔ بی‌انتهای نظرات رو توی سند تلمبار نمی‌کنه",
+        "انتخابش رو با query و consistency توجیه می‌کنه"
+      ],
+      "followup": "اگه محصول توی چند دسته باشه و نظرا میلیونی بشن — مدلت چطور عوض می‌شه؟",
+      "sources": [
+        "amazon",
+        "atlassian"
+      ],
+      "reason_en": "Here's the thing: the model should follow your queries and constraints — a workload-free “SQL or NoSQL” answer is just noise.",
+      "prompt_en": "Picture this: a product catalog with brands, multiple categories per product, and user reviews. Design it both relational and document-style. Pin down your three hottest queries, pagination, review growth, uniqueness, and brand renames. Sketch the schema and indexes, then pick a side and defend it with the workload.",
+      "signals_en": [
+        "Spells out cardinality, keys, and indexes",
+        "Won't stuff an endless review array into one doc",
+        "Justifies the pick with queries and consistency"
+      ],
+      "lab_fa": "<p>فرض کن یه فروشگاه اینترنتی داری با محصول، دسته‌بندی، برند و نظر کاربرا. دو مدل بنویس: یکی رابطه‌ای (با جدول‌ها و کلیدهای لازم) و یکی سندی (JSON). برای هرکدوم بگو کدوم کوئری‌ها ساده‌ست، کدوما join یا کد اضافه می‌خوان و خودت کدوم رو برمی‌داری — چرا؟</p>",
+      "lab_en": "<p>Picture this: an online shop with products, categories, brands, and user reviews. Write two modellings: one relational (with tables and keys) and one document-based (JSON). For each, say which queries are easy, which need joins or extra code, and which you'd pick — and why?</p>",
+      "title_fa": "تمرین ۱ — مدل‌سازی کاتالوگ فروشگاه",
+      "title_en": "Exercise 1 — modelling a shop catalog",
+      "folder": "ch3-data-models",
+      "hue": "mint",
+      "followup_en": "Now a product lives in several categories and reviews go into the millions — how does your model change?",
+      "lab_en_duration": "1–2 hours"
+    },
+    {
+      "chapter": 3,
+      "number": 2,
+      "level": "foundation",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 20,
+      "lab": "۳۰–۶۰ دقیقه",
+      "reason": "بهترین بهونه‌ست برای فهمیدن normalization — ولی توی این لول باید تا propagation به‌روزرسانی و invalidation کش هم بری.",
+      "prompt": "حفظ کن: لوگوی یه برند روی صد هزار محصول دیده می‌شه. reference و embedding و read model مشتق رو مقایسه کن؛ خرج خواندن، fan-out تغییر، stale data و شکست وسط batch update رو بگو و انتخابت رو با حد تازگی قابل قبول توجیه کن.",
+      "signals": [
+        "کپی رو بدون مسیر update پیشنهاد نمی‌ده",
+        "خواندن سریع رو با خرج نوشتن تاخت می‌زنه",
+        "مرجع حقیقت و نسخهٔ logo رو می‌گه"
+      ],
+      "followup": "حالا به‌روزرسانی وسط محصولات بترکه — چی رو retry می‌کنی؟",
+      "sources": [
+        "atlassian",
+        "outbox"
+      ],
+      "reason_en": "Honestly, it's the perfect excuse to learn normalization — but at this level you've got to push through to update propagation and cache invalidation.",
+      "prompt_en": "Rule of thumb: one brand logo shows up on 100,000 products. Compare references, embedding, and a derived read model. Weigh read cost, update fan-out, stale reads, and dying halfway through a batch update — and justify your pick with an acceptable freshness bound.",
+      "signals_en": [
+        "Never proposes copies without an update path",
+        "Trades fast reads against write cost",
+        "Names the authority and the logo version"
+      ],
+      "lab_fa": "<p>حفظ کن: توی همون فروشگاه، لوگوی برند توی صفحهٔ محصول دیده می‌شه و اگه لوگو عوض بشه درد شروع می‌شه. دو طرح بده (کپی لوگو توی هر محصول، در برابر جدول برند با ارجاع) و هرکدوم رو با خرج خواندن/نوشتن و ریسک ناسازگاری بسنج.</p>",
+      "lab_en": "<p>Rule of thumb: in the same shop, the brand logo shows on every product page, so a logo change hurts. Sketch two designs (logo copied into each product vs a referenced brand table) and weigh each by read/write cost and inconsistency risk.</p>",
+      "title_fa": "تمرین ۲ — تصمیم نرمال‌سازی",
+      "title_en": "Exercise 2 — the normalization call",
+      "folder": "ch3-data-models",
+      "hue": "mint",
+      "followup_en": "The logo update dies halfway through the products — what do you retry?",
+      "lab_en_duration": "30–60 minutes"
+    },
+    {
+      "chapter": 3,
+      "number": 3,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۲–۴ ساعت",
+      "reason": "invariant رزرو از اسم قشنگ eventها مهم‌تره — نام‌گذاری به‌تنهایی کافی نیست و دعوای concurrency سر صندلیه.",
+      "prompt": "تصور کن رزرو سینما داری با event log و سه projection وضعیت صندلی، فروش و بلیت. دو درخواست هم‌زمان برای یه صندلی، انقضای hold، لغو و اصلاح رزرو رو توضیح بده؛ invariant رو توی write path اعمال کن و replay رو از ارسال دوبارهٔ بلیت جدا کن.",
+      "signals": [
+        "یه صندلی دو تا رزرو تأییدشده نمی‌گیره",
+        "command و event و compensating event رو جدا می‌دونه",
+        "projection و اثر بیرونی رو idempotent می‌کنه"
+      ],
+      "followup": "حالا SeatHeld دیر برسه و SeatReleased قبلاً پردازش شده باشه — چی کار می‌کنی؟",
+      "sources": [
+        "idempotency",
+        "amazon"
+      ],
+      "reason_en": "Reservation invariants beat pretty event names — naming alone won't save you when two buyers race for one seat.",
+      "prompt_en": "Think of it: cinema bookings on an event log, with seat, sales, and ticket projections. Handle two requests racing for one seat, hold expiry, cancellation, and fixing a booking. Enforce the invariant at the write boundary — and keep replay far away from re-sending tickets.",
+      "signals_en": [
+        "One seat never gets two confirmed bookings",
+        "Keeps commands apart from events and compensating events",
+        "Makes projections and side effects idempotent"
+      ],
+      "lab_fa": "<p>تصور کن سیستم رزرو صندلی سینما داری: فهرست رویدادها رو بنویس (نام‌ها به زمان گذشته)، سه projection تعریف کن (وضعیت صندلی‌ها، گزارش فروش، چاپ بلیت) و بگو اگه کاربری اشتباه رزرو کرد با یه رویداد تازه چطور اصلاحش می‌کنی. یه حالت هم پیدا کن که پردازش دوباره‌ش خطرناک باشه.</p>",
+      "lab_en": "<p>Think of it: a cinema seat-booking system. List the events (past-tense names), define three projections (seat status, sales report, ticket printing), and say how a mistaken booking gets fixed with a fresh event. Then find one case where replaying is dangerous.</p>",
+      "title_fa": "تمرین ۳ — event sourcing برای رزرو سینما",
+      "title_en": "Exercise 3 — event sourcing for cinema booking",
+      "folder": "ch3-data-models",
+      "hue": "mint",
+      "followup_en": "SeatHeld shows up late but SeatReleased is already processed — what do you do?",
+      "lab_en_duration": "2–4 hours"
+    },
+    {
+      "chapter": 4,
+      "number": 1,
+      "level": "senior",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 45,
+      "lab": "۶–۱۲ ساعت",
+      "reason": "LSM و WAL برای بچه‌های storage و platform حسابی به درد می‌خوره. ولی ساختن موتور کامل با benchmark یک میلیونی، کار چندساعته‌ست، نه سؤال وسط جلسه.",
+      "prompt": "فرض کن یه workload داری که نوشتنش حسابی زیاده. point read و range read هم داری. حالا بگو LSM و B-tree کدوم به کارت میاد و چرا. مسیر write رو بکش: WAL، memtable، SSTable، compaction و tombstone. حساب کن اگه crash دقیقاً بین flush و ثبت manifest بترکه چی می‌شه. آخرش بگو کی write amplification و read amplification و space amplification بالا می‌ره و خرجش رو کی می‌ده.",
+      "signals": [
+        "durability رو با index توی حافظه قاطی نمی‌کنی",
+        "تازه‌ترین نسخه و tombstone رو درست انتخاب می‌کنی",
+        "برای benchmark دادهٔ خام، fsync و cache رو مشخص می‌کنی"
+      ],
+      "followup": "اگه tombstone رو وسط compaction بندازی دور، کی رکورد قدیمی زنده برمی‌گرده؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Here's the thing — LSM and WAL really matter for storage and platform folks. But building a full engine plus a million-write benchmark is a multi-hour lab, not a normal live question.",
+      "prompt_en": "Picture this, friend — you've got a write-heavy workload with point reads and range reads. You'll compare LSM and B-tree and say which one fits and why. Sketch the write path: WAL, memtable, SSTable, compaction, and tombstone. Work out what happens if a crash hits between flush and the manifest record. Finish by saying when write, read, and space amplification blow up, and who pays that cost.",
+      "signals_en": [
+        "You keep durability separate from the in-memory index",
+        "You pick the newest version and tombstones correctly",
+        "You pin down raw data, fsync, and cache for the benchmark"
+      ],
+      "lab_fa": "<p>با همون دو تا تابع bash بخش ۱ شروع کن و قدم‌به‌قدم جلو برو. اول hash index توی حافظه بساز که بعد از restart خودش رو بازسازی کنه. بعد memtable بذار که با flush می‌ره توی یه فایل مرتب (یه <span class=\"ltr\">SSTable</span> ساده) و خوندن از جدید به قدیمه. بعد دو تا سگمنت رو merge کن: تازه‌ترین مقدار می‌مونه و حذف با tombstone. آخرش یه آزمایش بنویس: یک میلیون نوشتن تصادفی، بعد مجموع بایت‌های نوشته‌شده روی دیسک تقسیم‌بر دادهٔ خام یعنی write amplification، و مقایسهٔ زمان ۱۰ هزار خواندن نقطه‌ای در برابر یه range query.</p>",
+      "lab_en": "<p>Start from section 1's two bash functions and build step by step, friend. First an in-memory hash index that rebuilds itself after restart. Then a memtable that flushes into a sorted file (a simple SSTable) with newest-to-oldest reads. Then merge two segments: the newest value wins and deletes use tombstones. Finish with a test: a million random writes, total disk bytes over raw data as write amplification, and 10k point reads timed against one range query.</p>",
+      "title_fa": "تمرین ۱ — موتور کلید-مقدار log-structured",
+      "title_en": "Exercise 1 — a log-structured key-value engine",
+      "folder": "ch4-storage-retrieval",
+      "hue": "sky",
+      "followup_en": "When you drop a tombstone during compaction, when does an old value come back to life?",
+      "lab_en_duration": "6–12 hours"
+    },
+    {
+      "chapter": 4,
+      "number": 2,
+      "level": "senior",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "column pruning و partition pruning و star schema برای data engineering نون و آبن. ولی RLE دستی با دست، بیشتر درد آزمایشگاهیه تا سؤال مصاحبه.",
+      "prompt": "تصور کن گزارش فروش می‌خوای: مجموع فروش هر دسته‌بندی به تفکیک روز هفته. جدول fact فروش و dimensionهای محصول و تاریخ رو بچین. SQL، partition key، sort key و ستون‌هایی که خونده می‌شن رو مشخص کن. بعد حساب کن skew، cardinality، bitmap و عوض شدن دسته‌بندی محصول وسط تاریخ چه دردی درست می‌کنه.",
+      "signals": [
+        "pruning رو با کمتر خوندن ستون قاطی نمی‌کنی",
+        "تعریف تاریخی category رو روشن می‌کنی",
+        "compression رو با cardinality و order توجیه می‌کنی"
+      ],
+      "followup": "فروش پارسال رو با دسته‌بندی امروز گزارش می‌دی یا دسته‌بندی روز فروش؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Honestly, column pruning, partition pruning, and star schemas are bread and butter for data engineering. But hand-rolled RLE is more of a lab exercise than interview material.",
+      "prompt_en": "Think of it like this, friend — you need daily category sales broken down by weekday. You'll lay out the sales fact plus product and date dimensions. Give the SQL, the partition key, the sort key, and the exact columns you read. Then work out the pain from skew, cardinality, bitmaps, and a product changing category over time.",
+      "signals_en": [
+        "You separate column pruning from block pruning",
+        "You nail down what a historical category means",
+        "You justify compression with cardinality and order"
+      ],
+      "lab_fa": "<p>یه جدول fact فروش بساز (تاریخ، محصول، فروشگاه، تعداد، مبلغ) با دو جدول بعد تاریخ و محصول. برای کوئری «مجموع فروش هر دسته‌بندی به تفکیک روز هفته در سال گذشته» sort keyهای منطقی برای فایل‌های ستونی انتخاب کن، SQL رو بنویس و بگو دقیقاً کدوم ستون‌ها و کدوم بلوک‌ها خونده می‌شن. بعد ستون «دسته‌بندی محصول» با ۵ مقدار متمایز رو دستی با bitmap و run-length فشرده کن و فیلتر <span class=\"ltr\">WHERE category = A AND weekday = 2</span> رو با عملیات بیتی اجرا کن.</p>",
+      "lab_en": "<p>Design a sales fact table (date, product, store, quantity, amount) plus date and product dimension tables, friend. For \"last year's total sales per category by weekday\", pick sensible sort keys for the columnar files, write the SQL, and say exactly which columns and blocks get read. Then hand-encode the product-category column (5 distinct values) with bitmaps plus run-length compression, and run <span class=\"ltr\">WHERE category = A AND weekday = 2</span> with bitwise ops.</p>",
+      "title_fa": "تمرین ۲ — انباردادهٔ ستونی از صفر",
+      "title_en": "Exercise 2 — a columnar warehouse from scratch",
+      "folder": "ch4-storage-retrieval",
+      "hue": "sky",
+      "followup_en": "Should last year's sales use today's category or the category at the time of sale?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 4,
+      "number": 3,
+      "level": "senior",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "الگوی /appl./ دو trigram ثابت app و ppl داره. اشتراک postingها فقط نامزد می‌سازه و regex نتیجه رو تأیید می‌کنه. recall@k هم با exact top-k مقایسه می‌شه.",
+      "prompt": "قضیه اینه که قراره جست‌وجوی محصول بسازی: inverted index، فیلتر و vector index. برای red AND apples بگو اشتراک postings چطور کار می‌کنه. برای regex مثل /appl./ اول با trigram ثابت app و ppl فقط نامزد جمع کن، بعد خود regex رو روی نامزدها چک کن. توی IVF با nprobe=1، عدد recall@k رو نسبت به exact top-k و p95 latency بسنج. آخرش hybrid ranking و جداسازی tenant رو هم حساب کن.",
+      "signals": [
+        "فیلتر نامزد رو با match قطعی قاطی نمی‌کنی",
+        "ground truth دقیق ANN و recall@k رو درست تعریف می‌کنی",
+        "تازگی، ACL و خرج retrieval رو هم می‌بینی"
+      ],
+      "followup": "اگه regex هیچ trigram ثابتی نداشته باشه یا فیلتر خیلی محدود باشه، چه راه جایگزینی داری؟",
+      "sources": [
+        "atlassian",
+        "vector"
+      ],
+      "reason_en": "Here's the thing — the pattern /appl./ carries two fixed trigrams, app and ppl. Intersecting their postings only builds candidates, and the regex verifies them. And recall@k is measured against exact top-k.",
+      "prompt_en": "Here's the thing, friend — you're building product search with an inverted index, filters, and a vector index. For red AND apples, explain the postings intersection. For a regex like /appl./, first gather candidates from the fixed trigrams app and ppl, then verify each candidate with the regex itself. In IVF with nprobe=1, measure recall@k against exact top-k plus p95 latency. Then weigh hybrid ranking and tenant isolation too.",
+      "signals_en": [
+        "You don't confuse candidate filtering with verified matches",
+        "You define exact ground truth and recall@k correctly",
+        "You cover freshness, ACLs, and retrieval cost"
+      ],
+      "lab_fa": "<p>برای ۱۱ سند کوتاه یه inverted index بساز و red AND apples رو با اشتراک postingها جواب بده. trigram index رو هم از سه‌حرفی‌های همون متن بساز. برای regex سادهٔ /appl./ از app و ppl نامزد بگیر، بعد خود regex رو روی تک‌تک نامزدها اجرا کن. یه نامزد الکی مثل <span class=\"ltr\">app ... ppl</span> هم قاطی کن تا معلوم بشه چرا تأیید لازمه. بردارهای ۱۰۰۰بعدی و پنج خوشهٔ IVF فقط سناریوی فکریه؛ اگه نسخهٔ کوچیک‌تر ساختی برچسبش رو روشن بزن. exact top-k و نحوهٔ فاصله و tie-breaking رو ثابت نگه دار، بعد recall@k = <span class=\"ltr\">|ANN_k ∩ exact_k|/k</span> و p95 زمان کوئری رو برای چند nprobe بسنج. از ۱۱ سند نتیجهٔ production درنیار. محدودیت tenant رو هم قبل از retrieval اعمال کن.</p>",
+      "lab_en": "<p>Build an inverted index over 11 short documents and answer red AND apples by intersecting postings. Build the trigram index from three-letter substrings of the same text. For the plain regex /appl./, take candidates from app and ppl postings, then run the regex itself on every candidate. Add one false candidate like <span class=\"ltr\">app ... ppl</span> so the need for verification is obvious. 1000-D vectors in five IVF clusters are only a thought experiment — label any smaller synthetic demo clearly. Fix exact top-k, distance, and tie-breaking, then measure recall@k = <span class=\"ltr\">|ANN_k ∩ exact_k|/k</span> and p95 query time across several nprobe values. Don't draw production conclusions from 11 documents. Apply tenant restrictions before retrieval.</p>",
+      "title_fa": "تمرین ۳ — ایندکس جست‌وجو: از متن تا بردار",
+      "title_en": "Exercise 3 — a search index: from text to vectors",
+      "folder": "ch4-storage-retrieval",
+      "hue": "sky",
+      "followup_en": "What fallback do you have when a regex has no fixed trigram at all, or the filter is super selective?",
+      "lab_en_duration": "3–6 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "الگوی /appl./ دو trigram ثابت app و ppl داره. اشتراک postingها فقط نامزد می‌سازه و regex نتیجه رو تأیید می‌کنه. recall@k هم با exact top-k مقایسه می‌شه.",
+        "en": "Here's the thing — the pattern /appl./ carries two fixed trigrams, app and ppl. Intersecting their postings only builds candidates, and the regex verifies them. And recall@k is measured against exact top-k."
+      }
+    },
+    {
+      "chapter": 5,
+      "number": 1,
+      "level": "foundation",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 25,
+      "lab": "۱–۲ ساعت",
+      "reason": "فهمیدن wire format برای protocol و storage خوبه. ولی حفظ کردن عدد ۶۶ و ۳۳ بایت اولویت عمومی نداره. شرط حفظ unknown field باید دقیق باشه.",
+      "prompt": "داستان از این قراره که یه رکورد کوچیک داری و می‌خوای خرج JSON و MessagePack و Protobuf رو بفهمی. فرقشون توی schema و حجم و debugging رو بگو. یه tag رو دستی decode کن. بعد فیلد email رو اضافه کن و دو مسیر رو مقایسه کن: binary round-trip در برابر تبدیل به JSON، از نظر حفظ unknown field.",
+      "signals": [
+        "tag و varint رو می‌فهمی، عدد حفظ نمی‌کنی",
+        "runtime و نوع تبدیل رو مشخص می‌کنی",
+        "سازگاری wire رو با سازگاری API قاطی نمی‌کنی"
+      ],
+      "followup": "یه proxy قدیمی پیام رو field-by-field توی پیام جدید کپی می‌کنه. چه داده‌ای گم می‌شه؟",
+      "sources": [
+        "protobuf",
+        "atlassian"
+      ],
+      "reason_en": "Honestly, wire formats teach you a lot about protocols and storage. But memorizing 66 versus 33 bytes isn't the point. The unknown-field rule is what you must get exactly right.",
+      "prompt_en": "Honestly, friend, you've got one small record and you want to feel the cost of JSON versus MessagePack versus Protobuf. Explain how they differ in schema, size, and debugging. Decode one tag by hand. Then add an email field and compare two paths — a binary round-trip against a JSON conversion — in terms of keeping unknown fields.",
+      "signals_en": [
+        "You get tags and varints without memorizing totals",
+        "You name the runtime and the conversion type",
+        "You keep wire compatibility apart from API compatibility"
+      ],
+      "lab_fa": "<p>رکورد <code>{\"userName\": \"Martin\", \"favoriteNumber\": 1337, \"interests\": [\"daydreaming\", \"hacking\"]}</code> رو بردار. اول با قواعد MessagePack (بایت نوع + طول) و بعد با قواعد varint و tag پروتوباف بخش ۳.۴ دستی کدش کن و بایت‌ها رو بشمار؛ باید نزدیک ۶۶ و ۳۳ بایت بشی. بعد یه فیلد تازه (<code>email</code>) با tag شماره ۴ اضافه کن و نشون بده کد قدیمیت که tag شماره ۴ رو نمی‌شناسه چطور رکورد رو round-trip می‌کنه بدون اینکه داده‌ای بترکه.</p>",
+      "lab_en": "<p>Take the record <code>{\"userName\": \"Martin\", \"favoriteNumber\": 1337, \"interests\": [\"daydreaming\", \"hacking\"]}</code>, friend. First hand-encode it with MessagePack rules (type plus length bytes), then with protobuf varint and tag rules from section 3.4, and count the bytes — you should land near 66 and 33. Then add a fresh <code>email</code> field with tag 4 and show how your old code, which doesn't know tag 4, still round-trips the record without losing anything.</p>",
+      "title_fa": "تمرین ۱ — بایت‌ها را دستی بشمار",
+      "title_en": "Exercise 1 — count the bytes by hand",
+      "folder": "ch5-encoding-evolution",
+      "hue": "lilac",
+      "followup_en": "An old proxy copies a message field-by-field into a fresh one. What data quietly disappears?",
+      "lab_en_duration": "1–2 hours"
+    },
+    {
+      "chapter": 5,
+      "number": 2,
+      "level": "senior",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 40,
+      "lab": "۲–۴ ساعت",
+      "reason": "جهت writer→reader و فرمت binary و JSON و tag و default و alias همه باید صریح باشن. parse شدن با حفظ همهٔ مقدارها یکی نیست.",
+      "prompt": "حالا می‌ری سراغ Avro و Protobuf زیر فشار. افزودن فیلد و rename و تغییر cardinality رو چک کن. جهت writer→reader رو دقیق بگو، فرمت binary و JSON رو مشخص کن، و نقش tag و default و alias رو روشن کن. تغییر scalar-to-array رو با فیلد جدید و دورهٔ dual compatibility منتشر کن. آخرش compatibility test و rollback هم بذار.",
+      "signals": [
+        "روشن می‌کنی backward یعنی reader جدید با writer قدیم",
+        "rename توی Avro رو دوطرفهٔ خودکار فرض نمی‌کنی",
+        "packed بودن numeric و repeated رشته‌ای lossy رو می‌بینی"
+      ],
+      "followup": "consumerهای قدیمی ماه‌ها عقبن. کی tag یا فیلد قدیمی رو حذف می‌کنی؟",
+      "sources": [
+        "protobuf",
+        "avro"
+      ],
+      "reason_en": "Rule of thumb — name the writer→reader direction, the binary/JSON format, tags, defaults, and aliases. Parsing successfully is not the same as preserving every value.",
+      "prompt_en": "Rule of thumb, friend: always name the direction first. Compare Avro and Protobuf on field addition, renames, and cardinality changes. State the writer→reader direction, the binary versus JSON format, and the exact role of tags, defaults, and aliases. Ship a scalar-to-array change with a new field plus a dual-compatibility window, with compatibility tests and a rollback plan.",
+      "signals_en": [
+        "You spell out that backward means new reader with old writer",
+        "You don't treat an Avro rename as automatically two-way",
+        "You catch packed numerics and lossy repeated strings"
+      ],
+      "lab_fa": "<p>برای پروفایل کاربر schemaهای Avro و Protobuf بنویس با نسخهٔ runtime مشخص. افزودن فیلد و rename و singular→repeated رو در هر دو جهت <span class=\"ltr\">old writer→new reader</span> و <span class=\"ltr\">new writer→old reader</span> آزمایش کن. توی Avro مقدار default سمت reader و جهت alias رو صریح بنویس؛ nullable بودن به‌تنهایی default نمی‌سازه. توی Protobuf tag رو ثابت نگه دار و فرق binary با JSON رو بسنج: حفظ unknown field در binary round-trip در برابر حذفش در JSON یا کپی field-by-field. برای cardinality نوع scalar و message و packed بودن رو مشخص کن و فقط به parse موفق بسنده نکن — باید همهٔ مقدارها چک بشن. مسیر امن رو با فیلد و tag تازه و دورهٔ dual-read و dual-write و آزمون rollback طراحی کن؛ معیار قبولی «حفظ معنا»ست.</p>",
+      "lab_en": "<p>Write Avro and Protobuf user-profile schemas with named runtime versions. Test field addition, rename, and singular→repeated in both <span class=\"ltr\">old-writer→new-reader</span> and <span class=\"ltr\">new-writer→old-reader</span> directions. In Avro, state the reader default and the alias direction explicitly — nullable alone gives you no default. In Protobuf, keep tags fixed and compare binary with JSON: unknown-field preservation in a binary round-trip versus dropping it in JSON or field-by-field copies. For cardinality, pin down the scalar/message type and packed encoding, and don't stop at successful parsing — verify every value. Design the safe path with a new field and new tag, a dual-read/dual-write window, and rollback tests. Semantic preservation is the acceptance bar.</p>",
+      "title_fa": "تمرین ۲ — تکاملِ schema زیرِ فشار",
+      "title_en": "Exercise 2 — schema evolution under pressure",
+      "folder": "ch5-encoding-evolution",
+      "hue": "lilac",
+      "followup_en": "Old consumers are months behind. When do you finally delete the old field or tag?",
+      "lab_en_duration": "2–4 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "جهت writer→reader و فرمت binary و JSON و tag و default و alias همه باید صریح باشن. parse شدن با حفظ همهٔ مقدارها یکی نیست.",
+        "en": "Rule of thumb — name the writer→reader direction, the binary/JSON format, tags, defaults, and aliases. Parsing successfully is not the same as preserving every value."
+      }
+    },
+    {
+      "chapter": 5,
+      "number": 3,
+      "level": "staff",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "durable workflow و replay و side effect برای backend جدی حسابی ارزش داره. به شرطی که تصمیم قطعی و نسخه‌بندی invocationها روشن باشه.",
+      "prompt": "نوبتی هم باشه نوبت workflow واقعیه: موجودی و پرداخت و ارسال. طوری طراحیش کن که crash و retry نترکونتش. شناسهٔ هر گام و log پایدار و نتیجهٔ ذخیره‌شده و compensation رو مشخص کن. تغییر ترتیب گام‌ها و branching و schema رو برای invocationهای در جریان نسخه‌بندی کن و خرج recovery رو هم بگو.",
+      "signals": [
+        "شناسه بین retryها ثابت می‌مونه",
+        "پرداخت و ارسال بیرونی با قرارداد idempotency پوشش داده می‌شن",
+        "کد جدید replay تاریخچهٔ قدیم رو نمی‌شکنه"
+      ],
+      "followup": "provider ارسال idempotency key نداره. تضمینت چطور عوض می‌شه؟",
+      "sources": [
+        "idempotency",
+        "atlassian"
+      ],
+      "reason_en": "Think of it this way — durable workflows, replay, and side effects are gold for serious backend work. But only when outcome decisions and in-flight versioning are explicit.",
+      "prompt_en": "Picture this, friend — a real workflow with inventory, payment, and shipping. Design it so crashes and retries don't blow it apart. Pin down each step's ID, the durable log, stored results, and compensation. Version step reordering, branching, and payload schemas for invocations already in flight, and state the recovery cost.",
+      "signals_en": [
+        "Your IDs stay stable across retries",
+        "External payment and shipping sit behind an idempotency contract",
+        "New code doesn't break replay of old histories"
+      ],
+      "lab_fa": "<p>یه workflow سه‌مرحله‌ای «ثبت‌سفارش» بساز (موجودی، پرداخت، ارسال) که قابل بازپخشه. برای هر گام شناسهٔ idempotency تعریف کن، مشخص کن دقیقاً چی توی log پایدار می‌ره و بنویس اگه مرحلهٔ سوم دوبار اجرا بشه چی می‌شه. آخرش سه تا تغییر کد که بازپخش invocationهای در جریان رو می‌شکنن فهرست کن و برای هرکدوم راه «نسخهٔ جدا» رو شرح بده.</p>",
+      "lab_en": "<p>Design a replayable three-step \"place-order\" workflow (inventory, payment, shipping), friend. Define one idempotency ID per step, pin down exactly what lands in the durable log, and write out what happens if step three runs twice. Finish by listing three code changes that break in-flight replay, with the \"separate version\" remedy for each.</p>",
+      "title_fa": "تمرین ۳ — از تئوری تا عملیات",
+      "title_en": "Exercise 3 — from theory to operations",
+      "folder": "ch5-encoding-evolution",
+      "hue": "lilac",
+      "followup_en": "The shipping provider has no idempotency key. How does your guarantee change?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 6,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "replica lag و consistency مستقیم به تجربهٔ کاربر وصلن. نصب replica رو می‌فرستیم توی آزمایشگاه تا دستت درد بگیره.",
+      "prompt": "فرض کن کاربر پروفایلش رو ویرایش می‌کنه ولی read replica هنوز مقدار قدیمی می‌ده. با یه history کوتاه نشون بده read-your-writes و monotonic reads و causal consistency چطور می‌شکنن. routing به primary و session stickiness و version یا LSN barrier رو مقایسه کن و برای lag بی‌حد هم fallback بذار.",
+      "signals": [
+        "sleep ثابت رو تضمین consistency حساب نمی‌کنی",
+        "دو تا replica رو با version دنبال می‌کنی",
+        "قیمت تازگی رو با latency و availability می‌سنجی"
+      ],
+      "followup": "اگه primary بعد از ACK بترکه، read-your-writes چقدر به durability replication وصله؟",
+      "sources": [
+        "amazon",
+        "atlassian"
+      ],
+      "reason_en": "Here's the thing — replica lag and consistency hit the user experience directly. Replica setup itself belongs in the lab, where you'll feel the pain hands-on.",
+      "prompt_en": "Picture this, friend — a user edits their profile but a read replica still serves the old value. With a short history, show how read-your-writes, monotonic reads, and causal consistency break. Compare routing to the primary, session stickiness, and version/LSN barriers, and define a fallback for unbounded lag.",
+      "signals_en": [
+        "You never treat a fixed sleep as a consistency guarantee",
+        "You track two replicas by version",
+        "You price freshness in latency and availability"
+      ],
+      "lab_fa": "<p>یه اسکریپت ساده بنویس که روی پایگاه تک‌رهبر ناهمزمان (مثلاً PostgreSQL با یه read replica) می‌نویسه و فوری از follower می‌خونه. lag رو اندازه بگیر و بعد هر سه ناهنجاری رو عمداً بازتولید کن: خوندن نوشتهٔ خودت، عقب رفتن زمان (دو خوندن از دو replica) و به‌هم خوردن ترتیب علّی. برای هرکدوم یه راه‌حل عملی پیاده کن و نشون بده ناهنجاری رفع شده.</p>",
+      "lab_en": "<p>Write a small script against an async single-leader database (say PostgreSQL with one read replica): write, then immediately read from the follower. Measure the lag, then deliberately reproduce all three anomalies — reading your own writes, time moving backward (two reads from two replicas), and swapped causal order. Ship one practical fix per anomaly and show it gone.</p>",
+      "title_fa": "تمرین ۱ — lag را به دام بینداز",
+      "title_en": "Exercise 1 — trap the lag",
+      "folder": "ch6-replication",
+      "hue": "rose",
+      "followup_en": "If the primary crashes right after ACK, how much does read-your-writes depend on replication durability?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 6,
+      "number": 2,
+      "level": "senior",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 35,
+      "lab": "۲–۴ ساعت",
+      "reason": "هر دو دستگاه اول milk:t1 و bread:t2 رو دیدن و فاز اول هیچ add تازه‌ای نداره. حذف tag دیده‌شده با حذف یه add هم‌زمان فرق داره.",
+      "prompt": "تصور کن دو تا دستگاه سبد مشترک دارن: هر دو اول milk:t1 و bread:t2 رو دیدن. بعد آفلاین می‌شن و هرکدوم یه آیتم شناخته‌شده رو حذف می‌کنه، بدون هیچ add تازه‌ای. حالا LWW و union سادهٔ siblings و OR-Set با tag و tombstone رو مقایسه کن. بعد add هم‌زمان با remove رو اضافه کن و semantics دلخواه محصول رو انتخاب کن.",
+      "signals": [
+        "LWW رو با clock skew و lost update تحلیل می‌کنی",
+        "حذف دیده‌شده رو با add تازهٔ هم‌زمان قاطی نمی‌کنی",
+        "GC کردن tombstone رو به causal stability وصل می‌کنی"
+      ],
+      "followup": "یه دستگاه یه سال آفلاین بوده. tombstone رو کی می‌شه پاک کرد؟",
+      "sources": [
+        "crdt",
+        "atlassian"
+      ],
+      "reason_en": "Think of it this way — both devices first observed milk:t1 and bread:t2, and phase one has no fresh adds. Removing an observed tag is a different beast from removing a concurrent new add.",
+      "prompt_en": "Think of it, friend — two devices share a cart and both first observed milk:t1 and bread:t2. They go offline, each removes a different known item, with no fresh adds at all. Compare LWW, a plain sibling union, and an OR-Set with tags and tombstones. Then add a concurrent add racing a remove, and pick the product semantics you actually want.",
+      "signals_en": [
+        "You analyze LWW through clock skew and lost updates",
+        "You keep observed removals apart from fresh concurrent adds",
+        "You tie tombstone collection to causal stability"
+      ],
+      "lab_fa": "<p>دو دستگاه سبد <span class=\"ltr\">{milk:t1, bread:t2}</span> رو دیدن و آفلاین می‌شن: A شیر و B نون رو حذف می‌کنه و هیچ add جدیدی نداریم. LWW کل سبد و نگه‌داشتن sibling با سیاست union صریح و OR-Set با tag یکتای هر add و حذف tagهای دیده‌شده رو مقایسه کن. نتیجه رو توی هر ترتیب ادغام و با پیام تکراری چک کن. بعد <span class=\"ltr\">milk:t3</span> رو هم‌زمان با حذف دستگاه دیگه اضافه کن و برای add-wins و remove-wins قرارداد جدا بنویس. برای GC خون tombstone یا causal stability یا محدودیت معتبر عضویت و آفلاین بودن رو مشخص کن و برگشتن replica قدیمی رو هم بیازما؛ صرف انقضای تایمر دلیل امنی برای GC نیست.</p>",
+      "lab_en": "<p>Both devices observe <span class=\"ltr\">{milk:t1, bread:t2}</span>, then go offline: A removes milk and B removes bread, with no new adds. Compare whole-cart LWW, siblings with an explicit union policy, and an OR-Set with unique add tags plus observed-tag removals. Check every merge order and duplicate delivery. Then add <span class=\"ltr\">milk:t3</span> concurrently with the other device's remove, and write separate add-wins and remove-wins contracts. Justify tombstone GC with causal stability or an enforced membership/offline bound, and test an old replica rejoining — a bare timer never proves safe GC.</p>",
+      "title_fa": "تمرین ۲ — سبد خریدِ هم‌زمان",
+      "title_en": "Exercise 2 — the concurrent shopping cart",
+      "folder": "ch6-replication",
+      "hue": "rose",
+      "followup_en": "A device has been offline for a year. When is it safe to collect tombstones?",
+      "lab_en_duration": "2–4 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "هر دو دستگاه اول milk:t1 و bread:t2 رو دیدن و فاز اول هیچ add تازه‌ای نداره. حذف tag دیده‌شده با حذف یه add هم‌زمان فرق داره.",
+        "en": "Think of it this way — both devices first observed milk:t1 and bread:t2, and phase one has no fresh adds. Removing an observed tag is a different beast from removing a concurrent new add."
+      }
+    },
+    {
+      "chapter": 6,
+      "number": 3,
+      "level": "staff",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "با membership ثابت، هر write quorum سه‌عضوی با هر read quorum سه‌عضوی از پنج عضو اشتراک داره. ولی تازگی به نسخه‌ها و دوام و عضویت هم وصله.",
+      "prompt": "قضیه اینه که n=5 و w=3 و r=3 داری. با شمارش مجموعه‌ها نشون بده از تقاطع quorumها چی گیرت میاد و چی گیرت نمیاد. نوشتن نصفه و ACK گمشده و جایگزینی stale و عوض شدن membership رو تحلیل کن. مانیتور staleness رو با version و probe و divergence طراحی کن. failure رو هم با rollback قاطی نکن.",
+      "signals": [
+        "membership و ACK بادوام رو از نامساوی جدا می‌کنی",
+        "می‌فهمی نوشتن ناموفق هم می‌تونه دیده بشه",
+        "بدون ترتیب log واحد سنجش تازگی رو تعریف می‌کنی"
+      ],
+      "followup": "وسط rebalancing هم‌زمان، quorum قدیم و جدید چطور باید هم‌پوشانی داشته باشن؟",
+      "sources": [
+        "abd",
+        "jepsen"
+      ],
+      "reason_en": "Here's the thing — with fixed membership, every three-node write quorum meets every three-node read quorum out of five nodes. But freshness still hangs on versions, durability, and membership.",
+      "prompt_en": "Here's the thing, friend — with n=5, w=3, r=3, show by counting sets what quorum intersection gives you and what it doesn't. Analyze partial writes, lost ACKs, stale replacement, and membership changes. Design staleness monitoring with versions, probes, and divergence, and don't confuse failure with rollback.",
+      "signals_en": [
+        "You separate membership and durable ACKs from the inequality",
+        "You accept that a failed write can still become visible",
+        "You define a freshness measure without assuming log order"
+      ],
+      "lab_fa": "<p>پنج replica با w=3 و r=3 و نسخهٔ مرتب توی همین مدل آموزشی بساز. اول با شمردن مجموعه‌ها ثابت کن <span class=\"ltr\">w+r&gt;n</span> اشتراک می‌ده. پاسخ گمشده رو از ذخیره‌نشدن جدا ثبت کن؛ ACK باید به نوشتن بادوام وصل باشه. بعد بازسازی ناقص replica و تغییر membership بدون انتقال امن و نوشتن جزئیِ اعلام‌شده به‌عنوان ناموفق رو تزریق کن. برای هر history زمان ارسال و دوام و ACK و مقدار read رو نشون بده و بگو کدوم فرض نقض شده؛ خود نامساوی سر جاشه. مانیتور version divergence و probe خوندن بعد از نوشتن طراحی کن. فاصلهٔ عدد نسخه فقط توی مدل شمارنده معنا داره؛ اندازه‌گیری زمانی هم timestamp و ساعت مرجع و عدم‌قطعیت مشخص می‌خواد.</p>",
+      "lab_en": "<p>Simulate five replicas with w=3, r=3, and ordered versions in this teaching model. First prove <span class=\"ltr\">w+r&gt;n</span> gives intersection by enumerating sets. Log a lost response separately from missing storage — ACKs must mean durable writes. Then inject stale replica restoration, an unsafe membership change, and a partially applied write reported as failed. For each history, show send time, durability, ACK, and read value, and name the premise that broke while the inequality itself holds. Design version-divergence monitoring plus read-after-write probes. Numeric version distance only means something for a counter model; time-based staleness needs a timestamp, a reference clock, and stated uncertainty.</p>",
+      "title_fa": "تمرین ۳ — مرز تضمین‌های quorum",
+      "title_en": "Exercise 3 — quorum guarantee boundaries",
+      "folder": "ch6-replication",
+      "hue": "rose",
+      "followup_en": "During concurrent rebalancing, how should old and new quorums overlap?",
+      "lab_en_duration": "3–6 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "با membership ثابت، هر write quorum سه‌عضوی با هر read quorum سه‌عضوی از پنج عضو اشتراک داره. ولی تازگی به نسخه‌ها و دوام و عضویت هم وصله.",
+        "en": "Here's the thing — with fixed membership, every three-node write quorum meets every three-node read quorum out of five nodes. But freshness still hangs on versions, durability, and membership."
+      }
+    },
+    {
+      "chapter": 7,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۲–۴ ساعت",
+      "reason": "قضیه sharding سنسورها رو با جمع ماهانه حل نکن. یادت باشه hotspot لحظه‌ای رو حساب کنی. و اگه گفتی hash-range، حتماً بگو کلید هش چیه.",
+      "prompt": "فرض کن یک ماه داده سنسور داری. حالا این چهارتا رو کنار هم بذار و مقایسه کن: timestamp-range، sensor:timestamp range، hash(sensor_id) و hash(full_key). هم بار لحظه‌ای رو حساب کن، هم جمع کل ماه رو. بعد به من بگو: query «یک ماهِ یک سنسور» تو هر طرح چه مسیری می‌ره؟ سنسور پرنرخ کجا hotspot می‌سازه؟ و repartitioning رو چطور انجام می‌دی؟",
+      "signals": [
+        "جمع ماهانه رو قاطی hotspot لحظه‌ای نمی‌کنی و هر دو رو با عدد نشون می‌دی",
+        "hash روی sensor_id رو با hash روی full key یکی نمی‌گیری",
+        "query fan-out و write skew رو با عدد و حساب مشخص می‌کنی"
+      ],
+      "followup": "حالا فرض کن یه سنسور به‌تنهایی ۴۰٪ نوشتن‌ها رو می‌ده. تو کلید partition چی رو عوض می‌کنی؟",
+      "sources": [
+        "microsoft",
+        "amazon"
+      ],
+      "reason_en": "Don't trust monthly totals here — they'll hide your instantaneous hotspot. And if you say hash-range, you've got to name your hash key.",
+      "prompt_en": "Picture this — you've got one month of sensor data. Compare timestamp ranges, sensor:timestamp ranges, hash(sensor_id) and hash(full_key). Measure both your instantaneous load and your monthly total. Then tell me: what's the query path for “one month of one sensor” in each design? Where does your hot sensor build a hotspot? How'd you repartition?",
+      "signals_en": [
+        "You measure the instantaneous hotspot, you don't let monthly totals hide it",
+        "You keep hash(sensor_id) separate from hash(full_key)",
+        "You've quantified query fan-out and write skew"
+      ],
+      "lab_fa": "<p>فرض کن یه دیتابیس زمان‌سری سنسور داری (کلید = timestamp). این سه‌تا طرح sharding رو روی یک ماه داده مصنوعی پیاده کن: key-range با کلید timestamp، key-range با کلید <code>sensor_id:timestamp</code>، و hash-range. پخش نوشتن بین shardها رو اندازه بگیر و hotspot رو با عدد نشون بده. بعد trade-off «range scan یک ماهِ یک سنسور» رو تو هر سه‌تا بسنج. آخرش بگو: هر کدوم رو برای چه نوع query انتخاب می‌کنی و چرا؟</p>",
+      "lab_en": "<p>Design a sharding scheme for your sensor time-series database (key = timestamp): implement three alternatives (key-range on a timestamp key, key-range on a <code>sensor_id:timestamp</code> key, and hash-range) over one synthetic month of data. Measure your write spread across shards, show the hotspot in numbers, and weigh the “one month of one sensor range scan” trade-off in all three. Which do you pick for which query type, and why?</p>",
+      "title_fa": "تمرین ۱ — طرحِ sharding برای دادهٔ زمان‌سری",
+      "title_en": "Exercise 1 — a sharding scheme for time-series data",
+      "folder": "ch7-sharding",
+      "hue": "peach",
+      "followup_en": "One sensor's now generating 40% of all writes. How do you change your partition key?",
+      "lab_en_duration": "2–4 hours"
+    },
+    {
+      "chapter": 7,
+      "number": 2,
+      "level": "senior",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 35,
+      "lab": "۱–۳ ساعت",
+      "reason": "درصد جابه‌جایی کلید به‌تنهایی کافی نیست. یادت باشه skew، وزن node و سیاست مهاجرت رو هم حساب کنی. و اگه از fixed shard حرف می‌زنی، حتماً ownership policy و mapping مشخص رو تعریف کن.",
+      "prompt": "تصور کن node اضافه یا کم می‌شه. این سه‌تا رو مقایسه کن: modulo، rendezvous و fixed logical shards با جدول مالکیت. درصد حرکت رو برای mapping مشخص حساب کن. بعد تصمیم بگیر: skew چی می‌شه؟ node سنگین‌تر چه وزنی می‌گیره؟ failure و replication رو چطور پوشش می‌دی؟ و مهاجرت تدریجی رو قدم‌به‌قدم چطور می‌بری جلو؟",
+      "signals": [
+        "ثبات hash بعد از restart رو تضمین می‌کنی",
+        "حرکت واقعی داده رو از تغییر routing جدا حساب می‌کنی",
+        "fixed shard رو بدون ownership policy مقایسه نمی‌کنی"
+      ],
+      "followup": "حالا یه node جدید اومده با دو برابر ظرفیت. چطور balancing می‌کنی بدون اینکه همه کلیدها رو جابه‌جا کنی؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Don't judge by movement percentage alone — you'll miss skew, capacity weights and your migration policy.",
+      "prompt_en": "Here's the thing — nodes join and leave, and you've got to handle it. Compare modulo, rendezvous and fixed logical shards with an explicit ownership map. Estimate your movement percentage for a concrete mapping. Then call it: what's your skew? How do you weight nodes? How do you cover failure and replication? How'd you run a staged handoff?",
+      "signals_en": [
+        "You've got a stable hash function across restarts",
+        "You separate real data movement from routing changes",
+        "You don't compare fixed shards without an explicit ownership policy"
+      ],
+      "lab_fa": "<p>یه <span class=\"ltr\">rendezvous hashing</span> ساده و یه طرح «تعداد ثابت shard» پیاده کن. اضافه و حذف node رو شبیه‌سازی کن (از ۱۰ به ۱۱ و از ۱۰ به ۹) و درصد کلیدهای جابه‌جاشده رو تو هر دو اندازه بگیر. با حالت <code>hash % N</code> مقایسه کن. منحنی «جابه‌جایی در برابر تغییر اندازه خوشه» رو رسم کن و جواب بده: برای چه الگوی رشدی، کدوم روش کمترین جابه‌جایی داده رو می‌ده؟</p>",
+      "lab_en": "<p>Implement a simple <span class=\"ltr\">rendezvous hashing</span> and a “fixed shard count”. Simulate node joins and leaves (10→11 and 10→9), measure your moved-key percentage in both and compare with <code>hash % N</code>. Plot your “moves vs cluster-size change” curve and answer: for which growth pattern does each method move the least data?</p>",
+      "title_fa": "تمرین ۲ — consistent hashing را خودت بساز",
+      "title_en": "Exercise 2 — build consistent hashing yourself",
+      "folder": "ch7-sharding",
+      "hue": "peach",
+      "followup_en": "A new node's got twice the capacity. How do you rebalance without moving every key?",
+      "lab_en_duration": "1–3 hours"
+    },
+    {
+      "chapter": 7,
+      "number": 3,
+      "level": "staff",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 45,
+      "lab": "۴–۸ ساعت",
+      "reason": "global index یه deep dive خوبه و حسابی یادش می‌گیری. ولی یادت باشه latency چهار تا SQLite محلی، p99 شبکه و cluster واقعی رو پیش‌بینی نمی‌کنه.",
+      "prompt": "قضیه اینه که چهار تا shard داری. روشون local و global secondary index طراحی کن. write path، تک‌شرط و دوشرط، scatter-gather، failure جزئی و lag رو مقایسه کن. یه تغییر چندtermی رو با outbox/version مدیریت کن و تعداد RPC، p99 و هزینه consistency رو مشخص کن.",
+      "signals": [
+        "source shard و index shard رو جدا جدا می‌شماری",
+        "index غیراتمیک رو مرجع حقیقت حساب نمی‌کنی",
+        "benchmark محلی رو به cluster واقعی تعمیم نمی‌دی"
+      ],
+      "followup": "حالا index یه کالا رو نشون می‌ده ولی حذفش تو مرجع ثبت شده. خواننده باید چی کار کنه؟",
+      "sources": [
+        "outbox",
+        "atlassian"
+      ],
+      "reason_en": "You're getting a solid distributed-index deep dive here. But don't stretch it — your four local SQLite timings won't predict networked p99.",
+      "prompt_en": "Think of it — you've got four shards to index. Design local and global secondary indexes over them. Compare writes, one/two predicates, scatter-gather, partial failures and lag. Handle a “one write, several terms” change with outbox/version, and pin down your RPC counts, p99 and consistency cost.",
+      "signals_en": [
+        "You count base and index shards separately",
+        "You don't treat a derived non-atomic index as truth",
+        "You don't draw network conclusions from local timing"
+      ],
+      "lab_fa": "<p>روی چهار فایل SQLite (به‌جای چهار shard) دو مدل secondary index بساز: (الف) index محلی داخل هر shard با خواندن scatter-gather، (ب) یه global index جدا که با مقدار shard شده. بار نوشتن/خواندن (تک‌شرط و دوشرطه) رو اجرا کن و latency (میانه و p99) و تعداد shardهای درگیر هر عملیات رو گزارش کن. بعد سناریوی «یه نوشتن، چند term» رو بدون تراکنش اجرا کن و نشون بده سازگاری index چی می‌شه.</p>",
+      "lab_en": "<p>On four SQLite files (as four shards) build two secondary-index models: (a) a per-shard local index with scatter-gather reads, (b) a separate global index sharded by value. Run your write/read workload (single- and double-condition), report latency (median and p99) and shards engaged per operation. Then run a “one write, several terms” scenario with no transaction and show what happens to index consistency.</p>",
+      "title_fa": "تمرین ۳ — local در برابر global: اندازه‌گیری، نه تئوری",
+      "title_en": "Exercise 3 — local vs global: measure, don't theorize",
+      "folder": "ch7-sharding",
+      "hue": "peach",
+      "followup_en": "The index returns a product you've already deleted from the record. What does your reader do?",
+      "lab_en_duration": "4–8 hours"
+    },
+    {
+      "chapter": 8,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "این آزمایش‌ها مال PostgreSQL 18 هستن. یادت باشه تو این نسخه READ UNCOMMITTED مثل READ COMMITTED رفتار می‌کنه، RR جلوی phantom رو می‌گیره ولی write skew هنوز ممکنه.",
+      "prompt": "فرض کن روی یه PostgreSQL مشخص کار می‌کنی. با دو اتصال، history دقیق بساز برای read skew، lost update، phantom و write skew و isolationها رو مقایسه کن. برای dirty read/write آزمون عدم وقوع و blocking بنویس. هر ناهنجاری رو با SQL دقیق توضیح بده و رفتار این محصول رو از حداقل استاندارد SQL جدا کن.",
+      "signals": [
+        "عدم وقوع رو هم یه نتیجه معتبر آزمایش حساب می‌کنی",
+        "lost update از read-modify-write رو درست نشون می‌دی",
+        "یادت هست تو PostgreSQL، RR جلوی phantom رو می‌گیره ولی write skew هنوز ممکنه"
+      ],
+      "followup": "حالا UPDATE با balance=balance+1 چه فرقی با این داره که اول SELECT بزنی بعد با مقدار ثابت UPDATE کنی؟",
+      "sources": [
+        "postgres"
+      ],
+      "reason_en": "You're testing on PostgreSQL 18 here. Remember READ UNCOMMITTED behaves as READ COMMITTED, RR prevents phantoms, and write skew can still happen.",
+      "prompt_en": "Picture this — you're on a named PostgreSQL version. Build two-session SQL histories for read skew, lost update, phantom and write skew, and compare isolation. Write prevention and blocking tests for dirty read/write. Explain each anomaly with exact SQL, and separate what this product does from the SQL standard minimum.",
+      "signals_en": [
+        "You count prevention as a valid test result",
+        "You show correct read-modify-write histories",
+        "You nail the product guarantee: RR blocks phantoms but write skew's still possible"
+      ],
+      "lab_fa": "<p>روی PostgreSQL 18 با دو session، history دقیق SQL بساز. read skew و lost update از نوع read-modify-write رو روی حساب‌ها امتحان کن، phantom رو روی query مجموعه، و write skew رو روی invariant دو پزشک on-call. سطح isolation، ترتیب statementها و commit/rollback رو ثبت کن. برای dirty read باید ثابت کنی داده commitنشده دیده نمی‌شه و برای dirty write انتظار روی row lock رو ثبت کن. یادت باشه phantom تو RR این محصول منع می‌شه؛ برای write skew، RR رو با Serializable و retry کامل تراکنش مقایسه کن. شمردن نتیجه ممنوع‌شده به‌عنوان «جلوگیری موفق» بخشی از آزمونه.</p>",
+      "lab_en": "<p>Use two sessions on PostgreSQL 18 and record your exact SQL histories. Test account read skew, read-modify-write lost updates, phantom set queries and a two-doctor on-call write-skew invariant. Record isolation, statement order and commit/rollback. Assert dirty-read prevention and dirty-write row-lock waiting. Remember PostgreSQL RR prevents phantoms; compare RR write skew with Serializable and whole-transaction retry. Counting a forbidden outcome as “prevented” is part of your test.</p>",
+      "title_fa": "تمرین ۱ — ناهنجاری‌ها را زنده بساز",
+      "title_en": "Exercise 1 — reproduce the anomalies live",
+      "folder": "ch8-transactions",
+      "hue": "butter",
+      "followup_en": "How does your UPDATE balance=balance+1 differ from a SELECT followed by an absolute-value UPDATE?",
+      "lab_en_duration": "3–6 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "این آزمایش‌ها مال PostgreSQL 18 هستن. یادت باشه تو این نسخه READ UNCOMMITTED مثل READ COMMITTED رفتار می‌کنه، RR جلوی phantom رو می‌گیره ولی write skew هنوز ممکنه.",
+        "en": "You're testing on PostgreSQL 18 here. Remember READ UNCOMMITTED behaves as READ COMMITTED, RR prevents phantoms, and write skew can still happen."
+      }
+    },
+    {
+      "chapter": 8,
+      "number": 2,
+      "level": "senior",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "رزروها بازه نیمه‌باز [start,end) دارن. قفل رو روی سطر موجود اتاق و تو همون تراکنش می‌گیری و بررسی overlap رو بعد از گرفتن قفل انجام می‌دی.",
+      "prompt": "تصور کن می‌خوای برای یه اتاق، invariant «عدم overlap» رو تعریف کنی. این‌ها رو مقایسه کن: check+insert ساده، READ COMMITTED، lock روی ردیف ثابت اتاق، SERIALIZABLE و exclusion constraint. برای ۵۰ درخواست هم‌زمان retry، contention و p99 رو طراحی کن؛ یادت باشه قید UNIQUE فقط برای slot ثابت جواب می‌ده.",
+      "signals": [
+        "قفل ردیف موجود اتاق رو از قفل رزرو خالی جدا می‌کنی",
+        "بازه زمانی رو با equality قاطی نمی‌کنی",
+        "abort، retry کل تراکنش و fairness رو در نظر می‌گیری"
+      ],
+      "followup": "حالا یه کاربر رزروش رو تمدید می‌کنه و هم‌زمان یه نفر دیگه بازه بعدی رو می‌گیره. قیدت هنوز درسته؟",
+      "sources": [
+        "postgres",
+        "pg-lock",
+        "pg-range"
+      ],
+      "reason_en": "Your bookings use half-open intervals [start,end); you lock the existing room row inside the transaction and check overlap after you've got the lock.",
+      "prompt_en": "Here's the thing — you've got one room and overlapping bookings mustn't happen. Compare check/insert, Read Committed, a stable room-row lock, Serializable and exclusion constraints. Design your 50-way contention test and report retry and latency; remember UNIQUE fits discrete fixed slots.",
+      "signals_en": [
+        "You lock the existing room row, not an empty reservation",
+        "You keep overlap checks separate from equality checks",
+        "You've covered aborts, whole-transaction retry and contention"
+      ],
+      "lab_fa": "<p>برای هر اتاق، نبود دو بازه commitشده با شرط start1&lt;end2 AND start2&lt;end1 ناورداست؛ [start,end) اجازه دو جلسه چسبیده رو می‌ده. پنج طرح رو روی ۵۰ درخواست هم‌زمان برای یه بازه یکسان بسنج: check/insert ساده، READ COMMITTED، قفل سطر موجود اتاق با SELECT FOR UPDATE و بعد بررسی و insert تو همون تراکنش، Serializable با retry کامل، و exclusion constraint روی room و range. یه طرح عمداً غلط با قفل‌کردن نتیجه خالی رزرو هم برای شاهد شکست داشته باش. تعداد رزرو موفق، رد conflict، abort/retry و median/p99 رو جدا گزارش کن. یادت باشه UNIQUE فقط برای slotهای گسسته ازپیش‌تعریف‌شده‌ست؛ latencyها رو اندازه بگیر، حدس رو benchmark حساب نکن.</p>",
+      "lab_en": "<p>Enforce no committed pair for a room satisfying start1&lt;end2 AND start2&lt;end1; your half-open intervals allow adjacent meetings. Compare five designs under 50 simultaneous requests for one identical interval: plain check/insert, READ COMMITTED, locking the existing room row before check/insert in the same transaction, Serializable with whole-transaction retry, and a room/range exclusion constraint. Include your deliberately broken empty-result reservation lock as a counterexample. Report successes, conflict refusals, abort/retry and median/p99 separately. UNIQUE covers predefined discrete slots only; measure latency rather than inventing benchmarks.</p>",
+      "title_fa": "تمرین ۲ — یک سیستمِ رزروِ بدونِ double-booking طراحی کن",
+      "title_en": "Exercise 2 — a reservation system with no double-booking",
+      "folder": "ch8-transactions",
+      "hue": "butter",
+      "followup_en": "A user extends their booking while another grabs the next interval. Is your constraint still correct?",
+      "lab_en_duration": "3–6 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "رزروها بازه نیمه‌باز [start,end) دارن. قفل رو روی سطر موجود اتاق و تو همون تراکنش می‌گیری و بررسی overlap رو بعد از گرفتن قفل انجام می‌دی.",
+        "en": "Your bookings use half-open intervals [start,end); you lock the existing room row inside the transaction and check overlap after you've got the lock."
+      }
+    },
+    {
+      "chapter": 8,
+      "number": 3,
+      "level": "senior",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۲–۴ ساعت",
+      "reason": "اثر محلی و کلید dedup رو تو یه تراکنش ثبت می‌کنی؛ ACK رو بعد از commit می‌دی و رکورد dedup رو تا پایان افق معتبر replay نگه می‌داری.",
+      "prompt": "داستان از این قراره که صف و پردازشگر داری با processed_messages و قید UNIQUE. ثبت ID و اثر محلی رو تو یه تراکنش بذار و ACK رو بعد از commit بده. تو سه نقطه crash تزریق کن؛ نسخه بدون dedup رو هم مقایسه کن. retention شناسه و side effect بیرونی رو صریح مشخص کن.",
+      "signals": [
+        "commit-before-ack و redelivery رو توضیح می‌دی",
+        "پیام تکراری با payload متفاوت رو رد می‌کنی",
+        "حد تضمین محلی و افق dedup رو مشخص می‌کنی"
+      ],
+      "followup": "حالا اپراتور یه پیام شش‌ماهه رو replay می‌کنه ولی dedup بعد از یه ماه پاک شده. چی می‌شه؟",
+      "sources": [
+        "idempotency",
+        "kafka"
+      ],
+      "reason_en": "You've got your local effect and dedup key in one transaction; you ACK after commit and you keep dedup records through your supported replay horizon.",
+      "prompt_en": "Think of it — you've got a queue consumer to harden. Implement it with a unique processed-message ID and local effects in one transaction, then ACK. Inject three crash points, compare with no dedup, and pin down retention and your external-effect boundary.",
+      "signals_en": [
+        "You explain commit before ACK and redelivery",
+        "You reject duplicates with a different payload",
+        "You've defined your local boundary and dedup horizon"
+      ],
+      "lab_fa": "<p>صف at-least-once و جدول processed_messages با کلید یکتا رو تو همون DB اثر محلی بساز. درج شناسه و اثر رو یکجا commit کن، بعد ACK بده. crash قبل از commit، بعد از commit و قبل از ACK، و بعد از ACK رو تزریق کن و مجموع اثر رو assert کن. افق replay رو از retry کاربر، نگهداری صف، DLQ و restore تعیین کن؛ ACK مجوز پاک‌کردن کلید نیست. replay یه پیام بعد از GC رو عمداً امتحان کن و سیاست رد/بازیابی‌ش رو مشخص کن. ارسال SMS یا برداشت سرویس بیرونی رو خارج از تضمین این تراکنش حساب کن و کلید idempotency مقصد رو جدا طراحی کن. نسخه بدون dedup رو هم برای مقایسه اجرا کن.</p>",
+      "lab_en": "<p>Build your at-least-once queue and a unique processed_messages key in the same database as your local effect. Commit ID and effect together, then ACK. Inject crashes before commit, after commit before ACK and after ACK; assert total effect. Derive your replay horizon from client retries, queue retention, DLQ and restores; ACK doesn't authorize key deletion. Test replay after GC explicitly and specify rejection/recovery. Your external SMS or provider charges need destination idempotency outside this local transaction. Run a no-dedup comparison.</p>",
+      "title_fa": "تمرین ۳ — exactly-once با idempotency، نه با 2PC",
+      "title_en": "Exercise 3 — exactly-once with idempotency, not 2PC",
+      "folder": "ch8-transactions",
+      "hue": "butter",
+      "followup_en": "An operator replays a six-month-old message after your dedup was deleted at one month. What happens?",
+      "lab_en_duration": "2–4 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "اثر محلی و کلید dedup رو تو یه تراکنش ثبت می‌کنی؛ ACK رو بعد از commit می‌دی و رکورد dedup رو تا پایان افق معتبر replay نگه می‌داری.",
+        "en": "You've got your local effect and dedup key in one transaction; you ACK after commit and you keep dedup records through your supported replay horizon."
+      }
+    },
+    {
+      "chapter": 8,
+      "number": 4,
+      "level": "senior",
+      "priority": "core",
+      "decision": "keep",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "رزرو و دفتر commit مشترک ندارن. راه درستش اینه: استخر محدود با SKIP LOCKED، قفل درست و تک‌تراکنش تک‌پایگاهی. همین رو پیاده کن.",
+      "prompt": "حالا یه فروشگاه اینترنتی داری تو شب حراج با هزاران خریدار هم‌زمان؛ رزرو (hold چنددقیقه‌ای) تو انبار key-value با شمارنده‌ست و دفتر موجودی تو پایگاه رابطه‌ای. چرا این دوتایی اتمیک نیست؟ با MySQL، استخر محدود و SKIP LOCKED درستش کن؛ قفل گپ، ترتیب قفل، پرکننده تکی، نگه‌داشتن connection و کات‌اور سایه‌ای رو هم توضیح بده.",
+      "signals": [
+        "هر دو ترتیب خراب claim رو با crash وسط نشون می‌دی",
+        "استخر محدود با SKIP LOCKED و پرکننده تکی طراحی می‌کنی",
+        "قفل گپ، ترتیب قفل و نگه‌داشتن connection رو جدا می‌سنجی"
+      ],
+      "followup": "وسط فروش فلش استخر خالی می‌شه و صد تراکنش هم‌زمان می‌بیننش؛ چی کار می‌کنی که هجوم درج راه نیفته؟",
+      "sources": [
+        "mysql",
+        "retry"
+      ],
+      "reason_en": "Your holds and ledger share no commit; fix it with a bounded SKIP LOCKED pool, correct locks and one single-database transaction.",
+      "prompt_en": "Honestly, you've got a web shop facing thousands of concurrent buyers on sale night; holds live in a key-value counter while your ledger lives in a relational database. Why isn't that pair atomic? Fix it with MySQL, a bounded pool and SKIP LOCKED; cover gap locks, lock ordering, the single refiller, connection holding and your shadow cutover.",
+      "signals_en": [
+        "You reproduce both broken claim orders with a mid-crash",
+        "You design a bounded SKIP LOCKED pool with a single refiller",
+        "You judge gap locks, lock order and connection holding separately"
+      ],
+      "lab_fa": "<p>روی MySQL 8 واقعی با دو اتصال، تاریخچه دقیق SQL برای هر دو ترتیب claim بساز و crash وسط رو تزریق کن؛ undersell و oversell رو assert کن. بعد جدول استخر با کلید کامپوزیت و سقف ۱۰۰۰ بساز، رزرو رو با <code>SELECT ... FOR UPDATE SKIP LOCKED LIMIT 3</code> بزن و پرکننده تکی رو با قفل واحد امتحان کن. REPEATABLE READ رو با READ COMMITTED روی جدول خالی مقایسه کن و gap lock رو تو خروجی موتور پیدا کن. نرخ abort و زمان انتظار قفل رو زیر درایور هم‌زمان بسنج؛ connectionها رو برچسب بزن و تو پروکسی اندازه بگیر.</p>",
+      "lab_en": "<p>On a real MySQL 8 with two sessions, record your exact SQL histories for both claim orders and inject the mid-crash; assert the undersell and the oversell. Then build your pool table with a composite key and a 1,000 cap, reserve with <code>SELECT ... FOR UPDATE SKIP LOCKED LIMIT 3</code>, and test the single refiller behind one lock. Compare REPEATABLE READ with READ COMMITTED on the empty table and spot the gap lock in the engine output. Measure abort rate and lock-wait time under a concurrent driver; tag connections and measure at the proxy.</p>",
+      "title_fa": "تمرین ۴ — رزرو موجودی شب حراج بدون oversell",
+      "title_en": "Exercise 4 — flash-sale inventory holds with no oversell",
+      "folder": "ch8-transactions",
+      "hue": "butter",
+      "followup_en": "Your pool drains mid-flash-sale with a hundred concurrent transactions watching; how do you refill without an insert stampede?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 8,
+      "number": 5,
+      "level": "senior",
+      "priority": "core",
+      "decision": "keep",
+      "minutes": 30,
+      "lab": "۳–۶ ساعت",
+      "reason": "اتمیکیِ state و event از commit دیتابیس میاد، نه از جدول. ولی اگه این دو تا رو قاطی کنی، یه پنجرهٔ خرابی بینشون می‌مونه. مسیر commit و مرزِ تحویل رو مشخص کن.",
+      "prompt": "فرض کن یه بازارِ بلیت داری و قانونِ جدید اینه: هیچ جدولِ outboxی اضافه نمی‌کنی. هر خرید باید هم state رو بچرخونه هم یه event منتشر کنه — اتمیک. مسیرِ commit رو از UPDATE روی business row و pg_logical_emit_message تا Kafka بکش؛ بعد بگو اگه تراکنش rollback بشه چی می‌مونه، و اگه کانکتور وسطِ راه بمیره چی.",
+      "signals": [
+        "dual write رو با یه crash بین دو نوشتن می‌شکنی",
+        "اتمیکی رو از یه تراکنش واحد با pg_logical_emit_message می‌گیری",
+        "at-least-once بودن تحویل و dedup مصرف‌کننده رو صادقانه می‌گی"
+      ],
+      "followup": "کانکتور بعد از اینکه پیام رو منتشر کرد ولی قبل از ack از دست رفت چی می‌شه؟",
+      "sources": [
+        "seatgeek",
+        "outbox",
+        "cdc",
+        "kafka"
+      ],
+      "reason_en": "The atomicity of state and event comes from the database commit, not from a table. But if you split the two writes, a failure window opens between them. Draw the commit path and the delivery boundary.",
+      "prompt_en": "Picture this: a ticket marketplace where the new rule is no extra outbox table. Every purchase must flip state AND publish an event, atomically. Draw the commit path — from the business-row UPDATE and pg_logical_emit_message to Kafka — then say what survives a rollback, and what happens when the connector dies mid-stream.",
+      "signals_en": [
+        "You break the dual write with a crash between the two writes",
+        "You take atomicity from one transaction using pg_logical_emit_message",
+        "You state honestly that delivery is at-least-once and dedup lives in the consumer"
+      ],
+      "lab_fa": "<p>روی یه PostgreSQL واقعی با <code>wal_level=logical</code> یه publication بساز و یه slot منطقی بساز. داخل یه تراکنش واقعی، <code>pg_logical_emit_message('orders|evt-1', payload)</code> را صدا بزن و جریان را با <code>pg_logical_slot_get_changes</code> بخوان. بعد Debezium را روی Kafka Connect بالا بیاور، کانکتور را وسط کار متوقف کن و بازپخش را ببین. سه چیز را اندازه بگیر: نرخ تکراری مصرف‌کننده، فضای WAL روی دیسک و lag کانکتور. یک heartbeat بساز و قبل و بعد از آن، اندازهٔ WAL را مقایسه کن. آخرش رویداد تکراری را به یه مصرف‌کنندهٔ idempotent بده و اثر رو بشمار.</p>",
+      "lab_en": "<p>On a real PostgreSQL with <code>wal_level=logical</code>, create a publication and a logical slot. Inside a real transaction call <code>pg_logical_emit_message('orders|evt-1', payload)</code> and read the stream with <code>pg_logical_slot_get_changes</code>. Then bring up Debezium on Kafka Connect, stop the connector mid-flight and watch the replay. Measure three things: the consumer's duplicate rate, the WAL footprint on disk and connector lag. Build a heartbeat table and compare WAL size before and after it. Finally, feed a duplicate event to an idempotent consumer and count the applied effects.</p>",
+      "title_fa": "تمرین ۵ — outbox بدون جدول: state و event با یک COMMIT",
+      "title_en": "Exercise 5 — table-less outbox: state and event in one COMMIT",
+      "folder": "ch8-transactions",
+      "hue": "butter",
+      "followup_en": "The connector dies after publishing but before acknowledging. What happens?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 9,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 30,
+      "lab": "۱–۲ ساعت",
+      "reason": "ابهام timeout خیلی کاربردیه و باید بلدش باشی. یادت باشه تو نسخه مصاحبه retry storm، deadline و overload رو هم بپرسی.",
+      "prompt": "فرض کن یه شمارنده یا پرداخت داری که درخواست، commit یا پاسخش ممکنه گم بشه. history هر حالت رو نشون بده. پروتکل رو با request ID، result lookup، payload binding و retention طراحی کن؛ deadline، backoff+jitter و retry budget رو هم اضافه کن.",
+      "signals": [
+        "timeout رو با عدم اجرا یکی نمی‌گیری",
+        "قصد مشتری رو تو ID درخواست نگه می‌داری",
+        "retry تو همه لایه‌ها بار رو چندبرابر نمی‌کنه"
+      ],
+      "followup": "حالا سه لایه داری که هر کدوم تا سه بار retry می‌کنن. حداکثر چند تلاش به downstream می‌رسه؟ حساب کن.",
+      "sources": [
+        "idempotency",
+        "retry"
+      ],
+      "reason_en": "Don't stop at timeout ambiguity — add your overload-aware retry policies too.",
+      "prompt_en": "Picture this — you've got a counter or payment where the request, commit or reply can vanish. Trace each history. Design request ID, result lookup, payload binding and retention, then add deadlines, backoff with jitter and your retry budget.",
+      "signals_en": [
+        "You keep timeout indeterminate, not failed",
+        "You preserve caller intent in your request ID",
+        "Your layered retries don't multiply load"
+      ],
+      "lab_fa": "<p>یه سرویس ساده بنویس که یه شمارنده رو زیاد می‌کنه و یه کلاینت که درخواست می‌فرسته. به‌صورت تصادفی یکی از سه حالت نمودار ۱ رو شبیه‌سازی کن (درخواست گم، سرور کرش، پاسخ گم). حالا retry رو اضافه کن و نشون بده بدون idempotency، شمارنده بیش از یه بار زیاد می‌شه. <b>سوال:</b> چه تغییری تو پروتکل، تکرار رو بی‌اثر می‌کنه؟</p>",
+      "lab_en": "<p>Write a simple service bumping a counter plus a client sending requests. Randomly simulate one of Diagram 1's three states (lost request, crashed server, lost reply). Now add retry and show the counter over-increments without idempotency. <b>Question:</b> which protocol change neutralizes your repeats?</p>",
+      "title_fa": "تمرین ۱ — شبیه‌سازِ ابهامِ timeout",
+      "title_en": "Exercise 1 — the timeout-ambiguity simulator",
+      "folder": "ch9-distributed-trouble",
+      "hue": "mint",
+      "followup_en": "You've got three layers each making up to three attempts. What's your maximum downstream attempts?",
+      "lab_en_duration": "1–2 hours"
+    },
+    {
+      "chapter": 9,
+      "number": 2,
+      "level": "senior",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 25,
+      "lab": "۱–۲ ساعت",
+      "reason": "اختلاف CLOCK_REALTIME رو روی دو host/VM مستقل با بازه عدم‌قطعیت می‌سنجی؛ CLOCK_MONOTONIC فقط مدت رو روی همون host می‌سنجد.",
+      "prompt": "تصور کن می‌خوای wall clock و monotonic clock رو تو deadline، اندازه‌گیری duration و LWW مقایسه کنی. skew رو با دو host/VM مستقل یا ساعت mock تزریق کن. uncertainty ناشی از زمان نمونه‌برداری رو گزارش کن و نشون بده timestamp آینده چطور write واقعی بعدی رو می‌پوشونه.",
+      "signals": [
+        "monotonic clock رو بین ماشین‌ها مقایسه نمی‌کنی",
+        "skew واقعی رو با skew شبیه‌سازی‌شده قاطی نمی‌کنی و برچسب جدا می‌زنی",
+        "rollback ساعت و uncertainty رو در نظر می‌گیری"
+      ],
+      "followup": "حالا NTP ساعت رو step می‌کنه؛ timeout و TTL برنامه باید از کدوم clock استفاده کنن؟",
+      "sources": [
+        "clocks",
+        "atlassian"
+      ],
+      "reason_en": "Measure your CLOCK_REALTIME offset across independent hosts/VMs with uncertainty; your CLOCK_MONOTONIC only measures durations on one host.",
+      "prompt_en": "Here's the thing — you've got wall and monotonic clocks to sort out. Compare them for durations, deadlines and LWW. Inject skew with independent hosts/VMs or an explicitly mocked clock. Report your sampling uncertainty and show how a future timestamp hides a later real write.",
+      "signals_en": [
+        "You never compare monotonic clocks across hosts",
+        "You label real versus mock skew",
+        "You've covered clock steps and sampling uncertainty"
+      ],
+      "lab_fa": "<p>روی دو host/VM با ساعت مستقل، نمونه‌های CLOCK_REALTIME و مدت‌های CLOCK_MONOTONIC رو ثبت کن. offset ساعت دوم نسبت به اول رو با timestamp exchange و RTT اندازه بگیر؛ عدم‌قطعیت مسیر نامتقارن و زمان پردازش رو ثبت کن و فرض‌های استفاده از RTT/2 رو توضیح بده. مقدارهای monotonic دو host رو از هم کم نکن چون مبدأ مشترک ندارن. دو کانتینر روی یه Linux host معمولاً CLOCK_REALTIME مشترک دارن. بدون زیرساخت، +۲۵۰ میلی‌ثانیه رو تو clock mock تزریق کن و همه خروجی‌ها رو شبیه‌سازی برچسب بزن. نشون بده LWW مبتنی بر ساعت دیواری چطور نوشتن واقعاً دیرتر رو کنار می‌ذاره و لازم نیست ساعت واقعی سیستم کاربر رو عوض کنی.</p>",
+      "lab_en": "<p>On two independent-clock hosts/VMs, record your CLOCK_REALTIME samples and local CLOCK_MONOTONIC durations. Estimate the second wall clock's offset using timestamp exchange and RTT; document processing and asymmetric-delay uncertainty and your assumptions behind RTT/2. Never subtract monotonic timestamps from different hosts: their origins differ. Two containers on one Linux host normally share CLOCK_REALTIME. Without infrastructure inject +250ms into a mock clock and label every output simulated. Show wall-clock LWW discarding a genuinely later write; you've no need to change the user's real system clock.</p>",
+      "title_fa": "تمرین ۲ — clock skew و عدم‌قطعیت اندازه‌گیری",
+      "title_en": "Exercise 2 — clock skew and measurement uncertainty",
+      "folder": "ch9-distributed-trouble",
+      "hue": "mint",
+      "followup_en": "NTP steps your wall clock. Which clock should your timeouts and TTL durations use?",
+      "lab_en_duration": "1–2 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "اختلاف CLOCK_REALTIME رو روی دو host/VM مستقل با بازه عدم‌قطعیت می‌سنجی؛ CLOCK_MONOTONIC فقط مدت رو روی همون host می‌سنجد.",
+        "en": "Measure your CLOCK_REALTIME offset across independent hosts/VMs with uncertainty; your CLOCK_MONOTONIC only measures durations on one host."
+      }
+    },
+    {
+      "chapter": 9,
+      "number": 3,
+      "level": "staff",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 40,
+      "lab": "۱–۳ ساعت",
+      "reason": "epoch با هر lease زیاد می‌شه؛ storage مقادیر کمتر از بیشینه پذیرفته‌شده رو اتمیک رد می‌کنه. op_id مستقل هم retry رو از write تازه جدا می‌کنه.",
+      "prompt": "قضیه اینه که کارگر A با lease و token=7 pause می‌شه و B با token=8 می‌نویسه؛ بعد A بیدار می‌شه. storage باید stale epoch رو اتمیک رد کنه. چند write معتبر تو یه epoch رو از duplicate operation جدا کن و برای token allocation و دوام highest-seen شرط تعریف کن.",
+      "signals": [
+        "انقضای lease به‌تنهایی جلوی stale write رو نمی‌گیره",
+        "token کمتر رد می‌شه؛ token برابر semantics جدا می‌خواد",
+        "بررسی token تو خود storage انجام می‌شه"
+      ],
+      "followup": "حالا storage restart می‌شه و highest token رو فراموش می‌کنه. چه خطایی ممکنه پیش بیاد؟",
+      "sources": [
+        "fencing",
+        "atlassian"
+      ],
+      "reason_en": "Your epoch increases per lease; your storage atomically rejects values below its highest accepted epoch. Your independent op_id spots retries.",
+      "prompt_en": "Think of it — owner A pauses at token 7, B grabs token 8 and writes, then A wakes up. Enforce atomic stale-epoch rejection in storage. Distinguish multiple legitimate same-epoch writes from duplicate operations and pin down token allocation plus highest-token durability.",
+      "signals_en": [
+        "You don't trust lease expiry alone against stale writes",
+        "You separate epoch identity from operation identity",
+        "You've got storage-enforced durable fencing"
+      ],
+      "lab_fa": "<p>lock service با lease و epoch افزایشی و storage بادوام بساز. تو یه تراکنش، epoch کمتر از highest_epoch رو رد کن و برای epoch تازه high-water mark و اثر رو با هم پایدار کن. تو یه epoch، op_id تازه باید مجاز باشه و retry همون op_id باید بی‌اثر باشه. A با epoch=7 متوقف می‌شه؛ B با epoch=8 تو storage fence رو ثبت می‌کنه و دو write متفاوت انجام می‌ده؛ بعد A برمی‌گرده و رد می‌شه. تأکید کن صرف صدور lease جدید تا قبل از رؤیت epoch تو storage، fence رو فعال نمی‌کنه. restart storage، تکرار عملیات و جابه‌جایی پیام‌ها رو با assertion مستقل بسنج.</p>",
+      "lab_en": "<p>Build your lease/epoch service and durable storage. In one transaction reject epoch below highest_epoch and persist a newer epoch with the effect. A new op_id in the same epoch is valid; retrying an old op_id is a no-op. Pause A at epoch 7; B installs epoch 8 at storage and performs two distinct writes; resume A and reject it. Issuing the lease alone doesn't activate your storage fence until storage observes it. Assert behavior across storage restart, operation retries and reordered messages.</p>",
+      "title_fa": "تمرین ۳ — fencing token عملی",
+      "title_en": "Exercise 3 — fencing tokens in practice",
+      "folder": "ch9-distributed-trouble",
+      "hue": "mint",
+      "followup_en": "Your storage restarts and forgets the highest fencing token. What failure becomes possible?",
+      "lab_en_duration": "1–3 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "epoch با هر lease زیاد می‌شه؛ storage مقادیر کمتر از بیشینه پذیرفته‌شده رو اتمیک رد می‌کنه. op_id مستقل هم retry رو از write تازه جدا می‌کنه.",
+        "en": "Your epoch increases per lease; your storage atomically rejects values below its highest accepted epoch. Your independent op_id spots retries."
+      }
+    },
+    {
+      "chapter": 9,
+      "number": 4,
+      "level": "senior",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 25,
+      "lab": "۱–۲ ساعت",
+      "reason": "safety/liveness برای استدلال خیلی به کارت میاد. یادت باشه مثال at-most-once delivery می‌تونه به گم‌شدن پیام برسه و فرض progress رو باید صریح بنویسی.",
+      "prompt": "داستان از این قراره که یه صف داری. safety رو این‌طور تعریف کن: «اثر پیام بیش از یه بار اعمال نشه» و liveness رو این‌طور: «پیام معتبر تحت بازیابی شبکه بالاخره اثر کنه». partition دائمی، redelivery و گم‌شدن dedup رو تحلیل کن. برای هر ادعا یه counterexample و فرض زمانی روشن بده.",
+      "signals": [
+        "delivery رو از application effect جدا می‌کنی",
+        "liveness رو بدون فرض شبکه/ظرفیت قول نمی‌دی",
+        "مثال نقض safety رو حتی با وجود progress نشون می‌دی"
+      ],
+      "followup": "حالا سیستم همه پیام‌ها رو رد می‌کنه؛ کدوم خاصیت ظاهراً سالم می‌مونه؟",
+      "sources": [
+        "jepsen",
+        "kafka"
+      ],
+      "reason_en": "Don't promise progress for free — you've got to state your recovery, network and capacity assumptions.",
+      "prompt_en": "Honestly, you've got a queue to reason about. Define no duplicate application effects as safety and eventual valid-message effects under recovery as liveness. Cover permanent partitions, redelivery and missing dedup state. Give a counterexample and an explicit timing assumption for each claim.",
+      "signals_en": [
+        "You separate delivery from your application effects",
+        "You don't promise liveness without network/capacity assumptions",
+        "You've got independent safety/liveness counterexamples"
+      ],
+      "lab_fa": "<p>برای یه سرویس صف‌محور ساده، دو خاصیت safety و liveness بنویس (مثلاً «هر پیام حداکثر یه بار تحویل می‌شه» و «هر پیام ارسال‌شده بالاخره تحویل می‌شه»). بعد یه سناریوی خرابی شبکه طراحی کن که liveness رو بشکنه ولی safety رو نه. <b>آیا برعکسش ممکنه؟</b></p>",
+      "lab_en": "<p>For a simple queue-based service, write two properties — one safety, one liveness (e.g. “each message is delivered at most once” and “each sent message is eventually delivered”). Then design a network failure breaking liveness but not safety. <b>Is the reverse possible?</b></p>",
+      "title_fa": "تمرین ۴ — safety/liveness",
+      "title_en": "Exercise 4 — safety/liveness",
+      "folder": "ch9-distributed-trouble",
+      "hue": "mint",
+      "followup_en": "Your service rejects every message. Which property can still look healthy?",
+      "lab_en_duration": "1–2 hours"
+    },
+    {
+      "chapter": 10,
+      "number": 1,
+      "level": "foundation",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 25,
+      "lab": "۱–۲ ساعت",
+      "reason": "ساعت Lamport پایه خوبیه و باید بلدش باشی. ولی پیاده‌سازی سه پروسه برای backend عمومی اولویت اول نیست.",
+      "prompt": "فرض کن سه تا process داری. send/receive و رخداد محلی رو با Lamport clock شماره‌گذاری کن. با tie-breaker از process ID ترتیب کامل بساز. یه مثال بزن که نشون بده L(a)<L(b) علت‌ومعلولی بودن رو اثبات نمی‌کنه؛ vector clock و هزینه‌ش رو هم مقایسه کن.",
+      "signals": [
+        "قاعده receive=max(local,received)+1 رو درست پیاده می‌کنی",
+        "ترتیب کل رو با causality یکی نمی‌گیری",
+        "یادت هست concurrency از Lamport قابل تشخیص نیست"
+      ],
+      "followup": "حالا دو رخداد داری بدون هیچ پیام. چه timestampهایی می‌تونن داشته باشن؟",
+      "sources": [
+        "lamport",
+        "atlassian"
+      ],
+      "reason_en": "You've got useful distributed-systems foundations here, though it's lower priority for general backend work.",
+      "prompt_en": "Picture this — you've got three processes passing messages. Label local events and messages using Lamport clocks and process-ID tie breaking. Show why increasing timestamps like L(a)<L(b) don't imply causality or detect concurrency; compare your vector-clock costs.",
+      "signals_en": [
+        "You get the receive rule right: receive=max(local,received)+1",
+        "You keep total order separate from causality",
+        "You know Lamport can't detect concurrency"
+      ],
+      "lab_fa": "<p>سه پروسه ساده بنویس که پیام رد و بدل می‌کنن و هر کدوم ساعت Lamport خودشون رو دارن. قاعده «افزایش هنگام رخداد» و «رسیدن به max هنگام دریافت» رو پیاده و تست کن. بعد سناریوی نمودار ۵ رو اجرا کن و نشون بده ترتیب نهایی timestampها دقیقاً <span class=\"ltr\">(1,A) &lt; (1,C) &lt; (2,B)</span> می‌شه. <b>سوال:</b> چه ورودی‌ای نشون می‌ده که این ساعت «هم‌زمانی» رو تشخیص نمی‌ده؟</p>",
+      "lab_en": "<p>Write three small processes that exchange messages, each keeping its own Lamport clock. Implement “increment on event” and “catch up to max on receive” and test them. Then run Diagram 5's scenario and show your final timestamp order is exactly <span class=\"ltr\">(1,A) &lt; (1,C) &lt; (2,B)</span>. <b>Question:</b> what input shows this clock can't detect “concurrency”?</p>",
+      "title_fa": "تمرین ۱ — ساعتِ Lamport عملی",
+      "title_en": "Exercise 1 — a working Lamport clock",
+      "folder": "ch10-consensus",
+      "hue": "sky",
+      "followup_en": "What timestamps can your two independent events with no messages have?",
+      "lab_en_duration": "1–2 hours"
+    },
+    {
+      "chapter": 10,
+      "number": 2,
+      "level": "staff",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "write با هدف w=3 هنوز کامل نشده و فقط یه replica مقدار تازه رو داره؛ read باید پیش از پاسخ، بیشینه نسخه رو به quorum برگردونه.",
+      "prompt": "تصور کن سه تا replica داری و write در جریانه که هنوز فقط به یکیش رسیده. دو تا quorum read بساز که اولی جدید و دومی قدیمی می‌خونه. بعد الگوریتم register رو با version مرتب و write-back به اکثریت پیش از برگشتن read مشخص کن. برای multi-writer مرحله query پیش از write و فرض membership ثابت رو تحلیل کن.",
+      "signals": [
+        "w=3 تأییدشده روی همه رو با partial write یکی نمی‌گیری",
+        "background repair رو با synchronous quorum write-back جدا می‌کنی",
+        "فرض‌های version، crash و concurrent writer رو روشن می‌کنی"
+      ],
+      "followup": "حالا اگه یه reader بعد از خوندن مقدار جدید و قبل از write-back بمیره، کدوم read باید completed حساب بشه؟",
+      "sources": [
+        "abd",
+        "jepsen"
+      ],
+      "reason_en": "Your write targeting w=3 is incomplete with one updated replica; your reads must write the maximum version back to a quorum before replying.",
+      "prompt_en": "Here's the thing — you've got three replicas and an in-flight write that's reached only one. Construct new-then-old quorum reads, then specify ordered versions and majority write-back before returning a read. Discuss a query phase for multiple writers, fixed membership and crash assumptions.",
+      "signals_en": [
+        "You separate partial writes from acknowledged w=3 writes",
+        "You separate background repair from quorum write-back",
+        "You've nailed version and writer assumptions"
+      ],
+      "lab_fa": "<p>سه replica ابتدا v1 دارن. write تک‌نویسنده با هدف w=3 فقط n1 رو به v2 رسونده و هنوز کامل نشده. read اول با r=2 از {n1,n2} مقدار v2 و read دوم که بعد از پایان اول شروع می‌شه از {n2,n3} مقدار v1 می‌گیره؛ history رو رسم کن و نقض new-then-old رو ثابت کن. نسخه اصلاح‌شده، max نسخه رو پیش از پاسخ read به quorum دوگرهی write-back می‌کنه و replica هرگز به نسخه کمتر عقب نمی‌گرده. قبل و بعد از write-back crash تزریق کن و completed رو از دید caller تعریف کن. read repair پس‌زمینه این شرط رو نمی‌ده. مدل SWMR با عضویت ثابت رو صریح بنویس؛ برای MWMR query timestamp قبل از write، tag یکتای مرتب و quorum مناسب لازمه.</p>",
+      "lab_en": "<p>Start three replicas at v1. Your incomplete single-writer write targeting w=3 has updated only n1 to v2. Read1 from {n1,n2} with r=2 returns v2; Read2 starts after Read1 completes and returns v1 from {n2,n3}. Draw the history and prove new-then-old violates linearizability. Fix it with maximum-version write-back to a two-node quorum before returning, with replicas rejecting version regression. Inject crashes before and after write-back; completion is observed by the caller. Background repair doesn't satisfy the condition. State fixed-membership SWMR assumptions; MWMR additionally needs pre-write timestamp queries, uniquely ordered tags and suitable quorums.</p>",
+      "title_fa": "تمرین ۲ — quorum و نقض خطی‌پذیری",
+      "title_en": "Exercise 2 — quorums and a linearizability violation",
+      "folder": "ch10-consensus",
+      "hue": "sky",
+      "followup_en": "Your reader crashes after seeing the new value but before write-back. Should that read count as completed?",
+      "lab_en_duration": "3–6 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "write با هدف w=3 هنوز کامل نشده و فقط یه replica مقدار تازه رو داره؛ read باید پیش از پاسخ، بیشینه نسخه رو به quorum برگردونه.",
+        "en": "Your write targeting w=3 is incomplete with one updated replica; your reads must write the maximum version back to a quorum before replying."
+      }
+    },
+    {
+      "chapter": 10,
+      "number": 3,
+      "level": "senior",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 35,
+      "lab": "۲–۴ ساعت",
+      "reason": "رزرو بادوام بازه پیش از صدور، یکتایی رو با پذیرش gap حفظ می‌کنه؛ شاردها می‌تونن بازه یا namespace جدا داشته باشن.",
+      "prompt": "حالا مولد ID رو با رزرو پایدار بازه طراحی کن و crash وسط دسته رو تحلیل کن. uniqueness، gap-free، ترتیب تخصیص و ترتیب مشاهده real-time رو جدا تعریف کن. طرح مرکزی، UUID و shard-prefixed ID رو مقایسه کن؛ برای failover، allocator رو fence کن.",
+      "signals": [
+        "high-water mark رو قبل از صدور ID پایدار می‌کنی",
+        "gap رو از duplicate جدا می‌کنی",
+        "نیاز به هماهنگی رو به ضمانت ordering وصل می‌کنی"
+      ],
+      "followup": "حالا دو تا node بازه جدا دارن؛ آیا IDهای صادرشده به ترتیب زمان جهانی زیاد می‌شن؟",
+      "sources": [
+        "amazon",
+        "atlassian"
+      ],
+      "reason_en": "You durably reserve ranges before issuing IDs, so you keep uniqueness with gaps; your shards may allocate disjoint ranges or namespaces.",
+      "prompt_en": "Think of it — you're building an ID generator. Persist range reservations before issuing IDs and crash mid-range. Separate uniqueness, gaplessness, allocation order and real-time observation. Compare a centralized allocator, UUIDs and shard-prefixed IDs; fence your failover.",
+      "signals_en": [
+        "You persist your high-water mark before issuing IDs",
+        "You separate gaps from duplicate IDs",
+        "You tie coordination to your ordering guarantee"
+      ],
+      "lab_fa": "<p>مولد شناسه، high-water mark دسته رو قبل از تحویل اولین ID پایدار می‌کنه. دسته ۱ تا ۵ رو رزرو کن، ۱ تا ۳ رو بده، crash کن و از ۶ شروع کن؛ نبود تکرار و مجازبودن gap رو assert کن. بعد دو allocator با بازه بادوام جدا یا namespace جدا بساز و یکتایی رو بیازما. uniqueness، gap-free، ترتیب تخصیص و ترتیب real-time پاسخ‌های غیرهم‌پوشان رو جدا تعریف کن؛ batching و چند allocator ممکنه ترتیب جهانی رو از بین ببره. تو failover هیچ بازه رزروشده رو دوباره واگذار نکن و reserve بعدی رو با epoch تو storage محافظت کن. fence روی reserve به‌تنهایی پاسخ‌های باقی‌مونده تو RAM رهبر قدیم رو متوقف نمی‌کنه؛ برای ترتیب جهانی، مسیر پاسخ هم باید مالک معتبر رو کنترل کنه.</p>",
+      "lab_en": "<p>Persist each batch high-water mark before issuing its first ID. Reserve 1..5, issue 1..3, crash and restart at 6; assert no duplicates with allowed gaps. Then implement two allocators with durably disjoint ranges or namespaces and test uniqueness. Define uniqueness, gap-free allocation, allocation order and real-time ordering of non-overlapping responses separately; batching across allocators can break global order. Never reassign reserved ranges after failover, and epoch-fence future reservations at storage. A reserve fence alone can't stop an old leader serving its remaining RAM IDs; global ordering also needs a valid-owner check on the response path.</p>",
+      "title_fa": "تمرین ۳ — مولدِ شناسه‌ی oracle با failover",
+      "title_en": "Exercise 3 — an oracle ID generator with failover",
+      "folder": "ch10-consensus",
+      "hue": "sky",
+      "followup_en": "Two nodes issue IDs from disjoint ranges. Do your IDs increase in global real-time order?",
+      "lab_en_duration": "2–4 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "رزرو بادوام بازه پیش از صدور، یکتایی رو با پذیرش gap حفظ می‌کنه؛ شاردها می‌تونن بازه یا namespace جدا داشته باشن.",
+        "en": "You durably reserve ranges before issuing IDs, so you keep uniqueness with gaps; your shards may allocate disjoint ranges or namespaces."
+      }
+    },
+    {
+      "chapter": 10,
+      "number": 4,
+      "level": "staff",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۴–۸ ساعت",
+      "reason": "linearizability checker برای infra/database عالیه و حسابی به کارت میاد. ولی تو جلسه معمول بیشتر history reasoning ازت می‌پرسن.",
+      "prompt": "قضیه اینه که یه history کوچک داری شامل invoke/return از read و write که باید روی register خطی‌سنجی کنی. ترتیب real-time رو حفظ کن و عملیات هم‌پوشان رو جابه‌جا کن. برای test harness bounded search طراحی کن؛ pending operation و timeout نامعلوم رو درست مدل کن.",
+      "signals": [
+        "completion قبل از invocation بعدی تقدم اجباری داره",
+        "خواندن stale بعد از write تمام‌شده رو رد می‌کنی",
+        "یادت هست checker اثبات همه اجراهای آینده نیست"
+      ],
+      "followup": "حالا timeout یه write رو failed حساب می‌کنی یا indeterminate؟ چرا؟",
+      "sources": [
+        "jepsen",
+        "abd"
+      ],
+      "reason_en": "You're getting a specialist checker lab here, but small-history reasoning is your live interview version.",
+      "prompt_en": "Honestly, you've got a small register history with invoke/return reads and writes to check. Preserve real-time precedence and reorder overlapping operations. Design bounded search for your test harness, model pending/indeterminate operations and explain the limits of sampled histories.",
+      "signals_en": [
+        "You enforce real-time precedence before the next invocation",
+        "You reject stale reads after a completed write",
+        "You know your checker can't prove all future runs"
+      ],
+      "lab_fa": "<p>یه key-value store ساده بساز و یه تست‌کننده که زمان شروع و پایان هر read/write رو ثبت می‌کنه. بعد الگوریتمی بنویس که بررسی می‌کنه آیا می‌شه این عملیات‌ها رو تو یه ترتیب معتبر register چید (هر read مقدار آخرین write قبل خودش رو برگردونه) طوری که ترتیب زمان واقعی هم رعایت بشه. <b>سوال:</b> با اجرای این خطی‌سنج روی پیاده‌سازی «خواندن از replica»، کدوم اجراها رد می‌شن؟</p>",
+      "lab_en": "<p>Build a tiny key-value store plus a tester recording each read/write's start and end time. Then write an algorithm checking whether these operations fit a valid register order (each read returning the latest write before it) that also respects real-time order. <b>Question:</b> running this checker on a “read from any replica” implementation, which executions fail?</p>",
+      "title_fa": "تمرین ۴ — خطی‌سنجِ ساده",
+      "title_en": "Exercise 4 — a mini linearizability checker",
+      "folder": "ch10-consensus",
+      "hue": "sky",
+      "followup_en": "Do you model your timed-out write as failed or indeterminate, and why?",
+      "lab_en_duration": "4–8 hours"
+    },
+    {
+      "chapter": 11,
+      "number": 1,
+      "level": "senior",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 30,
+      "lab": "۲–۴ ساعت",
+      "reason": "قضیه اینه که aggregation با سقف حافظه برای کار data/platform به دردت می‌خوره. pipeline یونیکس فقط ابزار تمرینه، و هیچ عدد جادویی برای آستانه URL متمایز وجود نداره.",
+      "prompt": "فرض کن لاگت از RAM بزرگ‌تره و قراره top URLها رو دربیاری. حساب کن hash aggregation کجا جواب می‌ده و کجا external sort. یادت باشه cardinality، سقف RAM، spill، هزینه I/O و approximate counting رو شفاف کنی. بنچمارکتت هم باید ورودی و خروجی برابر با memory cap مشخص داشته باشه، و آستانه شکست رو فقط برای همون محیط خودت گزارش کنی.",
+      "signals": [
+        "working set رو به distinct keys و overhead گره می‌زنی، حدس نمی‌زنی",
+        "OOM رو با کندی معمولی قاطی نمی‌کنی",
+        "sort spill و hash spill/partition رو جدا حساب می‌کنی"
+      ],
+      "followup": "حالا فقط top-100 تقریبی بخوای، کدوم قید رو شل می‌کنی؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Here's the thing, memory-bounded aggregation matters for your data and platform work. The Unix pipeline is just a teaching aid, and there's no universal distinct-URL threshold.",
+      "prompt_en": "Picture this, your logs don't fit in RAM and you've got to find the top URLs. You compare hash aggregation against external sort, and you spell out cardinality, your RAM cap, spill behavior, I/O cost, and approximate counting. You run a fair benchmark with equal outputs under one stated memory cap, and you report the breaking point for your own setup only.",
+      "signals_en": [
+        "You tie working set to cardinality and object overhead",
+        "You don't mistake OOM for ordinary slowness",
+        "You account for sort spill and hash spill and partitioning separately"
+      ],
+      "lab_fa": "<p>فرض کن یه فایل لاگ چند صد هزار خطی داری، یا لاگ واقعی وب‌سرورت رو بردار. اول pipeline واقعی <code>cat | awk | sort | uniq -c | sort -r -n | head</code> رو اجرا و زمان بگیر. بعد همون کار رو با hash aggregation تو پایتون بزن و مقایسه کن. حالا ورودی رو بزرگ کن تا working set از حافظه بزنه بیرون و نگاه کن چی می‌شه. <b>سوال:</b> تو محیط خودت، با چند URL متمایز روش hash از sort کندتر یا ناممکن می‌شه، و چرا؟</p>",
+      "lab_en": "<p>Build a sample log file (a few hundred thousand lines) or grab a real web-server log. Run the full <code>cat | awk | sort | uniq -c | sort -r -n | head</code> pipeline with real commands and time it. Then do the same job with hash aggregation in Python and compare. Now grow the input until your working set outgrows memory and watch what breaks. <b>Question:</b> in your own setup, at how many distinct URLs does hashing lose to sort, and why?</p>",
+      "title_fa": "تمرین ۱ — pipeline در برابرِ تجمیعِ hash",
+      "title_en": "Exercise 1 — pipeline vs hash aggregation",
+      "folder": "ch11-batch-processing",
+      "hue": "lilac",
+      "followup_en": "If you only need an approximate top-100, which constraint do you relax?",
+      "lab_en_duration": "2–4 hours"
+    },
+    {
+      "chapter": 11,
+      "number": 2,
+      "level": "senior",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "تصور کن دو جریان جدا داری که فقط با user_id مرتب می‌شن و به‌ازای هر کاربر یه پروفایل یکتا داری. mixed reducer هم بدون profile-first ordering یا buffering جمع نمی‌شه.",
+      "prompt": "تصور کن کلیک‌های بزرگ داری و به‌ازای هر user فقط یه پروفایل یکتا. هر دو جریان جدا رو با external sort برحسب user_id مرتب کن و با streaming merge join بچسبونشون. یادت باشه null و missing profile و skew رو تعریف کنی. بعد جریان mixed reducer رو بذار کنارش که توش profile-first secondary sort یا buffering لازمه، و بگو قرارداد این دو مدل چه فرقی داره.",
+      "signals": [
+        "sort بزرگ‌تر از حافظه رو با spill واقعی روی دیسک انجام می‌دی",
+        "uniqueness پروفایل و join type رو مشخص می‌کنی",
+        "دو sorted stream جدا رو با mixed reducer قاطی نمی‌کنی"
+      ],
+      "followup": "اگه به‌ازای هر user چند نسخه تاریخی از پروفایل داشته باشی، کلیک باید به کدوم نسخه بچسبه؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Think of it, you've got two separate streams sorted only by user_id with one unique profile per user. And your mixed reducer won't work without profile-first ordering or buffering.",
+      "prompt_en": "Think of it, you've got huge clicks and just one unique profile per user. You externally sort both separate streams by user_id and join them with a streaming merge join. You define null and missing profiles plus skew. Then you contrast that with a mixed reducer stream where you need profile-first secondary sort or buffering, and you explain why the two contracts differ.",
+      "signals_en": [
+        "You spill a bigger-than-memory sort to disk for real",
+        "You pin down profile uniqueness and the join type",
+        "You don't confuse two sorted streams with a mixed reducer"
+      ],
+      "lab_fa": "<p>دو CSV کلیک (user_id,url,ts) و پروفایل یکتا (user_id,dob) بساز که از سقف chunk مرتب‌سازی بزرگ‌تر باشن. هر دو رو با spill واقعی به دیسک برحسب user_id مرتب کن و با دو cursor روشون left join بزن؛ برای پروفایل گمشده NULL بده و metric ثبت کن. توضیح بده چرا join فقط به O(1) state پروفایل نیاز داره، ولی حافظه sort و merge fan-in رو باید جدا حساب کنی. بعد یه جریان mixed reducer بساز که توش کلیک زودتر از پروفایل می‌رسه، و هزینه buffering رو با profile-first secondary sort مقایسه کن. ترتیب ts فقط وقتی لازمه که قرارداد خروجی بخوادش. skew و پروفایل تکراری رو هم تست کن و سیاست reject یا aggregation رو صریح بنویس.</p>",
+      "lab_en": "<p>Create clicks (user_id,url,ts) and unique profiles (user_id,dob) CSVs larger than your sort chunk limit. Externally sort both by user_id with real disk spills, then left-join them with two cursors; emit NULL and a metric for missing profiles. Explain why the join needs only O(1) profile state while you still account for sort memory and merge fan-in separately. Then build a mixed reducer stream where clicks arrive before profiles, and compare buffering cost against profile-first secondary sort. Timestamp order matters only if your output contract demands it. Test skew and duplicate profiles with an explicit reject or aggregation policy.</p>",
+      "title_fa": "تمرین ۲ — sort-merge join روی دو فایلِ بزرگ‌تر از حافظه",
+      "title_en": "Exercise 2 — sort-merge join on two bigger-than-memory files",
+      "folder": "ch11-batch-processing",
+      "hue": "lilac",
+      "followup_en": "With multiple historical profiles per user, which version should a click join to?",
+      "lab_en_duration": "3–6 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "تصور کن دو جریان جدا داری که فقط با user_id مرتب می‌شن و به‌ازای هر کاربر یه پروفایل یکتا داری. mixed reducer هم بدون profile-first ordering یا buffering جمع نمی‌شه.",
+        "en": "Think of it, you've got two separate streams sorted only by user_id with one unique profile per user. And your mixed reducer won't work without profile-first ordering or buffering."
+      }
+    },
+    {
+      "chapter": 11,
+      "number": 3,
+      "level": "staff",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۴–۸ ساعت",
+      "reason": "قضیه اینه که shuffle و skew برای کارت تو data infra مهمه. ولی لازم نیست همه فایل‌ها رو از صفر بسازی؛ اون بخش، لب اختیاری طولانیه.",
+      "prompt": "قضیه اینه که می‌خوای shuffle برای group-by بسازی. partition یکسان، sort محلی و merge تو reducer رو طراحی کن. حساب کن hot key، حجم شبکه، combiner و checksum فایل میانی چی می‌شن. حالا خروجی یه mapper خراب می‌شه؛ بگو دقیقاً چی رو بر اساس کدوم lineage دوباره اجرا می‌کنی.",
+      "signals": [
+        "hash رو تو همه workerها ثابت و مشترک نگه می‌داری",
+        "retry هر mapper رو با attempt جدا و ایزوله اجرا می‌کنی",
+        "side effect بیرونی رو وسط replay راه نمی‌دی چون قرارداد رو می‌شکنه"
+      ],
+      "followup": "یه key نصف داده رو داشته باشه، چطور reducer رو از hotspot نجات می‌دی؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Here's the thing, shuffle and skew really matter for your data-infra work. But you don't have to build every file from scratch; that's an optional extended lab.",
+      "prompt_en": "Here's the thing, you're building the shuffle for a group-by. You design identical partitioning, mapper-local sorting, and the reducer merge. You work through hot keys, network volume, the combiner, and checksums on intermediate files. Then one mapper's output corrupts, so you say exactly what you rerun and which lineage makes it safe.",
+      "signals_en": [
+        "You keep one stable shared hash across workers",
+        "You isolate each mapper retry in its own attempt",
+        "You keep external side effects out so your retries stay deterministic and safe"
+      ],
+      "lab_fa": "<p>یه shuffle چند-worker بنویس: N کارگر که رکوردها رو با <code>hash(key) % N</code> partition می‌کنن، هر worker به‌ازای هر partition یه فایل مرتب می‌نویسه (مثل m1r2)، و مرحله reduce فایل‌های هر partition رو mergesort می‌کنه. روی داده نمونه تست کن که همه رکوردهای هم‌کلید کنار هم برسن. <b>سوال:</b> اگه یه فایل میانی یه worker خراب بشه، برای ادامه job دقیقاً چی رو دوباره اجرا می‌کنی — و چرا اجراش امنه؟</p>",
+      "lab_en": "<p>Write a multi-worker shuffle: N workers partitioning records by <code>hash(key) % N</code>, each worker writing one sorted file per partition (like m1r2), with the reduce stage mergesorting each partition's files. Test on sample data that same-key records all land together. <b>Question:</b> if one worker's intermediate file corrupts, what exactly do you rerun to continue the job — and why is rerunning it safe?</p>",
+      "title_fa": "تمرین ۳ — یک shuffle ساده",
+      "title_en": "Exercise 3 — a mini shuffle",
+      "folder": "ch11-batch-processing",
+      "hue": "lilac",
+      "followup_en": "One key holds half your records. How do you save your reducer from the hotspot?",
+      "lab_en_duration": "4–8 hours"
+    },
+    {
+      "chapter": 11,
+      "number": 4,
+      "level": "staff",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "داستان از این قراره که publication اتمیک واقعاً به کارت میاد. ولی یادت باشه rename تو فایل‌سیستم محلی رو بی‌قید به object storage تعمیم ندی.",
+      "prompt": "داستان از این قراره که یه job چندtaskی روی ورودی immutable داری. attempt output جدا و manifest نسخه‌دار طراحی کن. crash وسط write و قبل از publish تزریق کن. یادت باشه خواننده باید همیشه یه نسخه کامل و ثابت ببینه؛ CAS و atomic pointer و cleanup و retry رو متناسب با همون storage خودت انتخاب کن.",
+      "signals": [
+        "task commit رو با job publish قاطی نمی‌کنی",
+        "خواننده manifest رو یه بار pin می‌کنه و باهاش کار می‌کنه",
+        "partial attempt و نسخه قدیمی رو امن جمع می‌کنی"
+      ],
+      "followup": "دو job هم‌زمان روی یه نام خروجی publish کنن، کدوم نسخه برنده می‌شه؟",
+      "sources": [
+        "atlassian",
+        "jepsen"
+      ],
+      "reason_en": "Honestly, atomic publication is genuinely useful for you. But don't assume your local rename semantics carry over to object storage.",
+      "prompt_en": "Honestly, you've got a multi-task job over immutable inputs. You design versioned attempt outputs plus a manifest. You inject a crash mid-write and another one just before publish. Remember, your readers must always see one complete pinned version, so you pick your CAS or atomic pointer, cleanup, and retry to match your storage.",
+      "signals_en": [
+        "You separate task completion from job publication",
+        "You let each reader pin one manifest version",
+        "You clean up partial attempts and old versions safely"
+      ],
+      "lab_fa": "<p>یه job چندtaskی بساز که shardهای ورودی immutable رو به shardهای خروجی تبدیل می‌کنه. بعد یه «خراب‌کننده» اضافه کن: با یه احتمال مشخص، وسط نوشتن خروجی یه task بمیره. منطق retry رو پیاده کن: خروجی ناقص رو پاک کن، task رو دوباره اجرا کن، و فقط وقتی همه موفق شدن commit کن. آخرش تست کن: خواننده یا «کل نتیجه» رو می‌بینه یا هیچی، حتی با چند خرابی وسط راه. <b>سوال:</b> اگه به‌جای پاک‌کردن خروجی ناقص نگهش داری و task رو دوباره اجرا کنی، چه نتیجه‌ای ممکنه بگیری؟</p>",
+      "lab_en": "<p>Build a multi-task job turning immutable input shards into output shards. Then add a \"killer\": with some probability, die mid-way through writing one task's output. Implement your retry logic: delete partial output, rerun the task, and commit only after everything succeeds. Finally test it: readers see either \"the whole result\" or nothing, even with several mid-way failures. <b>Question:</b> if you keep partial output instead of deleting it, then rerun the task — what could you end up with?</p>",
+      "title_fa": "تمرین ۴ — شبیه‌سازیِ بازتلاش و all-or-nothing",
+      "title_en": "Exercise 4 — simulating retry and all-or-nothing",
+      "folder": "ch11-batch-processing",
+      "hue": "lilac",
+      "followup_en": "Two jobs publish to the same output name at once. Which version wins?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 12,
+      "number": 1,
+      "level": "staff",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۴–۸ ساعت",
+      "reason": "فرض کن checkpoint رو با کلید (topic,partition) همراه totalها commit می‌کنی. مالکیت epoch هم تو DB و تو همون تراکنش چک می‌شه.",
+      "prompt": "فرض کن از Kafka با سه partition می‌خونی و click count رو تو DB نگه می‌داری. اثر و checkpoint هر (topic,partition) رو تو یه تراکنش ذخیره کن. یادت باشه last_offset هر کاربر فقط با key-to-partition ثابت معنا داره. crash، گم‌شدن ACK، rebalance و consumer کهنه رو با fencing و replay مرتب تحلیل کن.",
+      "signals": [
+        "offset دو partition جدا رو با هم مقایسه نمی‌کنی",
+        "اثر و checkpoint رو اتمیک با هم commit می‌کنی",
+        "پرش offset، writer هم‌زمان و rebalance رو پوشش می‌دی"
+      ],
+      "followup": "تعداد partitionها عوض بشه و کاربر جابه‌جا بشه، dedup key رو چطور مهاجرت می‌دی؟",
+      "sources": [
+        "kafka",
+        "idempotency"
+      ],
+      "reason_en": "Picture this, you commit checkpoints keyed by (topic,partition) together with your totals. And you check the owner epoch in the sink database inside that same transaction.",
+      "prompt_en": "Picture this, you're counting clicks from three Kafka partitions into a database. You commit each (topic,partition) effect and checkpoint together in one transaction. Remember, a per-user last_offset means something only with fixed key-to-partition routing. You walk through crashes, lost ACKs, rebalances, and stale consumers with fencing and ordered replay.",
+      "signals_en": [
+        "You never compare offsets across partitions",
+        "You commit output and checkpoint atomically",
+        "You cover offset jumps, concurrent writers, and rebalances"
+      ],
+      "lab_fa": "<p>تاپیک clicks با سه پارتیشن و routing ثابت user_id داری. جدول click_counts(user_id,total) و consumer_checkpoints(topic,partition,last_offset,owner_epoch) با کلید مرکب بساز. برای هر پارتیشن، سطر checkpoint رو تو تراکنش قفل کن، epoch رو چک کن، فقط رکوردهای مرتب بعد از last_offset رو اعمال کن و totalها و آخرین offset واقعاً پردازش‌شده رو با هم commit کن؛ ACK بروکر بعد از commit میاد. هم‌زمانی دو batch تو یه epoch رو هم باید با قفل و شرط تراکنشی کنترل کنی. epoch گروه Kafka خودکار DB رو fence نمی‌کنه: انتقال مالکیت باید epoch معتبر رو تو sink نصب کنه. crash، گم‌شدن ACK، replay، مالک کهنه و دو پارتیشن با offset یکسان رو تست کن. checkpoint فعال رو با TTL پاک نکن؛ نبود تاریخچه لازم یا تغییر routing به cutover، event_id و بازسازی صریح نیاز داره.</p>",
+      "lab_en": "<p>Use a three-partition clicks topic with fixed user_id routing. Create click_counts(user_id,total) and consumer_checkpoints(topic,partition,last_offset,owner_epoch) with a composite checkpoint key. Lock the partition checkpoint inside a transaction, validate the epoch, process ordered records newer than last_offset, and commit totals plus the last actually processed offset together; your broker ACK follows the commit. Serialize batches even within one epoch. Kafka group epochs don't automatically fence your database: ownership transfer must install a valid epoch at the sink. Test crashes, lost ACKs, replay, stale owners, and equal offsets in different partitions. Never expire active checkpoints by TTL; missing history or routing changes need explicit cutover, event IDs, and rebuilding.</p>",
+      "title_fa": "تمرین ۱ — شمارندهٔ exactly-once روی کافکا و پایگاه داده",
+      "title_en": "Exercise 1 — an exactly-once counter on Kafka and a database",
+      "folder": "ch12-stream-processing",
+      "hue": "rose",
+      "followup_en": "Partition count changes and a user moves. How do you migrate the dedup identity?",
+      "lab_en_duration": "4–8 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "فرض کن checkpoint رو با کلید (topic,partition) همراه totalها commit می‌کنی. مالکیت epoch هم تو DB و تو همون تراکنش چک می‌شه.",
+        "en": "Picture this, you commit checkpoints keyed by (topic,partition) together with your totals. And you check the owner epoch in the sink database inside that same transaction."
+      }
+    },
+    {
+      "chapter": 12,
+      "number": 2,
+      "level": "senior",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "تصور کن event-time join و late data کارت اصلیته تو streaming. ولی عدد ثابت چند دقیقه برای بستن پنجره بدون توزیع lateness خودت توجیه نداره.",
+      "prompt": "تصور کن search و click رو با session و event time تو پنجره یک‌ساعته join می‌کنی. هر دو arrival order، dedup و تعریف CTR رو پوشش بده. watermark، idle partition، allowed lateness و اصلاحیه رو بر اساس داده lateness خودت انتخاب کن؛ تو throughput ده‌برابری هم state و backpressure رو برآورد کن.",
+      "signals": [
+        "processing time رو با event time قاطی نمی‌کنی",
+        "join چندبه‌چند رو بی‌دلیل بادکنک نمی‌کنی که CTR چند برابر شه",
+        "late-drop و correction رو با metric جدا می‌سنجی"
+      ],
+      "followup": "یه partition بیکار watermark رو نگه داره، پنجره‌ها رو چطور می‌بندی؟",
+      "sources": [
+        "kafka",
+        "atlassian"
+      ],
+      "reason_en": "Think of it, your event-time join and late data are the real streaming work. But a fixed few-minute timeout means nothing without your own lateness distribution.",
+      "prompt_en": "Think of it, you're joining search and click by session and event time in a one-hour window. You handle either arrival order, dedup, and your CTR definition. You pick your watermark, idle-partition policy, allowed lateness, and corrections from your own lateness data; then you estimate state and backpressure at tenfold throughput.",
+      "signals_en": [
+        "You don't confuse event time with processing time",
+        "You don't let many-to-many joins inflate your CTR",
+        "You metric late drops and corrections separately"
+      ],
+      "lab_fa": "<p>برای نرخ کلیک، می‌خوای استریم جستجو و کلیک رو با session id و پنجره یک‌ساعته join کنی. تصمیم بگیر و مستدل بنویس: (الف) اگه کلیک قبل از جستجو برسه state رو چطور می‌چینی که هر دو ترتیب جواب بده؛ (ب) timeout بستن پنجره رو چند دقیقه بعد از پایان ساعت می‌ذاری و watermark رو از کجا می‌گیری؛ (پ) با دیررس بعد از بستن چی کار می‌کنی — بی‌خیال می‌شی یا اصلاحیه می‌دی؟ اثر هر کدوم روی متریک «نرخ کلیک» چیه و چطور متریکش می‌کنی؛ (ت) اگه throughput ده برابر بشه، state بافر چقدر رشد می‌کنه و کدوم بخشش رو می‌بری روی دیسک؟</p>",
+      "lab_en": "<p>For click rate, you want to join the search and click streams on session id with a one-hour window. Decide and justify in writing: (a) if a click arrives before the search, how do you arrange state so both orders work; (b) how many minutes past the hour do you set the closing timeout, and where do you get the watermark from; (c) what do you do with post-close laggards — ignore or correct? What's each choice's effect on your \"click rate\" metric, and how do you metric it; (d) if throughput grows tenfold, how much does your buffer state grow and which part do you move to disk?</p>",
+      "title_fa": "تمرین ۲ — join جستجو–کلیک با دیررس‌ها",
+      "title_en": "Exercise 2 — a search–click join with laggards",
+      "folder": "ch12-stream-processing",
+      "hue": "rose",
+      "followup_en": "An idle partition holds back your watermark. How do you close windows safely?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 12,
+      "number": 3,
+      "level": "staff",
+      "priority": "core",
+      "decision": "correct",
+      "minutes": 45,
+      "lab": "۴–۸ ساعت",
+      "reason": "قضیه اینه که snapshot سازگار باید با مرز معتبر لاگ هماهنگ بشه. topic رویداد و topic state کلید و retention متفاوت دارن، و bootstrap هم هزینه قابل‌اندازه‌گیری داره.",
+      "prompt": "قضیه اینه که می‌خوای ایندکس جستجو بسازی بدون dual write، با قرارداد event مستقل از schema داخلی. تراکنش business+outbox، snapshot سازگار مرجع و مرز LSN رو مشخص کن. dedup با event-ID رو از state فشرده با entity key و tombstone جدا کن؛ lag، WAL retention، rebuild و schema change رو تست کن.",
+      "signals": [
+        "gap و duplicate موقع snapshot و replay رو پوشش می‌دی",
+        "کلید compaction و معنای delete رو صریح می‌کنی",
+        "فشار snapshot رو صفر فرض نمی‌کنی و throttling می‌ذاری"
+      ],
+      "followup": "سطرهای قدیمی outbox که purge شدن، مصرف‌کننده جدید state کامل رو از کجا می‌سازه؟",
+      "sources": [
+        "outbox",
+        "cdc",
+        "kafka"
+      ],
+      "reason_en": "Here's the thing, your consistent snapshot must line up with a valid log boundary. Your event and state topics have different keys and retention, and your bootstrap has measurable cost.",
+      "prompt_en": "Here's the thing, you're building a search view with no dual writes and an event contract independent of your internal schema. You pin down business+outbox atomicity, a consistent record snapshot, and its LSN boundary. You separate event-ID dedup from compacted state with entity keys and tombstones; then you test lag, WAL retention, rebuilds, and schema changes.",
+      "signals_en": [
+        "You cover snapshot gaps, duplicates, and replay",
+        "You spell out your compaction key and delete semantics",
+        "You never assume zero snapshot pressure and you throttle it"
+      ],
+      "lab_fa": "<p>business row و outbox(event_id,entity_key,entity_version,type,payload) رو تو یه تراکنش بنویس. snapshot کامل داده مرجع رو با پروتکل connector و مرز LSN سازگار بگیر؛ فقط خوندن LSN قبل یا بعد یه SELECT تضمین هماهنگی نمی‌ده. شروع کم‌ریسک، snapshot رسمی connector هست؛ snapshot از replica فقط با پشتیبانی نسخه و هماهنگی مرز مجازه. topic رویداد با حفظ ترتیب هر entity و event_id برای dedup، و state topic اختیاری با کلید entity و compaction رو جدا تعریف کن؛ مقدار null روی کلید entity نقش tombstone داره. بار IO، CPU، lag و WAL رو با بودجه اعلام‌شده محدود کن؛ قول «بی‌فشار» یا «همیشه تازه» نده. bootstrap اول snapshot رو نصب می‌کنه بعد تغییرها رو با version guard اعمال می‌کنه تا replay کهنه state رو عقب نبره. kill و restart، delete، purge شدن outbox و توقف بیش از retention رو با checksum تو مرز یکسان تست کن؛ ساخت projection نباید به موندن کل تاریخ outbox تکیه کنه.</p>",
+      "lab_en": "<p>Write business rows and outbox(event_id,entity_key,entity_version,type,payload) atomically. Grab a complete record snapshot aligned with a consistent LSN using the connector protocol; reading an LSN around an arbitrary SELECT won't coordinate it. Start with the connector's supported snapshot mode; replica snapshots need version support and coordinated boundaries. Define an event topic with per-entity ordering plus event-ID dedup separately from an optional entity-keyed compacted state topic; null values at entity keys encode tombstones. Budget your I/O, CPU, replica lag, and WAL: never promise zero load or perpetual freshness. Install the snapshot before ordered catch-up and use version guards so stale replay can't drag state backward. Test kill and restart, deletes, purged outbox, and retention overruns with checksums at a common boundary; your projection rebuilds can't depend on keeping every historical outbox row.</p>",
+      "title_fa": "تمرین ۳ — آوردنِ ایندکسِ تازه با CDC بدونِ قطعی",
+      "title_en": "Exercise 3 — bringing a fresh index with CDC, outage-free",
+      "folder": "ch12-stream-processing",
+      "hue": "rose",
+      "followup_en": "Old outbox rows have been purged. Where does your new consumer get complete state?",
+      "lab_en_duration": "4–8 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "قضیه اینه که snapshot سازگار باید با مرز معتبر لاگ هماهنگ بشه. topic رویداد و topic state کلید و retention متفاوت دارن، و bootstrap هم هزینه قابل‌اندازه‌گیری داره.",
+        "en": "Here's the thing, your consistent snapshot must line up with a valid log boundary. Your event and state topics have different keys and retention, and your bootstrap has measurable cost."
+      }
+    },
+    {
+      "chapter": 13,
+      "number": 1,
+      "level": "senior",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 45,
+      "lab": "۲–۴ ساعت",
+      "reason": "فرض کن انتقال با request ID و پاسخ گم‌شده مسئله اصلیته تو backend. با فصل ۸ هم‌پوشانی داره، ولی اینجا endpoint و replay سرتاسری محوره.",
+      "prompt": "فرض کن API انتقال بین دو حساب داری. request ID رو از client تا DB ببر. payload و نتیجه رو به ID بچسبون؛ UNIQUE، debit و credit و log باید اتمیک باشن. پاسخ commit گم‌شده و retry رو تحلیل کن و projection موجودی رو مستقل از log بساز.",
+      "signals": [
+        "دو transfer یکسان با ID متفاوت رو مجاز می‌دونی",
+        "همون ID با payload متفاوت رو رد می‌کنی",
+        "balance invariant و نتیجه replay رو حفظ می‌کنی"
+      ],
+      "followup": "دو درخواست هم‌زمان با یه ID برسن؛ پاسخ موفق یا pending رو چطور تعیین می‌کنی؟",
+      "sources": [
+        "idempotency",
+        "postgres"
+      ],
+      "reason_en": "Picture this, transfers with request IDs and lost replies are your core backend problem. It overlaps chapter 8, but here you're focused on the endpoint and end-to-end replay.",
+      "prompt_en": "Picture this, you're designing a transfer API between two accounts. You carry a request ID end to end, from client to DB. You bind payload and result to that ID; your UNIQUE constraint, debit and credit, and log commit together. You handle the lost commit response plus retry, and you rebuild balance projections independently from the log.",
+      "signals_en": [
+        "You allow two identical transfers with different IDs",
+        "You reject a reused ID with a different payload",
+        "You preserve your balance invariant and replay result"
+      ],
+      "lab_fa": "<p><b>شناسه سرتاسری در عمل:</b> یه فرم انتقال موجودی ساده (دو حساب + مبلغ) با پایگاه رابطه‌ای بساز که به‌جای دو UPDATE مستقیم، اول <span class=\"ltr\">request_id</span> یکتا رو با قید UNIQUE درج می‌کنه (الگوی مثال 13-2). بعد سناریوی «COMMIT رفت ولی پاسخ گم شد + retry کاربر» رو شبیه‌سازی کن و نشون بده بالانس‌ها دقیقاً یه بار عوض می‌شن. بعد ستون درخواست‌ها رو به‌عنوان لاگ رویداد در نظر بگیر و یه مصرف‌کننده جدا بنویس که بالانس‌ها رو فقط از همون لاگ بازسازی می‌کنه.</p>",
+      "lab_en": "<p><b>End-to-end IDs in practice:</b> build a simple balance-transfer form (two accounts + amount) on a relational database that, instead of two direct UPDATEs, first inserts a unique request_id under a UNIQUE constraint (the Example 13-2 pattern). Then simulate \"COMMIT went through but the reply was lost + user retry\" and show balances change exactly once. Next treat your requests column as an event log and write a separate consumer that rebuilds balances only from that log.</p>",
+      "title_fa": "تمرین ۱ — شناسهٔ سرتاسری در عمل",
+      "title_en": "Exercise 1 — End-to-end IDs in practice",
+      "folder": "ch13-streaming-philosophy",
+      "hue": "butter",
+      "followup_en": "Two requests with the same ID arrive concurrently. How do you return success or pending?",
+      "lab_en_duration": "2–4 hours"
+    },
+    {
+      "chapter": 13,
+      "number": 2,
+      "level": "staff",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 45,
+      "lab": "۳–۶ ساعت",
+      "reason": "تصور کن migration و rollback از باارزش‌ترین تمرین‌های Staff هستن. shifting ترافیک خواندن رو هم باید با صحت و lag محدود انجام بدی.",
+      "prompt": "تصور کن schema کاتالوگ رو با یه log مرجع و دو projection قدیم و جدید مهاجرت می‌دی. backfill و catch-up، shadow read، canary، rollback و زمان حذف نسخه قدیم رو تعریف کن. bug تو projection جدید و lag تزریق کن؛ مالکیت compatibility و write path رو هم شفاف نگه دار.",
+      "signals": [
+        "درصد ترافیک رو با feature flag برگشت‌پذیر جابه‌جا می‌کنی",
+        "schema جدید رو قبل از آماده‌شدن زیر بار خواندن نمی‌بری",
+        "چک صحت، هزینه دو نسخه و cutover criteria رو روشن می‌کنی"
+      ],
+      "followup": "کاربر بعد از خوندن schema جدید داده‌ای بنویسه که نسخه قدیم نمی‌فهمه؛ rollback هنوز ممکنه؟",
+      "sources": [
+        "atlassian",
+        "amazon"
+      ],
+      "reason_en": "Think of it, migration and rollback are among your highest-value staff exercises. And you've got to bound your read-traffic shifting with correctness checks and lag limits.",
+      "prompt_en": "Think of it, you're migrating a catalog with one shared input log and independent old and new projections. You define backfill, catch-up, shadow reads, canary routing, rollback, and when you retire the old view. You inject a projection bug and lag; and you keep write ownership and compatibility explicit.",
+      "signals_en": [
+        "You route traffic reversibly with a feature flag",
+        "You don't serve reads from the new schema before it's ready",
+        "You spell out validation, dual-view cost, and cutover criteria"
+      ],
+      "lab_fa": "<p><b>مهاجرت دوگانه:</b> یه API لیست محصولات با دو نسخه schema بساز (قدیم: یه جدول تخت؛ جدید: جدول + جدول جزئیات) که هر دو از یه لاگ ورودی مشترک با دو projection مستقل تغذیه می‌شن. درصدی از ترافیک خواندن رو به نمای تازه بفرست، یه باگ عمدی تو projection تازه بذار، و مسیر rollback (برگردوندن 100٪ ترافیک به نمای قدیم) رو تمرین کن.</p>",
+      "lab_en": "<p><b>Dual migration:</b> build a product-list API with two schema versions (old: one flat table; new: table + details table) fed by two independent projections from one shared input log. Send a percent of read traffic to the fresh view, plant a deliberate bug in the fresh projection, and practice the rollback path (returning 100% of traffic to the old view).</p>",
+      "title_fa": "تمرین ۲ — مهاجرتِ دوگانه",
+      "title_en": "Exercise 2 — Dual migration",
+      "folder": "ch13-streaming-philosophy",
+      "hue": "butter",
+      "followup_en": "A client writes data the old schema can't represent after reading the new schema. Is rollback still possible?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 13,
+      "number": 3,
+      "level": "staff",
+      "priority": "role",
+      "decision": "correct",
+      "minutes": 50,
+      "lab": "۶–۱۲ ساعت",
+      "reason": "داستان از این قراره که رکورد فایل framing و checksum و fsync داره؛ تصمیم و تعهد انتشار هم پایدارن. مبلغ pending و اثر هر leg رو هم باید تو مرز مشاهده مشخص حساب کنی.",
+      "prompt": "داستان از این قراره که انتقال مبدأ، مقصد و کارمزد رو با سه log و پردازش قطعی طراحی می‌کنی. رکورد framed با checksum و fsync، رزرو موجودی، تصمیم پایدار، outbox و dedup رو مشخص کن. crash بعد از انتشار بخشی از خروجی رو بازیابی کن و فرق integrity نهایی، pending state و رؤیت اتمیک رو بگو.",
+      "signals": [
+        "تصمیم رو تو retry با موجودی متفاوت از نو نمی‌گیری",
+        "پول در حال انتقال رو تو حسابداری نشون می‌دی",
+        "جبران یا پیشبرد تصمیم رو با مدرک انتخاب می‌کنی"
+      ],
+      "followup": "مقصد برای همیشه بسته شده باشه؛ پرداخت pending رو چطور حل می‌کنی؟",
+      "sources": [
+        "idempotency",
+        "jepsen"
+      ],
+      "reason_en": "Here's the thing, your file records carry framing and checksums plus fsync; your decisions and publication obligations are durable. And you account for pending funds and each leg's effect at a defined observation boundary.",
+      "prompt_en": "Here's the thing, you're designing source, destination, and fee transfers with three logs and deterministic processing. You pin down framed checksummed records with fsync, reserved funds, a persistent decision, an outbox, and dedup. You recover after publishing only some outputs. And you spell out the difference between pending funds, final integrity, and atomic visibility.",
+      "signals_en": [
+        "You keep one persistent deterministic decision across retries",
+        "You account for your pending funds",
+        "You spell out your visibility guarantees"
+      ],
+      "lab_fa": "<p>سه shard مبدأ، مقصد و کارمزد با پردازنده تک‌نخ و لاگ فایلی بساز. قرارداد فایل [length,payload,checksum]، fsync پیش از ACK، و recovery دم ناقص رو تعریف کن؛ خرابی میانی رو بی‌صدا دور ننداز. تصمیم و رزرو وجه و تعهد انتشار outbox باید از یه رکورد پایدار قابل بازسازی باشن. هر leg کلید (payment_id,leg_type) داره؛ مقصد اثر و dedup رو با هم پایدار می‌کنه. بعد از هر انتشار crash بده و پس از restart همون تصمیم ذخیره‌شده رو replay کن. مبلغ pending رو به تفکیک leg حساب کن تا پرداختی که تو مقصد اعمال شده دوباره تو pending شمرده نشه؛ جمع اقتصادی فقط تو یه مرز منطقی مشترک قابل سنجشه. همگرایی نهایی، رؤیت اتمیک بین shardها نمی‌ده؛ تأخیر بی‌نهایت و leg ناموفق به وضعیت محصول و پروتکل reconciliation و compensation مشخص نیاز داره.</p>",
+      "lab_en": "<p>Build source, destination, and fee shards with single-thread processors and file logs. Define [length,payload,checksum], fsync-before-ACK, and truncated-tail recovery; never silently discard interior corruption. Reconstruct your decision, reservation, and outbox obligation from one durable record. Identify each leg by (payment_id,leg_type); persist destination dedup with its effect. Crash after each publication and replay the stored decision after restart. Track pending per leg so credited funds aren't counted again as pending; economic conservation needs a common logical observation boundary. Eventual convergence doesn't give you cross-shard atomic visibility. Indefinite delay or a permanently failed leg needs an explicit product state plus a reconciliation and compensation protocol.</p>",
+      "title_fa": "تمرین ۳ — پرداختِ چندshardیِ مینیاتوری",
+      "title_en": "Exercise 3 — Miniature multishard payment",
+      "folder": "ch13-streaming-philosophy",
+      "hue": "butter",
+      "followup_en": "The destination account closes permanently. How do you resolve your pending transfer?",
+      "lab_en_duration": "6–12 hours",
+      "resolution": {
+        "status": "resolved",
+        "date": "2026-10-15",
+        "fa": "داستان از این قراره که رکورد فایل framing و checksum و fsync داره؛ تصمیم و تعهد انتشار هم پایدارن. مبلغ pending و اثر هر leg رو هم باید تو مرز مشاهده مشخص حساب کنی.",
+        "en": "Here's the thing, your file records carry framing and checksums plus fsync; your decisions and publication obligations are durable. And you account for pending funds and each leg's effect at a defined observation boundary."
+      }
+    },
+    {
+      "chapter": 13,
+      "number": 4,
+      "level": "staff",
+      "priority": "core",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۲–۴ ساعت",
+      "reason": "حالا reconciliation و silent corruption عمق عملیاتی خوبی بهت می‌دن؛ checker هم باید checkpoint برابر و فرض مستقل داشته باشه.",
+      "prompt": "حالا برای انتقال یا projection یه auditor مستقل طراحی کن که log مرجع رو تا checkpoint مشخص بازپخش می‌کنه. state واقعی رو تو همون مرز مقایسه کن، mismatch و lag رو جدا بشمار و missing update تزریق کن. حدود تشخیص bug مشترک، هزینه و repair امن رو توضیح بده.",
+      "signals": [
+        "stateهای دو زمان متفاوت رو با هم مقایسه نمی‌کنی",
+        "checker رو کپی همون تابع buggy نمی‌کنی؛ مستقل می‌نویسیش",
+        "تشخیص رو با repair خودکار بی‌قید یکی نمی‌دونی"
+      ],
+      "followup": "لاگ ورودی خودش ناقص باشه؛ auditor دیگه چی رو نمی‌تونه ثابت کنه؟",
+      "sources": [
+        "jepsen",
+        "atlassian"
+      ],
+      "reason_en": "Honestly, reconciliation and silent corruption give you good operational depth; your checker should compare the same checkpoint with an independent assumption.",
+      "prompt_en": "Honestly, you build an independent auditor for a transfer or projection that replays your authoritative log to a stated checkpoint. You compare actual state at that same boundary, count mismatch and lag separately, inject a missing update, and explain shared-bug limits, cost, and safe repair.",
+      "signals_en": [
+        "You compare state at the same checkpoint",
+        "You recompute independently instead of rerunning the buggy function",
+        "You separate detection from safe repair"
+      ],
+      "lab_fa": "<p><b>حسابرسی سرتاسری:</b> برای یکی از تمرین‌های بالا یه checker جدا بنویس که مستقل از کد اصلی، لاگ ورودی رو می‌خونه و state مشتق رو بازمحاسبه و با state واقعی مقایسه می‌کنه (ایده «اجرای مجدد مشتق برای چک»). یه خرابی خاموش (مثلاً update گم‌شده تو یه replica) تزریق کن تا بفهمی checker کی مچش رو می‌گیره.</p>",
+      "lab_en": "<p><b>End-to-end auditing:</b> for one of the exercises above, write a separate checker that independently reads the input log, recomputes the derived state, and compares it with the real state (the \"re-run the derivative for checking\" idea). Inject a silent failure (e.g. a lost update in one replica) and see when your checker catches it.</p>",
+      "title_fa": "تمرین ۴ — حسابرسیِ سرتاسری",
+      "title_en": "Exercise 4 — End-to-end auditing",
+      "folder": "ch13-streaming-philosophy",
+      "hue": "butter",
+      "followup_en": "The input log itself is incomplete. What can your auditor no longer prove?",
+      "lab_en_duration": "2–4 hours"
+    },
+    {
+      "chapter": 14,
+      "number": 1,
+      "level": "senior",
+      "priority": "extra",
+      "decision": "optional",
+      "minutes": 35,
+      "lab": "۳–۶ ساعت",
+      "reason": "فرض کن این تمرین برای نقش ML و fairness ارزشمنده؛ ولی آموزش مدل تبعیض‌آمیز مصنوعی پیش‌نیاز عمومی مصاحبه backend نیست.",
+      "prompt": "فرض کن مدل وام داری با پروکسی‌هایی مثل کدپستی. leakage و اختلاف پذیرش گروه‌ها رو تحلیل کن. metric عدالت رو با objective و label bias انتخاب کن؛ baseline، ارزیابی subgroup، appeal و monitoring رو طراحی کن. روشن کن حذف ویژگی حساس چی رو حل نمی‌کنه.",
+      "signals": [
+        "correlation رو با causation یا قصد مدل یکی نمی‌دونی",
+        "fairness رو تو یه metric خلاصه نمی‌کنی",
+        "utility و محدودیت داده مصنوعی رو صریح می‌گی"
+      ],
+      "followup": "ground truth وام‌های ردشده رو نداریم؛ ارزیابی equal opportunity چه مشکلی داره؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Picture this, it's valuable for your ML and fairness roles, but training a toy biased model isn't a general backend interview prerequisite.",
+      "prompt_en": "Picture this, you've got a lending model with proxies like postcode. You analyze leakage and unequal acceptance across groups. You pick an operational fairness objective that faces label bias; you design baselines, subgroup evaluation, appeals, and monitoring. And you spell out what removing the sensitive feature doesn't fix.",
+      "signals_en": [
+        "You don't confuse correlation with causation or intent",
+        "You don't reduce fairness to one metric",
+        "You state utility and your synthetic-data limits"
+      ],
+      "lab_fa": "<p>یه دیتاست مصنوعی تصمیم وام یا استخدام بساز که ستون محافظت‌شده (مثلاً گروه) توش حذف شده ولی دو پروکسی (کدپستی و مدل دستگاه) باهاش همبسته‌ان. یه مدل ساده آموزش بده و نشون بده (الف) مدل پروکسی رو بازسازی می‌کنه و (ب) نرخ پذیرش بین گروه‌ها نابرابره. بعد یه تعریف عملیاتی از «عادلانه‌بودن» انتخاب کن، اثرش رو روی دقت بسنج، و بنویس چرا هیچ معیاری به‌تنهایی کافی نیست.</p>",
+      "lab_en": "<p>Build a synthetic loan or hiring dataset with the protected column (e.g. group) removed but two proxies (postcode and device model) correlated with it. Train a simple model and show (a) your model reconstructs the proxy and (b) acceptance rates differ across groups. Then pick one operational definition of \"fairness\", measure its effect on accuracy, and write why no single metric suffices.</p>",
+      "title_fa": "تمرین ۱ — حسابرسیِ پروکسی",
+      "title_en": "Exercise 1 — proxy audit",
+      "folder": "ch14-doing-right",
+      "hue": "lilac",
+      "followup_en": "There's no outcome label for rejected loans. What problem does this cause for equal-opportunity evaluation?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 14,
+      "number": 2,
+      "level": "staff",
+      "priority": "extra",
+      "decision": "optional",
+      "minutes": 30,
+      "lab": "۳–۶ ساعت",
+      "reason": "تصور کن feedback loop برای تفکر سیستمی به دردت می‌خوره؛ ولی عدد 50 دوره و مدل ثروت، شاهد واقعی استخدام نیست.",
+      "prompt": "تصور کن برای score و employment و income و score دوباره یه feedback loop می‌کشی. فرض‌های مدلت رو بگو، دو مداخله پیشنهاد بده و sensitivity analysis با seed و پارامتر مشترک طراحی کن. metric نابرابری، خروجی subgroup و آثار ناخواسته رو مشخص کن.",
+      "signals": [
+        "شبیه‌سازی رو اثبات اجتماعی معرفی نمی‌کنی",
+        "دو مداخله رو با شرایط اولیه برابر مقایسه می‌کنی",
+        "پایداری نتیجه نسبت به پارامترها رو می‌سنجی"
+      ],
+      "followup": "مداخله میانگین ثروت رو بهتر کنه ولی بدترین گروه رو بدتر؛ نتیجه رو چطور گزارش می‌دی؟",
+      "sources": [
+        "microsoft",
+        "atlassian"
+      ],
+      "reason_en": "Think of it, the feedback loop sharpens your systems thinking; but a 50-round toy wealth simulation isn't empirical hiring evidence.",
+      "prompt_en": "Think of it, you draw a score, employment, and income feedback loop. You state your model assumptions, propose two interventions with matched seeds and populations, and test sensitivity, inequality, and unintended subgroup effects.",
+      "signals_en": [
+        "You don't present toy simulation as social proof",
+        "You compare interventions with matched seeds and populations",
+        "You test your result's sensitivity to parameters"
+      ],
+      "lab_fa": "<p>جمعیتی از عامل‌ها با نمره اولیه بساز؛ هر دوره به بعضی شوک تصادفی (بیماری یا بیکاری) بزن و قانون «کارفرما زیر آستانه استخدام نمی‌کنه» رو اعمال کن. بعد از 50 دوره توزیع نمره و ثروت رو رسم کن تا بفهمی نابرابری اولیه تقویت شد یا نه. بعد یه مداخله (مثلاً نادیده‌گرفتن نمره زیر آستانه برای متقاضی باسابقه) اضافه کن و اثرش رو مقایسه کن.</p>",
+      "lab_en": "<p>Build a population of agents with initial scores; each round, hit some with a random shock (illness or unemployment) and apply the rule \"employers don't hire below the threshold\". After 50 rounds plot your score and wealth distributions and check whether initial inequality was amplified. Then add one intervention (e.g. ignoring sub-threshold scores for experienced applicants) and compare its effect.</p>",
+      "title_fa": "تمرین ۲ — شبیه‌سازیِ مارپیچ",
+      "title_en": "Exercise 2 — spiral simulation",
+      "folder": "ch14-doing-right",
+      "hue": "lilac",
+      "followup_en": "An intervention raises mean wealth but worsens the weakest group. How do you report it?",
+      "lab_en_duration": "3–6 hours"
+    },
+    {
+      "chapter": 14,
+      "number": 3,
+      "level": "senior",
+      "priority": "extra",
+      "decision": "optional",
+      "minutes": 30,
+      "lab": "۲–۴ ساعت",
+      "reason": "قضیه اینه که policy عمومی حریم خصوصی، مدرک implementation نیست؛ consent هم فقط یه مبنای حقوقیه، نه همه‌ش.",
+      "prompt": "قضیه اینه که یه policy واقعی رو با تاریخ و نسخه مشخص می‌خونی و data flow رو رسم می‌کنی. consent رو از بقیه مبانی پردازش جدا کن؛ purpose، retention، withdrawal و انتخاب کاربر رو بررسی کن. ادعاهای تأییدنشده درباره implementation رو unknown علامت بزن و گزارش مهندسی بده.",
+      "signals": [
+        "policy عمومی رو مدرک implementation نمی‌دونی",
+        "consent رو فقط یه مبنای حقوقی می‌دونی، نه همه‌ش",
+        "برداشت مهندسی رو از رأی حقوقی جدا می‌کنی"
+      ],
+      "followup": "رد tracking باعث از دست رفتن خدمت پایه بشه؛ برای بررسی رضایت آزاد چه سؤال‌هایی لازمه؟",
+      "sources": [
+        "consent",
+        "legal-basis"
+      ],
+      "reason_en": "Here's the thing, a public privacy policy doesn't prove implementation; consent isn't your only lawful basis.",
+      "prompt_en": "Here's the thing, you read a dated real policy and map its data flow. You separate consent from other processing bases, check purpose, retention, withdrawal, and user choice, mark unverified implementation claims unknown, and write an engineering assessment rather than a legal verdict.",
+      "signals_en": [
+        "You separate policy from implementation",
+        "You name multiple lawful processing bases",
+        "You separate engineering conclusions from legal ones"
+      ],
+      "lab_fa": "<p>یه سرویس پرکاربرد انتخاب کن و سیاست حریمش رو بخون؛ جریان داده (چی، چرا، تا کی، با کی مشترک) رو نقشه کن و چک‌لیست GDPR (آزاد و مشخص و آگاهانه و بدون ابهام + رد بدون ضرر) رو روی هر بند اعمال کن. آخرش یه گزارش یه‌صفحه‌ای بنویس: کدوم بندها «رضایت» واقعی‌ان و کدوم فقط ظاهرش رو دارن — و کاربر کم‌برخوردار چه گزینه‌ای داره.</p>",
+      "lab_en": "<p>Pick a widely used service and read its privacy policy; map the data flow (what, why, how long, shared with whom) and apply the GDPR checklist (free, specific, informed, unambiguous plus costless refusal) to each clause. Finish with a one-page report: which clauses are real \"consent\" and which only look like it — and what option a disadvantaged user has.</p>",
+      "title_fa": "تمرین ۳ — ممیزیِ رضایتِ یک سرویسِ واقعی",
+      "title_en": "Exercise 3 — consent audit of a real service",
+      "folder": "ch14-doing-right",
+      "hue": "lilac",
+      "followup_en": "Refusing tracking removes the basic service. What evidence do you need to assess freely given consent?",
+      "lab_en_duration": "2–4 hours"
+    },
+    {
+      "chapter": 14,
+      "number": 4,
+      "level": "staff",
+      "priority": "role",
+      "decision": "refocus",
+      "minutes": 40,
+      "lab": "۳–۶ ساعت",
+      "reason": "داستان از این قراره که data minimization و retention و حذف سرتاسری برای کارت تو platform و security مهمه؛ با فصل 1 هم‌پوشانی داره ولی اجراش purgeمحوره.",
+      "prompt": "داستان از این قراره که برای فروشگاه جدول data و purpose و retention و delete طراحی می‌کنی. purge دوره‌ای، legal hold، aggregate قابل بازشناسایی، backup restore و audit بدون ذخیره PII اضافه رو پوشش بده. حذف رو تو cache و search و model data پیگیری کن و سناریوی رخنه رو با موجودی واقعی داده بسنج.",
+      "signals": [
+        "retention نمونه رو الزام قانونی معرفی نمی‌کنی",
+        "aggregate رو خودکار ناشناس نمی‌دونی",
+        "purge رو idempotent و قابل ردیابی طراحی می‌کنی"
+      ],
+      "followup": "restore بکاپ شش‌ماهه چطور جلوی برگشت کاربران حذف‌شده رو می‌گیره؟",
+      "sources": [
+        "privacy",
+        "atlassian"
+      ],
+      "reason_en": "Honestly, minimization, retention, and end-to-end deletion matter for your platform and security work; it overlaps chapter one but here you're focused on running the purge.",
+      "prompt_en": "Honestly, you design retention and purge for a shop, with a data, purpose, retention, and delete table. You cover periodic purge, legal holds, re-identifiable aggregates, backup restores, and minimal audit data without extra PII. You trace deletion through cache, search, and model data, and you evaluate breach exposure from your actual data inventory.",
+      "signals_en": [
+        "You separate illustrative retention from required retention",
+        "You don't assume aggregates are anonymous",
+        "You design an idempotent traceable purge"
+      ],
+      "lab_fa": "<p>برای یه سرویس فرضی (مثلاً فروشگاه آنلاین با تبلیغ هدفمند) جدول «چه داده‌ای، چرا لازمه، تا کی نگه می‌داریم، بعدش چی می‌شه» بنویس؛ یه اسکریپت پاک‌سازی دوره‌ای (retention و purge و aggregate) طراحی کن؛ و سناریوی رخنه رو بنویس: «چی لو نرفت چون اصلاً نداشتیمش». آخرش درخت تصمیم نمودار 10 رو روی سه قلم داده واقعی همون سرویس اعمال کن.</p>",
+      "lab_en": "<p>For a hypothetical service (e.g. an online shop with targeted ads) write the \"what data, why needed, kept how long, what happens after\" table; design a periodic purge script (retention plus purge plus aggregate); and write the breach scenario: \"what didn't leak because we never had it\". Finally, apply diagram 10's decision tree to three real data items of that same service.</p>",
+      "title_fa": "تمرین ۴ — سیاستِ کمینه‌سازی و پاک‌سازی",
+      "title_en": "Exercise 4 — minimization and purge policy",
+      "folder": "ch14-doing-right",
+      "hue": "lilac",
+      "followup_en": "How does restoring a six-month-old backup avoid resurrecting deleted users?",
+      "lab_en_duration": "3–6 hours"
+    }
+  ],
+  "corrected_on": "2026-10-15"
+}

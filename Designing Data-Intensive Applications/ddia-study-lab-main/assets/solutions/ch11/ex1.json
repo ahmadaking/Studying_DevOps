@@ -1,0 +1,262 @@
+{
+  "alternatives": [
+    {
+      "en": "Pure in-memory hash with no spill path: the fastest thing you can run while the working set fits, but the first oversized input kills the job with <span class=\"ltr\">OOM</span> instead of slowing it down. Keep it only behind a measured cardinality guard, with a spill fallback.",
+      "fa": "تجمیع hash کاملاً درون‌حافظه، بدون مسیر spill: تا وقتی working set جا بشه سریع‌ترین گزینه‌ست، ولی اولین ورودیِ بزرگ‌تر job رو با <span class=\"ltr\">OOM</span> می‌کشه نه کُندش. نگهش دار فقط پشت نگهبانِ cardinalityِ اندازه‌گیری‌شده و با fallback به spill."
+    },
+    {
+      "en": "Sketch plus heap (say count-min with a top-K heap): tiny bounded memory and a single pass, but the answers are approximate with a stated error bound. It only wins when the interview explicitly allows an approximate top-100.",
+      "fa": "sketch به‌علاوه heap (مثلاً count-min با heapِ top-K): حافظه کوچک کران‌دار و فقط یک pass، ولی جواب‌ها تقریبی‌ان با کران خطای اعلام‌شده. می‌بره فقط وقتی مصاحبه صریحاً top-100 تقریبی رو مجاز کرده باشه."
+    }
+  ],
+  "answer_en": "Here's the thing: when the working set may exceed RAM, make external sort your default. Keep one bounded chunk in memory, spill the sorted runs to disk, and let a k-way merge stream the counts — that path always finishes, and when RAM runs out it slows down with I/O instead of dying. Stick with hash aggregation while the distinct keys comfortably fit in RAM. Reach for a sketch only when an approximate top-100 is explicitly allowed. The top trade-off is time versus certainty: sort pays extra I/O to buy the guarantee of finishing. Hash while it fits, sort once it doesn't.",
+  "answer_fa": "قضیه اینه که وقتی working set ممکنه از RAM بگذره، پیش‌فرضت external sort باشه: یه chunk کران‌دار توی حافظه، runهای مرتب که روی دیسک spill می‌شن، و ادغام k-way که شمارش رو جاری می‌کنه. این مسیر همیشه تموم می‌شه — به‌جای مردن، با I/O کُند می‌شه. تجمیع hash رو نگه دار تا وقتی کلیدهای متمایز راحت توی RAM جا می‌شن. دست فقط وقتی ببر که top-100 تقریبی صریح مجاز شده باشه. تریدآف اصلی زمان در برابر قطعیته: sort برای اینکه تضمین کنه تموم می‌شه، I/O اضافه می‌پردازه. hash تا وقتی جا می‌شه، sort از لحظه‌ای که جا نمی‌شه.",
+  "assumptions": [
+    {
+      "en": "Picture a teaching log: 200,000 lines with 19,782 distinct URLs (skewed popularity). All of it comes from the runnable demo below — not a production benchmark.",
+      "fa": "فرض کن یه لاگ آموزشی داریم: ۲۰۰٬۰۰۰ خط با ۱۹٬۷۸۲ URL متمایز (محبوبیت چوله). همه‌اش از دموی قابل‌اجرای پایین میاد — نه بنچمارک پروداکشن."
+    },
+    {
+      "en": "The RAM budget is one explicit number: 4 MB per path. The sort path spends it on a 20,000-line chunk (about 1.4 MB at ~70 bytes per line) and keeps the rest for merge buffers; a hash counter costs about 110 bytes, so 19,782 distinct keys need about 2.2 MB — under the budget.",
+      "fa": "بودجهٔ RAM یک عددِ صریح است: ۴ مگابایت برای هر مسیر. مسیر sort آن را خرجِ chunk بیست‌هزارخطی می‌کند (حدود ۱٫۴ مگابایت با ~۷۰ بایت برای هر خط) و بقیه را برای بافرهای ادغام نگه می‌دارد؛ هر شمارندهٔ hash حدود ۱۱۰ بایت است، پس ۱۹٬۷۸۲ کلید متمایز حدود ۲٫۲ مگابایت می‌شوند — زیر بودجه."
+    },
+    {
+      "en": "You need an exact top-5; the approximate variant is a separate regime with its own error budget.",
+      "fa": "top-5 دقیق لازمه؛ حالت تقریبی یه رژیم جداست با بودجهٔ خطای خودش."
+    },
+    {
+      "en": "Here's the thing: a single machine with local temp disk — distributed shuffle belongs to the next exercises.",
+      "fa": "قضیه اینه که: تک‌ماشین با دیسک موقت محلی داریم؛ shuffle توزیع‌شده مال تمرین‌های بعدیه."
+    }
+  ],
+  "code": {
+    "code": "import java.util.*;\n\n// Teaching demo: top-K URLs two ways under a stated memory cap.\n// Hash aggregation keeps one counter per distinct URL (working set grows\n// with cardinality); external sort keeps one bounded chunk in RAM and\n// spills sorted runs to temp files, then k-way merges them.\n// Both paths must print the SAME top-5: equal outputs, stated cap.\npublic class TopUrlsDemo {\n    static final int LINES = 200_000, DISTINCT = 20_000, TOP = 5, CHUNK = 20_000;\n\n    public static void main(String[] a) throws Exception {\n        Random rnd = new Random(11);\n        String[] urls = new String[DISTINCT];\n        for (int i = 0; i < DISTINCT; i++) urls[i] = \"/p/\" + i;\n        // Skewed popularity: low ids are hotter (like real logs).\n        List<String> log = new ArrayList<>(LINES);\n        for (int i = 0; i < LINES; i++)\n            log.add(urls[(int) (DISTINCT * Math.pow(rnd.nextDouble(), 3.0))]);\n\n        // Path A: hash aggregation (working set = DISTINCT counters).\n        Map<String, Integer> counts = new HashMap<>();\n        for (String u : log) counts.merge(u, 1, Integer::sum);\n        List<Map.Entry<String, Integer>> ha = new ArrayList<>(counts.entrySet());\n        ha.sort((x, y) -> y.getValue().compareTo(x.getValue()));\n\n        // Path B: external sort with a bounded in-RAM chunk.\n        List<java.nio.file.Path> runs = new ArrayList<>();\n        List<String> chunk = new ArrayList<>(CHUNK);\n        for (String u : log) {\n            chunk.add(u);\n            if (chunk.size() == CHUNK) runs.add(spill(chunk));\n        }\n        if (!chunk.isEmpty()) runs.add(spill(chunk));\n        // K-way merge over run files, counting adjacent-equal runs.\n        List<RunReader> rs = new ArrayList<>();\n        for (java.nio.file.Path p : runs) rs.add(new RunReader(p));\n        PriorityQueue<RunReader> pq = new PriorityQueue<>(Comparator.comparing(r -> r.head));\n        for (RunReader r : rs) if (r.head != null) pq.add(r);\n        List<String> topUrls = new ArrayList<>();\n        List<Integer> topCounts = new ArrayList<>();\n        String cur = null;\n        int curN = 0;\n        long spilledBytes = 0;\n        for (java.nio.file.Path p : runs) spilledBytes += java.nio.file.Files.size(p);\n        while (!pq.isEmpty()) {\n            RunReader r = pq.poll();\n            String u = r.head;\n            r.advance();\n            if (r.head != null) pq.add(r);\n            if (u.equals(cur)) { curN++; continue; }\n            if (cur != null) tally(topUrls, topCounts, cur, curN);\n            cur = u; curN = 1;\n        }\n        if (cur != null) tally(topUrls, topCounts, cur, curN);\n        for (RunReader r : rs) r.close();\n\n        System.out.println(\"lines=\" + LINES + \" distinct=\" + counts.size()\n            + \" chunk_cap=\" + CHUNK + \" runs=\" + runs.size()\n            + \" spilled_bytes=\" + spilledBytes);\n        for (int i = 0; i < TOP; i++)\n            System.out.println(\"hash[\" + i + \"]=\" + ha.get(i).getKey() + \":\" + ha.get(i).getValue()\n                + \" sort[\" + i + \"]=\" + topUrls.get(i) + \":\" + topCounts.get(i));\n        boolean same = true;\n        for (int i = 0; i < TOP; i++)\n            same &= ha.get(i).getKey().equals(topUrls.get(i))\n                && ha.get(i).getValue().equals(topCounts.get(i));\n        System.out.println(\"equal_top\" + TOP + \"=\" + same);\n        System.out.println(\"OK\");\n    }\n\n    static java.nio.file.Path spill(List<String> chunk) throws Exception {\n        Collections.sort(chunk);\n        java.nio.file.Path p = java.nio.file.Files.createTempFile(\"run\", \".txt\");\n        java.nio.file.Files.write(p, chunk);\n        chunk.clear();\n        return p;\n    }\n\n    static void tally(List<String> urls, List<Integer> counts, String u, int n) {\n        int i = 0;\n        while (i < counts.size() && counts.get(i) > n) i++;\n        if (i < TOP) { urls.add(i, u); counts.add(i, n); }\n        if (urls.size() > TOP) { urls.remove(TOP); counts.remove(TOP); }\n    }\n\n    static class RunReader {\n        java.io.BufferedReader br; String head;\n        RunReader(java.nio.file.Path p) throws Exception {\n            br = java.nio.file.Files.newBufferedReader(p);\n            p.toFile().deleteOnExit();\n            advance();\n        }\n        void advance() throws Exception { head = br.readLine(); if (head == null) br.close(); }\n        void close() throws Exception { br.close(); }\n    }\n}\n",
+    "expected_en": "lines=200000 distinct=19782 chunk_cap=20000 runs=10 spilled_bytes=1517486; both paths print /p/0:7453 down to /p/4:913; equal_top5=true; OK. (actual output of this environment)",
+    "expected_fa": "lines=200000 distinct=19782 chunk_cap=20000 runs=10 spilled_bytes=1517486؛ هر دو مسیر از <code>/p/0:7453</code> تا <code>/p/4:913</code> چاپ می‌کنند؛ equal_top5=true؛ OK. (خروجی واقعی همین محیط)",
+    "lang": "java",
+    "run_en": "javac TopUrlsDemo.java && java TopUrlsDemo — stdlib Java only, temp files auto-cleaned.",
+    "run_fa": "javac TopUrlsDemo.java && java TopUrlsDemo — فقط استاندارد جاوا، فایل‌های موقت خودکار پاک می‌شوند.",
+    "status": "verified"
+  },
+  "design_en": "<p><b>Stages:</b> <code>extract</code> (URL per line) → <code>partition-or-chunk</code> (bounded RAM) → <code>spill store</code> (sorted runs on temp disk) → <code>merge</code> (k-way, one line per run in RAM) → <code>rank</code> (top-K heap).</p><p><b>Config:</b> one 4 MB RAM budget per path, with both conversions stated: a hash entry costs ~110 B (so ~36,000 entries fit) and a log line costs ~70 B (so the sort chunk is 20,000 lines ≈ 1.4 MB, leaving room for merge buffers); spill directory with free-space reserve; deterministic seed for the teaching generator.</p><p><b>Contracts:</b> runs are sorted and checksummed; the merge holds O(runs) lines, never O(urls); the ranker keeps K entries; both paths emit identical top-K for identical input — and that last one is what makes the benchmark fair.</p>",
+  "design_fa": "<p><b>مرحله‌ها:</b> <code>extract</code> (URL هر خط) ← <code>partition-or-chunk</code> (RAM کران‌دار) ← <code>spill store</code> (runهای مرتب روی دیسک موقت) ← <code>merge</code> (k-way با یک خط به‌ازای هر run در RAM) ← <code>rank</code> (heapِ top-K).</p><p><b>پیکربندی:</b> یک بودجهٔ ۴ مگابایتی برای هر مسیر، با هر دو تبدیلِ اعلام‌شده: هر ورودیِ hash حدود ۱۱۰ بایت است (پس ~۳۶٬۰۰۰ ورودی جا می‌شود) و هر خطِ لاگ حدود ۷۰ بایت (پس chunk مسیر sort بیست‌هزار خط ≈ ۱٫۴ مگابایت است و جا برای بافرهای ادغام می‌ماند)؛ دایرکتوری spill با رزرو فضای آزاد؛ seed قطعی برای سازندهٔ آموزشی.</p><p><b>قراردادها:</b> runها مرتب و checksummedاند؛ ادغام O(run) خط نگه می‌دارد نه O(url)؛ ranker فقط K ورودی نگه می‌دارد؛ هر دو مسیر برای ورودی یکسان top-K یکسان می‌دهند — و همین آخری است که بنچمارک را منصفانه می‌کند.</p>",
+  "diagrams": [
+    {
+      "caption_en": "Hash aggregation with a memory cap: the hot ones stay, the cold ones spill",
+      "caption_fa": "تجمیع hash با سقف حافظه: داغ می‌ماند، سرد spill می‌شود",
+      "file": "diagrams/sol1-step1-hash-spill.html",
+      "height": 640,
+      "kind_en": "dataflow",
+      "kind_fa": "جریان‌داده",
+      "made": "archify",
+      "narration": {
+        "failure_en": "Without the spill edge the diagram lies: past the cap the job OOMs instead of slowing down. Trace the dashed arrow and say what pays (disk I/O) and what is preserved (exact counts).",
+        "failure_fa": "بدون یال spill، شکل داره دروغ می‌گه: بعد از سقف، job به‌جای کُند شدن OOM می‌شه. پیکان خط‌چین رو دنبال کن و بگو چی می‌پردازه (I/O دیسک) و چی حفظ می‌شه (شمارش دقیق).",
+        "guarantee_en": "The figure shows where memory ends and disk begins, and how both branches reconverge on one ranker. It proves no universal threshold — the spill point stays environment-specific.",
+        "guarantee_fa": "شکل نشون می‌ده حافظه کجا تموم می‌شه و دیسک کجا شروع می‌شه و هر دو شاخه روی یه ranker همگرا می‌شن. ولی هیچ آستانهٔ عمومی رو ثابت نمی‌کنه — نقطهٔ spill محیط‌خاص می‌مونه.",
+        "nonguarantee_en": "It says nothing about a distributed shuffle, skewed hot keys across workers, or approximate sketches — those are the next steps, not this figure.",
+        "nonguarantee_fa": "دربارهٔ shuffle توزیع‌شده، کلیدهای داغِ چوله روی workerها یا sketchهای تقریبی هیچی نمی‌گه — اون‌ها گام‌های بعدی‌ان، نه این شکل.",
+        "point_en": "The decision point is the partitioner: its cap sends each partition to RAM or to disk, and that cap is a stated config, not a discovered constant.",
+        "point_fa": "نقطهٔ تصمیم همون پارتیشنره: سقفش هر پارتیشن رو می‌فرسته سمت RAM یا دیسک، و این سقف یه پیکربندی اعلام‌شده‌ست نه یه ثابتِ کشف‌شده.",
+        "scenario_en": "Picture a log whose distinct-key working set may exceed the RAM budget, and you need the top URLs. Read the figure left to right: one stream comes in, the cap splits it into a resident branch and a spilled one, and one ranker closes the whole thing.",
+        "scenario_fa": "فرض کن working setِ کلیدهای متمایزِ لاگ از بودجهٔ RAM بزند بیرون و top URLها را می‌خواهی. شکل را چپ‌به‌راست بخوان: یک جریان وارد می‌شود، سقف آن را به دو شاخهٔ مقیم و spilled تقسیم می‌کند و در آخر یک ranker می‌بندد.",
+        "steps": [
+          {
+            "en": "First the source and the extract: the immutable log gives one URL per line — the same input both paths share.",
+            "fa": "اول منبع و استخراج: لاگ immutable به‌ازای هر خط یه URL می‌ده — همون ورودی مشترکِ هر دو مسیر."
+          },
+          {
+            "en": "Then the partitioner with its cap: hot partitions pile up in RAM counters, cold ones leave as sorted spill files.",
+            "fa": "بعد پارتیشنر با سقف: پارتیشن‌های داغ توی شمارنده‌های RAM تجمیع می‌شن و سردها به‌صورت فایل spill مرتب بیرون می‌رن."
+          },
+          {
+            "en": "Last, one ranker: partial counts plus merged spill counts collapse into a single exact top-K.",
+            "fa": "آخر یه ranker: شمارش‌های جزئی به‌علاوه شمارش‌های ادغام‌شدهٔ spill، یه top-K دقیقِ واحد می‌شن."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "RAM counters for the hot partitions, sorted spill files for the cold ones, and one ranker that folds both into an exact top-K.",
+        "a_fa": "شمارنده‌های RAM برای پارتیشن‌های داغ، فایل‌های spill مرتب برای سردها، و یه ranker که هر دو رو به یه top-K دقیق جمع می‌کنه.",
+        "q_en": "Where does the hash path keep its state, and what happens past the cap?",
+        "q_fa": "مسیر hash حالتش رو کجا نگه می‌داره و بعد از سقف چه می‌شه؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch11/sol1-step1-hash-spill.json"
+    },
+    {
+      "caption_en": "External sort with a bounded chunk: the runs spill, the merge streams",
+      "caption_fa": "مرتب‌سازی بیرونی با chunk کران‌دار: runها spill می‌شن و ادغام جاریه",
+      "file": "diagrams/sol1-step2-external-sort.html",
+      "height": 640,
+      "kind_en": "dataflow",
+      "kind_fa": "جریان‌داده",
+      "made": "archify",
+      "narration": {
+        "failure_en": "A disk-full spill fails the job mid-run: the reserve and the run counter catch it. A silently truncated run would corrupt counts — checksums close that hole.",
+        "failure_fa": "اگه دیسک وسط spill پر بشه، job می‌افته: رزرو فضا و شمارندهٔ run می‌گیرنش. run کوتاه‌شده بی‌صدا شمارش رو خراب می‌کنه — checksum اون سوراخ رو می‌بنده.",
+        "guarantee_en": "The figure shows RAM holding exactly one chunk plus one line per run — O(runs), never O(urls). It doesn't promise speed: the bottleneck visibly moves to sequential disk rates.",
+        "guarantee_fa": "شکل نشون می‌ده RAM دقیقاً یه chunk به‌علاوه یه خط به‌ازای هر run نگه می‌داره — O(run)، هرگز O(url). سرعت رو قول نمی‌ده: گلوگاه آشکارا می‌ره سراغ نرخ ترتیبی دیسک.",
+        "nonguarantee_en": "It covers one machine only: distributed merge, stragglers and object-store spills are outside this frame.",
+        "nonguarantee_fa": "فقط یه ماشین رو پوشش می‌ده: ادغام توزیع‌شده، stragglerها و spill روی object store بیرون این قاب‌ان.",
+        "point_en": "The decision point is the chunk size: bigger chunks mean fewer runs and a cheaper merge, tuned against RAM and never guessed.",
+        "point_fa": "نقطهٔ تصمیم اندازهٔ chunkه: chunk بزرگ‌تر یعنی run کمتر و ادغام ارزان‌تر — با RAM تنظیم می‌شه، هرگز حدسی نیست.",
+        "scenario_en": "Same log, now through the sort path. Follow the five stages: extract, sort one chunk, spill the runs, merge and count, rank.",
+        "scenario_fa": "همون لاگ، ولی این‌بار از مسیر sort. پنج مرحله رو دنبال کن: استخراج، مرتب‌سازی یه chunk، spill کردن runها، ادغام-شمارش و رتبه‌بندی.",
+        "steps": [
+          {
+            "en": "Chunk sort: each bounded chunk gets sorted in RAM, written out, then forgotten.",
+            "fa": "مرتب‌سازی chunk: هر chunk کران‌دار توی RAM مرتب می‌شه، نوشته می‌شه و فراموش می‌شه."
+          },
+          {
+            "en": "Run files: the disk holds every sorted run, and the total traffic stays linear in the input.",
+            "fa": "فایل‌های run: دیسک همهٔ runهای مرتب رو نگه می‌داره؛ ترافیک کل خطی با ورودی می‌مونه."
+          },
+          {
+            "en": "Merge plus count: one line per run in RAM, equal neighbours counted on the fly, then ranked.",
+            "fa": "ادغام به‌علاوه شمارش: یه خط به‌ازای هر run توی RAM، همسایه‌های برابر همون‌جا شمرده می‌شن و بعد رتبه‌بندی."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "One chunk plus one line per run: O(runs) memory, linear disk traffic, and it always finishes.",
+        "a_fa": "یه chunk به‌علاوه یه خط به‌ازای هر run: حافظه O(run)، ترافیک دیسک خطی و تموم شدن تضمینی.",
+        "q_en": "What exactly lives in RAM during the merge, and what bounds it?",
+        "q_fa": "توی ادغام دقیقاً چی توی RAM نشسته و سقفش چیه؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch11/sol1-step2-external-sort.json"
+    },
+    {
+      "caption_en": "One top-K, three regimes: pick by working set, not by habit",
+      "caption_fa": "یک top-K، سه رژیم: با working set انتخاب کن، نه با عادت",
+      "file": "diagrams/sol1-hash-vs-sort.html",
+      "height": 640,
+      "kind_en": "decision table",
+      "kind_fa": "جدول تصمیم",
+      "made": "hand",
+      "narration": {
+        "failure_en": "Read the pink cell first: hash past RAM does not get slow, it dies. The table's job is making that row impossible to misread as a performance dip.",
+        "failure_fa": "اول سلول صورتی رو بخون: hash بعد از RAM کُند نمی‌شه، می‌میره. کار جدول همینه که نذاری اون سطر رو اشتباهی با افت کارایی بخونی.",
+        "guarantee_en": "The table composes both step diagrams plus the approximate regime: each row names its winner and its price. It proves no numbers — the demo below carries the evidence.",
+        "guarantee_fa": "این جدول هر دو نمودارِ گام رو به‌علاوهٔ رژیم تقریبی ترکیب می‌کنه: هر سطر برنده و قیمتش رو نام می‌بره. ولی عددی اثبات نمی‌کنه — مدرک با دموی پایین می‌مونه.",
+        "nonguarantee_en": "Cell sizes are not benchmarks and thresholds are not portable: your cap, disk and cardinality decide your row.",
+        "nonguarantee_fa": "اندازهٔ سلول‌ها بنچمارک نیست و آستانه‌ها قابل‌حمل نیستن: سقف، دیسک و cardinality تو سطرِ تو رو مشخص می‌کنن.",
+        "point_en": "The decision point is the row, not the column: regime first (fits, exceeds, approximate), method second.",
+        "point_fa": "نقطهٔ تصمیم سطره، نه ستون: اول رژیم (جا می‌شه، می‌زنه بیرون، تقریبی)، بعد روش.",
+        "scenario_en": "Three regimes down the rows, three methods across the columns. Green wins the row; pink fails, or risks failing.",
+        "scenario_fa": "سه رژیم توی سطرها، سه روش توی ستون‌ها. سبز برندهٔ اون سطره؛ صورتی یا شکست می‌خوره یا ریسک شکست داره.",
+        "steps": [
+          {
+            "en": "Fits in RAM: hash wins with one exact pass; sort works but pays I/O; sketches are overkill.",
+            "fa": "وقتی جا می‌شه: hash با یه pass دقیق می‌بره؛ sort کار می‌کنه ولی I/O می‌پردازه؛ sketch زیاده‌رویه."
+          },
+          {
+            "en": "Exceeds RAM: hash spills or OOMs; sort wins because it always finishes; sketches stay optional.",
+            "fa": "وقتی از RAM می‌زنه بیرون: hash یا spill می‌کنه یا OOM می‌شه؛ sort به‌خاطر همیشه تموم شدن می‌بره؛ sketch اختیاری می‌مونه."
+          },
+          {
+            "en": "Approximate top-100: the sketch wins on tiny memory once an error budget is granted.",
+            "fa": "وقتی top-100 تقریبی مجازه: sketch با حافظهٔ کوچک می‌بره، به شرط اینکه بودجهٔ خطا داده شده باشه."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "The row decides: fits goes hash, exceeds goes sort, approximate-allowed goes sketch — measured per environment.",
+        "a_fa": "سطر تصمیم می‌گیره: جا شدن hash، گذر sort، تقریبیِ مجاز sketch — و همه‌اش per-environment اندازه‌گیری‌شده.",
+        "q_en": "Which axis of the table do you read first, and why?",
+        "q_fa": "اول کدوم محور جدول رو می‌خونی و چرا؟"
+      }
+    }
+  ],
+  "failures": [
+    {
+      "en": "Misreading OOM as slowness: the hash job dies instead of degrading. Guard with an explicit cap, a spill path, and an alert on the spill ratio — and remember OOM is a wrong answer, not a slow one.",
+      "fa": "خواندن OOM به‌جای کُندی: jobِ hash به‌جای افت می‌میرد. نگهبان‌ها: سقف صریح، مسیر spill و هشدار روی نسبت spill — و یادت باشه OOM یه جواب غلطه، نه یه جواب کُند."
+    },
+    {
+      "en": "Disk-full mid-spill: the runs stop landing and the merge reads a truncated set. Guard with a spill-space reserve, per-run checksums, and fail-fast instead of silent truncation.",
+      "fa": "پر شدن دیسک وسط spill: runها دیگه نمی‌نشینن و ادغام یه مجموعه ناقص می‌خونه. نگهبان: رزرو فضای spill، checksum per-run و fail-fast به‌جای کوتاه‌شدن بی‌صدا."
+    },
+    {
+      "en": "An unequal benchmark: different inputs, caps or K across the two paths make the comparison meaningless. Guard by fixing the input, the cap and K, asserting the identical top-K, and only then timing.",
+      "fa": "بنچمارک نابرابر: ورودی، سقف یا K متفاوت روی دو مسیر، مقایسه رو بی‌معنا می‌کنه. نگهبان: اول ورودی، سقف و K رو فیکس کن، top-K یکسان رو assert کن، بعد برو سراغ زمان‌گیری."
+    }
+  ],
+  "followups": [
+    {
+      "a_en": "Relax the exactness, not the memory discipline: a count-min sketch with a top-K heap (or sampling first, then exact-counting the survivors) trades a bounded error for tiny memory. Name the error budget in the same units as the report, keep the cap and the equality check on samples, and say which queries the approximation must never serve (billing, abuse thresholds).",
+      "a_fa": "دقت رو شل کن، نه انضباط حافظه رو: sketchِ count-min با heapِ top-K (یا اول نمونه‌برداری، بعد شمارش دقیق بازمانده‌ها) خطای کران‌دار رو با حافظه کوچک عوض می‌کنه. بودجه خطا رو با همون واحد گزارش نام ببر، سقف و چک برابری روی نمونه‌ها رو نگه دار و بگو تقریب حق سرو کدوم کوئری‌ها رو نداره (صورت‌حساب، آستانه‌های سوءاستفاده).",
+      "level": "senior",
+      "q_en": "If you only need an approximate top-100, which constraint do you relax?",
+      "q_fa": "حالا فقط top-100 تقریبی بخوای، کدوم قید رو شل می‌کنی؟"
+    },
+    {
+      "a_en": "Change one variable at a time and re-report the row: 10x lines with the same cardinality only lengthen the sort path linearly, while 10x distinct keys push the hash path from the first row into the second. The honest answer re-runs the equal-output benchmark instead of extrapolating.",
+      "a_fa": "هر بار فقط یک متغیر رو عوض کن و سطر رو دوباره گزارش بده: ۱۰ برابر خط با cardinality ثابت فقط مسیر sort رو خطی طولانی می‌کنه، ولی ۱۰ برابر کلید متمایز مسیر hash رو از سطر اول می‌بره به دوم. جواب صادق اینه که بنچمارک خروجی‌برابر رو دوباره اجرا کنی، نه اینکه برون‌یابی کنی.",
+      "level": "senior",
+      "q_en": "Input grows tenfold but distinct keys stay flat — what changes?",
+      "q_fa": "ورودی ده برابر بشه ولی کلیدهای متمایز ثابت بمونن — چی عوض می‌شه؟"
+    }
+  ],
+  "interview_q_en": "Picture this, your logs don't fit in RAM and you've got to find the top URLs. You compare hash aggregation against external sort, and you spell out cardinality, your RAM cap, spill behavior, I/O cost, and approximate counting. You run a fair benchmark with equal outputs under one stated memory cap, and you report the breaking point for your own setup only.",
+  "interview_q_fa": "فرض کن لاگت از RAM بزرگ‌تره و قراره top URLها رو دربیاری. حساب کن hash aggregation کجا جواب می‌ده و کجا external sort. یادت باشه cardinality، سقف RAM، spill، هزینه I/O و approximate counting رو شفاف کنی. بنچمارکتت هم باید ورودی و خروجی برابر با memory cap مشخص داشته باشه، و آستانه شکست رو فقط برای همون محیط خودت گزارش کنی.",
+  "mental_en": "Picture a pile of keys and one job: finding the equals. Hashing does it in RAM, with a counter per distinct key, so more distinct keys means more memory. Sorting does it on disk, lining the equals up side by side. The working set — distinct keys times the per-entry overhead — is what tells you which of the two actually fits.",
+  "mental_fa": "شمارش رو این‌جوری ببین: یه انبوه کلید داری و می‌خوای بفهمی کدوم‌ها برابرن. hash می‌گه هر کلید یه شمارنده توی RAM داره، پس هرچه کلید متمایز بیشتر بشه، حافظه هم بیشتر می‌شه. sort راه دیگه‌ست: برابرها رو روی دیسک کنار هم می‌چینه. حالا working set — یعنی کلیدهای متمایز ضربدر سربار هر ورودی — تعیین می‌کنه کدوم راه اصلاً جا می‌شه.",
+  "mistakes": [
+    {
+      "en": "Quoting a universal distinct-URL threshold ('hash breaks at N million URLs'). The spill point depends on the entry overhead, the heap cap and the disk on that machine — measure it per environment, never quote it as a constant.",
+      "fa": "نقل آستانه عمومی برای URL متمایز («hash در N میلیون URL می‌شکند»): نقطهٔ spill به سربار ورودی، سقف heap و دیسک همون ماشین وابسته‌ست — per-environment اندازه بگیر و هرگز ثابت نقل نکن."
+    },
+    {
+      "en": "Treating OOM as ordinary slowness. A hash job past RAM doesn't finish late — it dies. Design the spill path and the alert before the big input arrives.",
+      "fa": "خواندن OOM به‌جای کُندی عادی: jobِ hash بعد از RAM دیر تموم نمی‌شه — می‌میره. مسیر spill و هشدار رو قبل از رسیدن ورودی بزرگ طراحی کن."
+    },
+    {
+      "en": "Benchmarking unequal work: different inputs, memory caps or K, then declaring a winner. Fix the input, the cap and K first, assert the identical outputs, and only then compare time.",
+      "fa": "بنچمارک کار نابرابر: ورودی، سقف حافظه یا K متفاوت، بعد اعلام برنده. اول ورودی، سقف و K رو فیکس کن، خروجی یکسان رو assert کن، بعد زمان رو مقایسه کن."
+    }
+  ],
+  "number": 1,
+  "slug": "hash-vs-sort",
+  "sources": [
+    "microsoft",
+    "atlassian"
+  ],
+  "steps": [
+    {
+      "en": "First things first: multiply the distinct keys by the per-entry overhead. That product is the working set, and it's the working set — not the total line count — that decides whether hash fits in RAM.",
+      "fa": "قبل از هر چیز: کلیدهای متمایز رو در سربار هر ورودی ضرب کن. این حاصل همون working set‌ه و همین — نه جمع خط‌ها — تصمیم می‌گیره hash جا می‌شه یا نه.",
+      "t_en": "Start with the working set",
+      "t_fa": "اول working set رو حساب کن"
+    },
+    {
+      "en": "With 19,782 keys at about 110 bytes each (≈2.2 MB against the 4 MB budget), the hash path fits and spills nothing on this run. Keep the spill escape designed anyway: past roughly 36,000 entries, cold partitions go to sorted spill files, hot counters stay in RAM, and both reconverge on one exact ranker.",
+      "fa": "با ۱۹٬۷۸۲ کلید و حدود ۱۱۰ بایت برای هر کدام (≈۲٫۲ مگابایت در برابر بودجهٔ ۴ مگابایتی)، مسیر hash جا می‌شود و در این اجرا هیچ spill ندارد. با این حال راه فرارِ spill را طراحی نگه دار: بعد از حدود ۳۶٬۰۰۰ ورودی، پارتیشن‌های سرد به فایل‌های spill مرتب می‌روند، شمارنده‌های داغ در RAM می‌مانند و هر دو روی یک ranker دقیق همگرا می‌شوند.",
+      "t_en": "Hash with a spill escape",
+      "t_fa": "hash، ولی با راه فرارِ spill"
+    },
+    {
+      "en": "Now the sort path: sort the bounded chunks, spill the runs, k-way merge with O(runs) lines in RAM, count the adjacent equals, and rank the top-K.",
+      "fa": "حالا نوبت مسیر sort: chunkهای کران‌دار رو مرتب کن، runها رو spill کن، با O(run) خط توی RAM ادغام k-way کن، برابرهای مجاور رو بشمار و top-K رو رتبه بده.",
+      "t_en": "Sort that always finishes",
+      "t_fa": "sort که همیشه تموم می‌شه"
+    },
+    {
+      "en": "Slow down here: fix the input, the 4 MB budget and K, assert that both paths print the same top-K, and only then compare time and spill bytes. The demo below does exactly that.",
+      "fa": "اینجا نباید عجله کنی: ورودی، بودجهٔ ۴ مگابایتی و K رو فیکس کن، top-K یکسان هر دو مسیر رو assert کن و بعد تازه زمان و بایت spill رو مقایسه کن. دموی پایین دقیقاً همین رو می‌کنه.",
+      "t_en": "Benchmark equal outputs",
+      "t_fa": "بنچمارک با خروجی برابر"
+    },
+    {
+      "en": "If the ask is only an approximate top-100, hand it an error budget and pick a sketch or sample-then-count: tiny memory in exchange for a bounded error.",
+      "fa": "اگه فقط top-100 تقریبی خواسته شد، بهش بودجه خطا بده و sketch یا نمونه‌برداری-بعد-شمارش رو بردار: حافظه کوچک در برابر خطای کران‌دار.",
+      "t_en": "Approximation relaxes exactness",
+      "t_fa": "تقریب، دقت رو شل می‌کنه"
+    }
+  ],
+  "tests_en": "On the shared input, assert that both paths emit the same top-K; with the chunk cap and a count of open readers, assert that merge RAM stays O(runs); record spill bytes and wall time per run; alert when the spill ratio crosses the tuned threshold; re-run the equality check after any cap or format change.",
+  "tests_fa": "روی ورودی مشترک، top-K یکسانِ هر دو مسیر رو assert کن؛ با سقف chunk و شمارش readerهای باز assert کن RAM ادغام O(run) می‌مونه؛ بایت spill و زمان هر اجرا رو ثبت کن؛ وقتی نسبت spill از آستانه تنظیم‌شده گذشت هشدار بده؛ بعد از هر تغییر سقف یا فرمت، چک برابری رو دوباره اجرا کن.",
+  "worked_en": "<p>Demo numbers (teaching, this environment): 200,000 lines, 19,782 distinct, 4 MB budget. Hash: 19,782 counters × ~110 B ≈ 2.2 MB, so it fits and spills 0 bytes. Sort: 20,000-line chunks (~1.4 MB, ~70 B/line) over 200,000 lines → 10 runs and 1,517,486 bytes of spill in total in this demo (~1.5 MB); the ~70 B/line figure is a modeling assumption, not this run's line size. Both paths print <code>/p/0:7453</code>, <code>/p/1:1842</code>, <code>/p/2:1287</code>, <code>/p/3:1066</code>, <code>/p/4:913</code>; <code>equal_top5=true</code>.</p><p>Interpretation: at this cardinality hash is the cheaper path — one exact pass, no spill — while sort pays ten runs of I/O and still finishes. That is the honest result: sort is the guarantee, not the winner here. Push distinct keys past ~36,000 (4 MB ÷ 110 B) or shrink the budget, and the hash path must spill or OOM; re-run the row instead of extrapolating.</p>",
+  "worked_fa": "<p>عددهای دمو (آموزشی، همین محیط): ۲۰۰٬۰۰۰ خط، ۱۹٬۷۸۲ متمایز، بودجهٔ ۴ مگابایت. hash: ۱۹٬۷۸۲ شمارنده × ~۱۱۰ بایت ≈ ۲٫۲ مگابایت، پس جا می‌شود و صفر بایت spill دارد. sort: chunkهای بیست‌هزارخطی (~۱٫۴ مگابایت، ~۷۰ بایت هر خط) روی ۲۰۰٬۰۰۰ خط ← ۱۰ run و ۱٬۵۱۷٬۴۸۶ بایت spill در مجموع در همین دمو (~۱٫۵ مگابایت)؛ فرض ~۷۰ بایت هر خط یک بالاگیر است، نه اندازهٔ واقعی این اجرا. هر دو مسیر <code>/p/0:7453</code>، <code>/p/1:1842</code>، <code>/p/2:1287</code>، <code>/p/3:1066</code>، <code>/p/4:913</code> چاپ می‌کنند؛ <code>equal_top5=true</code>.</p><p>تفسیر: در این cardinality مسیر hash ارزان‌تر است — یک pass دقیق و بدون spill — و sort ده run I/O می‌پردازد ولی باز هم تموم می‌شود. این نتیجهٔ صادقانه است: sort اینجا تضمین است، نه برنده. اگر کلیدهای متمایز از ~۳۶٬۰۰۰ بگذرد (۴ مگابایت ÷ ۱۱۰ بایت) یا بودجه کوچک‌تر شود، مسیر hash باید spill کند یا OOM شود؛ سطر را دوباره اجرا کن، نه برون‌یابی.</p>",
+  "reasoning_fa": "<p>چرا این مدل به این تمرین می‌خوره: hash aggregation برای U کلید متمایز، state متناسب U می‌خواهد؛ زیادشدن تعداد خطوط با U ثابت همان رشد حافظه را ندارد. external sort با chunk محدود، بقیه را روی دیسک می‌برد و IO را به جای RAM می‌پردازد. زیر همان بودجهٔ ۴ مگابایتی، ۱۹٬۷۸۲ کلید (~۲٫۲ مگابایت) در مسیر hash جا می‌شوند و صفر spill دارند؛ ۲۰۰٬۰۰۰ خط با chunk بیست‌هزارخطی، مسیر sort را به ده run و در همین دمو به ۱٬۵۱۷٬۴۸۶ بایت spill در مجموع می‌رساند. این مقایسهٔ صادقانه است: در این cardinality hash می‌برد و sort همان fallbackی است که همیشه تموم می‌شود. این اعداد آستانهٔ عمومی نیستند؛ زمان را همراه peak memory و حجم temporary بنویس تا طرح سریع‌تر ولی خارج از بودجه، برنده معرفی نشود.</p>",
+  "reasoning_en": "<p>Why this model fits: hash aggregation holds state proportional to distinct keys U; more lines with fixed U do not have the same memory growth. External sorting bounds RAM by spilling chunks and paying disk I/O. Under the same 4 MB budget, 19,782 keys (~2.2 MB) fit the hash path, so it spills nothing; 200,000 lines at 20,000 lines per chunk force ten runs and 1,517,486 bytes of spill in total on the sort path in this demo. That is the honest comparison: hash wins at this cardinality, and sort is the fallback that always finishes. These numbers are not universal; compare time with peak memory and temporary bytes so a faster design outside the budget never wins.</p>"
+}

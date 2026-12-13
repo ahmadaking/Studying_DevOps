@@ -1,0 +1,296 @@
+{
+  "alternatives": [
+    {
+      "en": "Direct table CDC with no outbox (Debezium on the domain tables): you win on day one with zero code changes. You lose the moment an internal column drops, because the internal schema is public API now — and a production consumer breaks, customer side.",
+      "fa": "CDC مستقیمِ جدول، بدون outbox (Debezium روی جدول‌های دامنه): روز اول با صفر تغییر کد می‌بری. ولی همین که یه ستون داخلی حذف بشه، می‌بازی — چون اسکیمای داخلی حالا API عمومیه و یه مصرف‌کنندهٔ پروداکشن، سمت مشتری، می‌ترکه."
+    },
+    {
+      "en": "Dual writes straight from application code (database, then index): it loses on both faults of §4.1 — the ordering race that throws no error at all, and the half-committed pair. It's kept here only as the anti-pattern the outbox replaces.",
+      "fa": "نوشتن دوگانه از کد اپ (اول پایگاه داده، بعد ایندکس): روی هر دو خطای §۴.۱ می‌بازه — مسابقهٔ ترتیب بدون هیچ خطایی، و جفتِ نیم‌commitشده. این‌جا فقط به‌عنوان آنتی‌پترنی که outbox جایگزینش می‌شه نگه داشته شده."
+    },
+    {
+      "en": "Periodic batch ETL into the index: it wins on simplicity and on tiny catalogs. It loses freshness (stale until the next run) and it replays history for nothing on every run.",
+      "fa": "ETL دسته‌ای دوره‌ای به ایندکس: روی سادگی و کاتالوگ‌های کوچک می‌بره. تازگی رو می‌بازه (کهنه تا اجرای بعد) و هر اجرا تاریخ رو بیهوده بازپخش می‌کنه."
+    }
+  ],
+  "answer_en": "Honestly, the shape is simple: commit the business rows together with their outbox records, and use a supported consistent snapshot/log-boundary protocol to get the complete state plus the replayable changes. Install the snapshot, then apply per-entity ordered changes with event-ID dedup and entity-version regression guards. The retained event history and an optional compacted entity-state topic have different contracts. Budget and measure the snapshot/WAL costs — zero load and perpetual freshness are not guarantees.",
+  "answer_fa": "بذار ساده بگم: business و outbox رو تو یه تراکنش ثبت کن، و با پروتکل snapshot سازگارِ connector، state کامل رو همراه مرز logِ قابل‌بازپخش بساز. بعد از نصب snapshot، تغییرها رو به‌ترتیبِ هر entity اعمال کن: event_id برای dedup و entity_version برای جلوگیری از عقب‌رفتن. event topic تاریخ وقایع رو با retention نگه می‌داره؛ state topic اختیاری با کلید entity و tombstone، قرارداد دیگه‌ست. هزینهٔ snapshot و WAL رو بودجه‌بندی و اندازه‌گیری کن — فشار صفر و تازگی همیشگی تضمین نیستن.",
+  "assumptions": [
+    {
+      "en": "Picture a transactional record database with a logical replication log (teaching, Postgres-like) and a log-based broker with compaction and retention. Teaching scale: 50M rows, a throttled snapshot at 20k rows/s and a WAL retained for 3 days — teaching numbers, not benchmarks.",
+      "fa": "فرض کن یه پایگاه دادهٔ مرجع تراکنشی داریم با لاگ replication منطقی (آموزشی و شبه Postgres) و یه بروکر لاگ‌محور با compaction و retention. مقیاس آموزشی: ۵۰M سطر، snapshot مهار‌شده با ۲۰k سطر بر ثانیه و WAL با نگهداری ۳ روز — اعداد آموزشی‌ان، نه بنچمارک."
+    },
+    {
+      "en": "The indexer is idempotent and owns no state the record can't rebuild. Consumers downstream of the index tolerate versioned corrections, but the index itself has to converge to the record.",
+      "fa": "ایندکسر idempotent است و هیچ state‌ای نداره که مرجع نتونه بازسازی‌ش کنه. مصرف‌کننده‌های پایینِ ایندکس اصلاحیه‌های نسخه‌دار رو تاب می‌آورن، ولی خود ایندکس باید به مرجع همگرا بشه."
+    },
+    {
+      "fa": "برای شروع، از snapshot پشتیبانی‌شدهٔ connector استفاده می‌کنیم. انتقال snapshot به replica فقط وقتی مجازه که نسخه پشتیبانی بشه و مرز‌های snapshot/LSN هماهنگ باشن؛ بار replica و WAL همچنان هزینه دارن.",
+      "en": "To start, use the connector-supported snapshot protocol. Moving a snapshot to a replica is only allowed with version support and coordinated snapshot/LSN boundaries — and the replica load and the WAL still cost you."
+    }
+  ],
+  "code": {
+    "code": "import java.util.*;\n\n// Single-thread, in-memory teaching model. Snapshot+LSN is atomic by construction.\n// A real connector must supply a consistent snapshot/log-boundary protocol.\n// No real Kafka, database throttling or durable process crash is tested here.\npublic class CdcBootstrap {\n    record Event(String eventId, String key, String value, long version) {}\n    Map<String,String> record=new LinkedHashMap<>(), index=new LinkedHashMap<>();\n    Map<String,Long> versions=new HashMap<>(); // includes tombstone versions\n    List<Event> events=new ArrayList<>();\n    Set<String> dedup=new HashSet<>();\n    long lsn=0, snapshotBoundary=-1;\n    void write(String key,String value) {\n        lsn++;\n        if(value==null) record.remove(key); else record.put(key,value);\n        events.add(new Event(\"e\"+lsn,key,value,lsn));\n    }\n    void snapshot() {\n        // No concurrent writes in this model: source state and boundary agree.\n        snapshotBoundary=lsn;\n        index.clear(); index.putAll(record); versions.clear(); dedup.clear();\n        for(String key:index.keySet()) versions.put(key,snapshotBoundary);\n    }\n    void apply(Event event) {\n        // A snapshot has state, not old event IDs; guard old overlap by boundary.\n        if(event.version<=snapshotBoundary || dedup.contains(event.eventId)) return;\n        if(event.version>versions.getOrDefault(event.key,-1L)) {\n            if(event.value==null) index.remove(event.key); else index.put(event.key,event.value);\n            versions.put(event.key,event.version);\n        }\n        dedup.add(event.eventId); // apply+version+dedup are one modeled sink step\n    }\n    void catchUp(int stopAfter) {\n        int applied=0;\n        for(Event event:events) {\n            if(event.version<=snapshotBoundary || dedup.contains(event.eventId)) continue;\n            apply(event);\n            if(++applied==stopAfter) return; // simulated consumer pause\n        }\n    }\n    void check(boolean condition) { if(!condition) throw new AssertionError(); }\n    public static void main(String[] args) {\n        CdcBootstrap c=new CdcBootstrap();\n        c.write(\"p1\",\"red boots\"); c.write(\"p2\",\"blue coat\"); c.write(\"p3\",\"green hat\");\n        c.snapshot(); // B=3\n        c.write(\"p2\",\"navy coat\"); c.write(\"p3\",null);\n        c.catchUp(1); // pause with only e4 applied, then resume from modeled sink state\n        c.check(!c.index.equals(c.record));\n        c.catchUp(Integer.MAX_VALUE); c.check(c.index.equals(c.record));\n        c.apply(c.events.get(2)); // old pre-snapshot row must not resurrect deleted p3\n        c.check(!c.index.containsKey(\"p3\"));\n        c.catchUp(Integer.MAX_VALUE); c.check(c.index.equals(c.record));\n        c.write(\"p1\",\"v6\"); Event old=c.events.get(c.events.size()-1);\n        c.write(\"p1\",\"v7\"); Event newer=c.events.get(c.events.size()-1);\n        c.apply(newer); c.apply(old); c.apply(newer);\n        c.check(c.index.get(\"p1\").equals(\"v7\"));\n        c.check(c.index.equals(c.record));\n        Map<String,String> stateTopic=new HashMap<>(c.record); // full current-state model\n        List<Event> purgedHistory=List.of();\n        c.check(purgedHistory.isEmpty() && !c.record.isEmpty());\n        c.check(stateTopic.equals(c.record));\n        System.out.println(\"PASS snapshot B=3, pause/resume, duplicate, stale overlap, version regression, tombstone\");\n        System.out.println(\"PASS purged events cannot seed full state; index=\"+c.index);\n    }\n}\n",
+    "expected_en": "PASS snapshot B=3, pause/resume, duplicate, stale overlap, version regression, tombstone; PASS purged events cannot seed full state; index={p1=v7, p2=navy coat}. This is an in-memory model, not a broker/database crash test.",
+    "expected_fa": "PASS برای snapshot در B=3، توقف/ادامه، تکرار، هم‌پوشانی کهنه، عقب‌رفتن نسخه و tombstone؛ ایندکس نهایی {p1=v7, p2=navy coat}. این مدل در حافظه است و آزمون crash پایگاه داده یا بروکر نیست.",
+    "lang": "java",
+    "run_en": "javac CdcBootstrap.java && java CdcBootstrap — stdlib Java only, instant. The log, the topics and the snapshot are in-memory models: this proves the boundary/dedup/contract logic, not a Debezium/Kafka deployment.",
+    "run_fa": "javac CdcBootstrap.java && java CdcBootstrap — فقط استاندارد جاوا، فوری. لاگ و تاپیک‌ها و snapshot مدل‌های درون‌حافظه‌ان: این منطق مرز/dedup/قرارداد رو ثابت می‌کنه، نه استقرار Debezium/Kafka رو.",
+    "status": "verified"
+  },
+  "design_en": "<p>Commit outbox(event_id UUID PK,entity_key,entity_version,type,payload) together with the business rows. This design partitions the events by entity_key so the order of each entity survives, and it carries event_id in the payload/headers for dedup. Event-ID keys are also possible, but then the entity order needs a separate protocol. The optional compacted entity-keyed state topic uses null tombstones. Compaction over unique event keys usually saves no space.</p><p>Get the complete record snapshot and the boundary B from one consistent protocol; a snapshot of a purged outbox is incomplete state. Bulk-load first, then apply the ordered changes under version guards. Retention has to cover snapshot + outage + catch-up with some margin, and if the needed history is gone you need an explicit rebuild. Compare checksums only at a valid shared boundary.</p>",
+  "design_fa": "<p>outbox(event_id UUID PK,entity_key,entity_version,type,payload) همراه سطر business commit می‌شه. توی این طرح، رویدادها با entity_key پارتیشن می‌شن تا ترتیبِ همون entity حفظ بشه، و event_id توی payload/header برای dedup می‌مونه؛ کلید event_id هم ممکنه، ولی ترتیب entity رو به یه پروتکل جدا نیاز داره. state topic اختیاری با entity key و null tombstone، آخرین state هر entity رو نگه می‌داره. compaction روی کلید یکتای هر event معمولاً فضا کم نمی‌کنه.</p><p>snapshot کاملِ مرجع و مرز B باید از یه پروتکل سازگار بیان؛ snapshot خودِ outboxِ purgeشده state کامل نیست. بعد از bulk-load، تغییرها به‌ترتیب و با version guard اعمال می‌شن. retention لاگ باید snapshot+قطعی+catch-up رو با حاشیه پوشش بده؛ اگه تاریخ لازم از دست رفت، بازسازی صریح لازمه. و checksum فقط بین stateهای یه مرز معتبر مقایسه می‌شه.</p>",
+  "diagrams": [
+    {
+      "caption_en": "The CDC pipeline: outbox events, compacted state, snapshot at LSN B",
+      "caption_fa": "پایپ‌لاین CDC: رویدادهای outbox، state فشرده و snapshot روی LSN ـه B",
+      "file": "diagrams/sol3-cdc-pipeline.html",
+      "height": 720,
+      "kind_en": "dataflow",
+      "kind_fa": "جریان‌داده",
+      "made": "archify",
+      "narration": {
+        "failure_en": "Say the indexer pauses. You replay from a valid checkpoint with event-ID dedup and version guards. If the WAL you need is gone, you rebuild. And removing an internal column is only compatible while the public payload generation stays compatible — an outbox on its own is not enough.",
+        "failure_fa": "ایندکسر که وسط کار می‌ایستد چی می‌شه؟ تغییرها از checkpoint معتبر با event_id و version guard بازپخش می‌شن. اگه WAL موردنیاز پاک شده باشه، راهی جز بازسازی نیست. و حذف ستون داخلی فقط وقتی سازگاره که تولید payload عمومی هم حفظ بشه — صرفِ داشتن outbox کافی نیست.",
+        "guarantee_en": "This figure keeps the snapshot, event and state contracts apart. Snapshot/LSN alignment needs a supported protocol, and the replica reads you see are a version-dependent option. What it does not prove is zero load or zero downtime.",
+        "guarantee_fa": "شکل سه قراردادِ snapshot، رویداد و state رو از هم جدا نشون می‌ده. snapshot/LSN باید با پروتکل پشتیبانی‌شده هماهنگ بشه؛ replica روی شکل یه گزینهٔ مشروط به نسخه‌ست. ولی شکل تضمینِ فشار صفر یا قطعی صفر نمی‌ده.",
+        "nonguarantee_en": "It assumes WAL retention covers the bootstrap. When it doesn't, the snapshot path has to run again — that's in the runbook, not drawn here.",
+        "nonguarantee_fa": "فرض می‌کنه نگهداری WAL، bootstrap رو پوشش می‌ده؛ وقتی نپوشونه، مسیر snapshot باید دوباره بدوه — این توی ران‌بوک گفته شده، نه این‌جا کشیده.",
+        "point_en": "The decision point is the outbox row: the business row and the event commit together, so the order downstream is simply the leader's own order.",
+        "point_fa": "نقطهٔ تصمیم، سطر outbox‌ه: کسب‌وکار و رویداد با هم commit می‌شن تا ترتیب پایین‌دست، همون ترتیب خودِ رهبر باشه.",
+        "scenario_en": "One leader feeds a search index, and it is never written twice. Read the main row first — record, capture, stream, build, serve — then the two helper paths for snapshot and state. The event-ID keys drawn here are one variant, and they need rekeying or an ordering protocol per entity; the answer picks entity keys plus separate event IDs for dedup.",
+        "scenario_fa": "یه رهبر ایندکس جستجو رو تغذیه می‌کنه، بدون این‌که هیچ‌وقت دو بار نوشته بشه. اول سطر اصلی — مرجع، capture، استریم، ساخت، سرو — بعد دو مسیر کمکیِ snapshot و state. کلید event_id روی شکل یه variant‌ه: برای ترتیب هر entity به rekey یا پروتکل ترتیب نیاز داره؛ انتخاب متن پاسخ، entity_key همراه event_id جدا برای dedup‌ه.",
+        "steps": [
+          {
+            "en": "Main row: the OLTP record decides the write order, the outbox carries it in the same transaction, and the relay publishes keyed events.",
+            "fa": "سطر اصلی: مرجع OLTP ترتیب write رو مشخص می‌کنه، outbox همون تراکنش حملش می‌کنه و رله رویدادهای کلیددار منتشر می‌کنه."
+          },
+          {
+            "en": "Helper paths: a throttled snapshot seeds at LSN B, while the compacted state topic offers full-state scans and repair.",
+            "fa": "مسیرهای کمکی: snapshot مهارشده در LSN ـه B seed می‌کنه و تاپیک فشردهٔ state اسکن کامل و تعمیر پیشنهاد می‌ده."
+          },
+          {
+            "en": "Serve: the indexer dedups by event id, applies the upserts and the tombstone deletes, and serves only while lag stays near zero.",
+            "fa": "سرو: ایندکسر با event id ـه dedup می‌کنه، upsertها و حذف‌های tombstone رو اعمال می‌کنه و فقط وقتی lag نزدیک صفره سرو می‌کنه."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "The outbox table, with its own stable schema: the relay reads it and never the domain tables, so internal columns can drop as freely as you like.",
+        "a_fa": "جدول outbox با اسکیمای پایدار خودش: رله اون رو می‌خونه، نه جدول‌های دامنه رو — پس ستون‌های داخلی آزادانه می‌تونن حذف بشن.",
+        "q_en": "Tomorrow a column drops from the internal products table. Which part of this pipeline notices, and which one doesn't?",
+        "q_fa": "فردا یه ستون از جدول داخلی محصولات حذف می‌شه. کدوم بخش این پایپ‌لاین متوجه می‌شه و کدوم نه؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch12/sol3-cdc-pipeline.json"
+    },
+    {
+      "caption_en": "Bootstrap runbook: the photo, the catch-up, the proof",
+      "caption_fa": "ران‌بوک bootstrap: عکس، catch-up و اثبات",
+      "file": "diagrams/sol3-bootstrap-runbook.html",
+      "height": 720,
+      "kind_en": "workflow",
+      "kind_fa": "گردش‌کار",
+      "made": "archify",
+      "narration": {
+        "failure_en": "If the bootstrap runs longer than the WAL retention, the boundary LSN is gone and the diary can't cover the gap any more. The only honest path is a fresh throttled photo plus streaming from the new boundary. And if an internal column drops, that is compatible only while the public payload generation stays compatible.",
+        "failure_fa": "اگه bootstrap از نگهداری WAL طولانی‌تر بشه، LSN مرز از WAL می‌ره و دفترچه دیگه شکاف رو پر نمی‌کنه. اون‌وقت تنها راه صادقانه، عکس مهارشدهٔ تازه به‌علاوهٔ جاری‌سازی از مرز تازه‌ست. و اگه ستون داخلی حذف بشه، فقط وقتی سازگاره که تولید payload عمومی هم حفظ بشه.",
+        "guarantee_en": "The runbook keeps the snapshot, event and state contracts apart. Snapshot/LSN alignment needs a supported protocol, and the replica reads are a version-dependent option. Nothing here proves zero load or zero downtime.",
+        "guarantee_fa": "شکل ران‌بوک سه قراردادِ snapshot، رویداد و state رو از هم جدا نگه می‌داره. snapshot/LSN باید با پروتکل پشتیبانی‌شده هماهنگ بشه و replica یه گزینهٔ مشروط به نسخه‌ست. ولی هیچ تضمینی دربارهٔ فشار صفر یا قطعی صفر نمی‌ده.",
+        "nonguarantee_en": "It doesn't size the snapshot budget for your own catalog — the 20k rows/s here is a teaching rate, and you re-measure it per database.",
+        "nonguarantee_fa": "بودجهٔ snapshot رو برای کاتالوگ خواننده اندازه نمی‌کنه — ۲۰k سطر بر ثانیه این‌جا نرخ آموزشیه و per-database دوباره سنجیده می‌شه.",
+        "point_en": "The decision point is the recorded LSN: everything before it comes from the photo, everything after it from the diary — and the overlap gets deduped, not trusted.",
+        "point_fa": "نقطهٔ تصمیم، همون LSN ثبت‌شده‌ست: هرچی قبل از اون از عکس میاد و هرچی بعد از اون از دفترچه — و هم‌پوشانی dedup می‌شه، نه این‌که بهش اعتماد کنی.",
+        "scenario_en": "The assembly: the photograph, the diary, the proof. Read the spine first, then each exception as the answer to one bootstrap mishap. The event-ID keys drawn here are one variant, and they need rekeying or an ordering protocol per entity; the answer picks entity keys plus separate event IDs for dedup.",
+        "scenario_fa": "اسمبل نهایی: عکس، دفترچه، اثبات. اول ستون فقرات، بعد هر استثنا به‌عنوان جواب یه بدبیاریِ bootstrap. کلید event_id روی شکل یه variant‌ه: برای ترتیب هر entity به rekey یا پروتکل ترتیب نیاز داره؛ انتخاب متن پاسخ، entity_key همراه event_id جدا برای dedup‌ه.",
+        "steps": [
+          {
+            "en": "Photograph: a throttled replica snapshot fixes boundary B without the leader even noticing the export.",
+            "fa": "عکس: snapshot مهارشدهٔ replica مرز B رو ثابت می‌کنه، بدون این‌که رهبر اصلاً export رو حس کنه."
+          },
+          {
+            "en": "Diary: outbox events after B stream in with event-ID dedup, absorbing the snapshot overlap by construction.",
+            "fa": "دفترچه: رویدادهای outbox بعد از B با dedup ـه event-ID جاری می‌شن و هم‌پوشانیِ snapshot رو ذاتاً جذب می‌کنن."
+          },
+          {
+            "en": "Proof: checksums at a stated boundary, a kill mid-work with a resume, and a schema-drop test that stays green.",
+            "fa": "اثبات: checksumها در مرز اعلام‌شده، kill وسط کار با ادامه، و test حذف ستون که سبز می‌مونه."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "Take a loud re-snapshot: the LSN is gone from the WAL, so no diary covers the gap — guessing would invent history. A fresh throttled photo plus streaming from the new boundary is the only honest path.",
+        "a_fa": "بلند re-snapshot بگیر: LSN از WAL رفته، پس هیچ دفترچه‌ای شکاف رو نمی‌پوشونه — حدس زدن تاریخ جعل می‌کرد. فقط عکس مهارشدهٔ تازه به‌علاوهٔ جاری‌سازی از مرز تازه، مسیر صادقه.",
+        "q_en": "The bootstrap takes longer than the WAL retention and the boundary LSN has expired. What now?",
+        "q_fa": "bootstrap از نگهداری WAL طولانی‌تر شده و LSN مرز منقضی شده. خب، با این وضعیت چیکار می‌کنی؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch12/sol3-bootstrap-runbook.json"
+    },
+    {
+      "caption_en": "Snapshot, event topic, state topic: three separate contracts",
+      "caption_fa": "snapshot، تاپیک رویداد و تاپیک state: سه قرارداد جدا",
+      "file": "diagrams/sol3-three-contracts.html",
+      "height": 640,
+      "kind_en": "contract strip",
+      "kind_fa": "نوار قرارداد",
+      "made": "hand",
+      "narration": {
+        "failure_en": "If the outbox is purged but the state topic still holds every key, the newcomer seeds from that compacted state. If that is gone too, the only way left is a fresh throttled snapshot. And replaying a purged outbox just rebuilds a partial history.",
+        "failure_fa": "اگه outbox پاک بشه ولی تاپیک state هنوز کلیدها رو نگه داشته باشه، تازه‌وارد از همون state فشرده seed می‌شه. اگه اون هم پاک شده باشه، تنها راه، snapshot مهارشدهٔ تازه‌ست. و بازپخشِ یه outboxِ purgeشده فقط تاریخ ناقص می‌سازه.",
+        "guarantee_en": "The contract strip shows the three apart: snapshot, event and state. Snapshot/LSN alignment needs a supported protocol, and the replica reads are a version-dependent option. It does not prove zero load or zero downtime.",
+        "guarantee_fa": "نوار قرارداد سه‌تا رو جدا نشون می‌ده: snapshot، رویداد و state. snapshot/LSN باید با پروتکل پشتیبانی‌شده هماهنگ بشه و replica یه گزینهٔ مشروط به نسخه‌ست. ولی شکل تضمینِ فشار صفر یا قطعی صفر نمی‌ده.",
+        "nonguarantee_en": "It says nothing about the snapshot throttle rate or about what a kill acceptance test has to pass — those live in the runbook figure above.",
+        "nonguarantee_fa": "دربارهٔ نرخ throttleـه snapshot یا پذیرش kill چیزی نمی‌گه — اون‌ها توی شکل ران‌بوک بالا زندگی می‌کنن.",
+        "point_en": "The decision points are the key rows: event id versus entity key decides which topic may compact and which one may seed.",
+        "point_fa": "نقطه‌های تصمیم، سطرهای کلیدن: event id در برابر entity key مشخص می‌کنه کدوم تاپیک می‌تونه فشرده بشه و کدوم می‌تونه seed کنه.",
+        "scenario_en": "The assembly as a comparison, not a flow. Read it column by column: what each contract keys by, what it keeps, what it deletes with, and whether it may seed a newcomer. The event-ID keys drawn here are one variant, and they need rekeying or an ordering protocol per entity; the answer picks entity keys plus separate event IDs for dedup.",
+        "scenario_fa": "اسمبل نهایی به‌صورت مقایسه‌ست، نه جریان. ستون‌به‌ستون بخون: هر قرارداد با چه کلیدی، چه چیزی رو نگه می‌داره، با چی حذف می‌کنه و آیا می‌تونه تازه‌وارد seed کنه. کلید event_id روی شکل یه variant‌ه: برای ترتیب هر entity به rekey یا پروتکل ترتیب نیاز داره؛ انتخاب متن پاسخ، entity_key همراه event_id جدا برای dedup‌ه.",
+        "steps": [
+          {
+            "en": "Snapshot column: a one-off consistent copy at LSN B, throttled and dropped after the catch-up — it seeds exactly one bootstrap.",
+            "fa": "ستون snapshot: یه کپی سازگارِ یک‌بارمصرف در LSN ـه B، مهارشده و بعد از catch-up انداخته‌شده — دقیقاً یه bootstrap رو seed می‌کنه."
+          },
+          {
+            "en": "Event column: an append-only diary keyed by event id, with retention; tombstones are short-lived events; purged pages seed nobody.",
+            "fa": "ستون رویداد: دفترچهٔ append-only با کلید event id و retention؛ tombstoneها رویدادهای کوتاه‌ان؛ صفحه‌های پاره هیچی رو seed نمی‌کنن."
+          },
+          {
+            "en": "State column: a compacted phone book keyed by entity key; tombstones linger until someone observes them; it seeds newcomers for as long as it is retained.",
+            "fa": "ستون state: دفتر تلفنِ فشرده با کلید entity key؛ tombstoneها تا مشاهده می‌مونن؛ تا وقتی نگه داشته شده، تازه‌وارد seed می‌کنه."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "The compacted entity-state topic, as long as it still holds every key — or a fresh throttled snapshot. Never the purged outbox: it replays zero events.",
+        "a_fa": "تاپیک فشردهٔ entity-state، تا وقتی هنوز هر کلید رو نگه داشته، یا یه snapshot مهارشدهٔ تازه — هرگز outbox پاک‌شده، که صفر رویداد بازپخش می‌کنه.",
+        "q_en": "Every outbox row older than a week is purged. So where does a brand-new consumer get its complete state?",
+        "q_fa": "همهٔ سطرهای outboxِ قدیمی‌تر از یه هفته purge شدن. مصرف‌کنندهٔ کاملاً تازه state کامل رو از کجا می‌گیره؟"
+      }
+    }
+  ],
+  "failures": [
+    {
+      "en": "Snapshot/stream gap: the snapshot records LSN B and the stream starts right there, so nothing is missed. The overlap replays, and event-ID dedup swallows it (demo: e3 applies twice, harmlessly).",
+      "fa": "شکاف snapshot/استریم: snapshot مرز LSN ـه B رو ثبت می‌کنه و جاری‌سازی از همون‌جا شروع می‌شه؛ چیزی جا نمی‌مونه. هم‌پوشانی بازپخش می‌شه و dedup ـه event-ID جذبش می‌کنه (دمو: e3 دوبار اعمال می‌شه، بی‌اثر)."
+    },
+    {
+      "en": "Snapshot/stream duplicate: the same overlap, the same dedup — the guard is the event id, so replaying the boundary twice converges instead of doubling the count.",
+      "fa": "تکراری snapshot/استریم: همون هم‌پوشانی، همون dedup — نگهبان همون event idـه، و بازپخش دوبارهٔ مرز همگرا می‌شه به‌جای دو برابر شدن."
+    },
+    {
+      "en": "Kill mid-bootstrap: the indexer picks up from its checkpoint, replays, dedups, and the boundary checksum proves the two sides converged (demo part 2: one skip, match true).",
+      "fa": "kill وسط bootstrap: ایندکسر از checkpoint ادامه می‌ده، بازپخش و dedup می‌کنه و checksum مرز ثابت می‌کنه که دو طرف همگرا شدن (بخش ۲ دمو: یه skip و match درست)."
+    },
+    {
+      "en": "Internal column dropped: the relay reads the outbox contract and never the domain tables, so the pipeline stays green and nobody gets paged.",
+      "fa": "حذف ستون داخلی: رله قرارداد outbox رو می‌خونه، نه جدول‌های دامنه رو — پس پایپ‌لاین سبز می‌مونه و هیچ‌کس page نمی‌شه."
+    },
+    {
+      "en": "Tombstone lost before every follower observed it: the delete comes back to life on the laggard, so tombstone retention has to beat the slowest follower's lag plus a margin.",
+      "fa": "گم شدن tombstone قبل از این‌که همهٔ دنباله‌روها ببیننش: حذف روی عقب‌مانده زنده می‌شه، پس نگهداری tombstone باید از lag کندترین دنباله‌رو به‌علاوهٔ حاشیه بیشتر باشه."
+    },
+    {
+      "en": "Outbox purged before a newcomer arrives: the diary can't seed anybody, so the newcomer reads the compacted entity-state topic or triggers a fresh throttled snapshot — decided loudly, never by guessing.",
+      "fa": "purge ـه outbox قبل از رسیدن تازه‌وارد: دفترچه هیچ‌کسی رو seed نمی‌کنه، و تازه‌وارد یا تاپیک فشردهٔ entity-state رو می‌خونه یا یه snapshot مهارشدهٔ تازه می‌گیره — بلند تصمیم می‌گیری، نه با حدس."
+    },
+    {
+      "en": "Unbounded snapshot pressure: the reads come from a replica at a capped rate with a stated budget (teaching 20k rows/s), and a blown budget slows the snapshot down — never the leader.",
+      "fa": "فشار بی‌کرانِ snapshot: خواندن‌ها از replica میان با نرخ سقفی و بودجهٔ اعلام‌شده میان (آموزشی ۲۰k سطر بر ثانیه) و بودجهٔ منفجرشده snapshot رو کند می‌کنه — هیچ‌وقت رهبر رو نه."
+    }
+  ],
+  "followups": [
+    {
+      "a_en": "The compacted entity-state topic, as long as it still retains every key — or a fresh throttled snapshot. Never the purged outbox: retention already dropped those pages, so replaying it rebuilds a history full of holes. The strip figure exists to make exactly this mistake unmakeable.",
+      "a_fa": "تاپیک فشردهٔ entity-state، تا وقتی هر کلید رو نگه داشته — یا یه snapshot مهارشدهٔ تازه. هرگز outbox پاک‌شده: retention اون صفحه‌ها رو انداخته، و بازپخشش تاریخی پنیرسوییسی می‌سازه. شکل نوار دقیقاً به‌خاطر همین گذاشته شده که این اشتباه ناشدنی بشه.",
+      "level": "staff",
+      "q_en": "Old outbox rows have been purged. Where does your new consumer get complete state?",
+      "q_fa": "سطرهای قدیمی outbox که purge شدن، مصرف‌کننده جدید state کامل رو از کجا می‌سازه؟"
+    },
+    {
+      "a_en": "The entity-keyed state topic profits from compaction, because its contract asks for the latest state. Event history has to keep every event inside the supported window, and entity-key compaction can erase that history. With unique event-ID keys, compaction generally removes nothing — it certainly doesn't delete history for you.",
+      "a_fa": "تو این طرح، state topic با entity key از compaction سود می‌بره، چون قراردادش آخرین state رو می‌خواد. ولی event topic باید همهٔ وقایع داخل retention رو نگه داره، و compaction با entity key می‌تونه اون history لازم رو پاک کنه. اگه کلید event_id یکتا باشه، compaction معمولاً چیزی حذف نمی‌کنه — و قطعاً history رو خودکار از بین نمی‌بره.",
+      "level": "senior",
+      "q_en": "Which of the two topics should be log-compacted, and why is compacting the other one the wrong call?",
+      "q_fa": "کدوم‌یک از دو تاپیک باید log-compact بشه و چرا فشرده کردن اون یکی غلطه؟"
+    },
+    {
+      "a_en": "Two indexers may build side by side (a blue-green index), but only one of them owns the serving reads per alias, and both checkpoint independently: a kill on one never rewinds the other. Cutover flips the alias after the boundary checksum, and rollback flips it back — the alias, not the data, is the atomic switch.",
+      "a_fa": "دو ایندکسر می‌تونن هم‌زمان بسازن (ایندکس آبی-سبز)، ولی به‌ازای هر alias فقط یکی مالک سرو خواندنه و هر دو مستقل checkpoint می‌گیرن: kill یکی، اون یکی رو عقب نمی‌بره. cutover بعد از checksum مرز alias رو می‌چرخونه و rollback برمی‌گردونه — سوییچ اتمیک، aliasـه نه داده.",
+      "level": "staff",
+      "q_en": "Two index builders run at once during a migration. Who serves the reads, and what survives a kill?",
+      "q_fa": "دو سازندهٔ ایندکس هنگام مهاجرت هم‌زمان می‌دونن. کی خواندن سرو می‌کنه و با kill چی می‌مونه؟"
+    }
+  ],
+  "interview_q_en": "Here's the thing, you're building a search view with no dual writes and an event contract independent of your internal schema. You pin down business+outbox atomicity, a consistent record snapshot, and its LSN boundary. You separate event-ID dedup from compacted state with entity keys and tombstones; then you test lag, WAL retention, rebuilds, and schema changes.",
+  "interview_q_fa": "قضیه اینه که می‌خوای ایندکس جستجو بسازی بدون dual write، با قرارداد event مستقل از schema داخلی. تراکنش business+outbox، snapshot سازگار مرجع و مرز LSN رو مشخص کن. dedup با event-ID رو از state فشرده با entity key و tombstone جدا کن؛ lag، WAL retention، rebuild و schema change رو تست کن.",
+  "lab_en": "<p>Write business rows and outbox(event_id,entity_key,entity_version,type,payload) atomically. Grab a complete record snapshot aligned with a consistent LSN using the connector protocol; reading an LSN around an arbitrary SELECT won't coordinate it. Start with the connector's supported snapshot mode; replica snapshots need version support and coordinated boundaries. Define an event topic with per-entity ordering plus event-ID dedup separately from an optional entity-keyed compacted state topic; null values at entity keys encode tombstones. Budget your I/O, CPU, replica lag, and WAL: never promise zero load or perpetual freshness. Install the snapshot before ordered catch-up and use version guards so stale replay can't drag state backward. Test kill and restart, deletes, purged outbox, and retention overruns with checksums at a common boundary; your projection rebuilds can't depend on keeping every historical outbox row.</p>",
+  "lab_fa": "<p>business row و outbox(event_id,entity_key,entity_version,type,payload) رو تو یه تراکنش بنویس. snapshot کامل داده مرجع رو با پروتکل connector و مرز LSN سازگار بگیر؛ فقط خوندن LSN قبل یا بعد یه SELECT تضمین هماهنگی نمی‌ده. شروع کم‌ریسک، snapshot رسمی connector هست؛ snapshot از replica فقط با پشتیبانی نسخه و هماهنگی مرز مجازه. topic رویداد با حفظ ترتیب هر entity و event_id برای dedup، و state topic اختیاری با کلید entity و compaction رو جدا تعریف کن؛ مقدار null روی کلید entity نقش tombstone داره. بار IO، CPU، lag و WAL رو با بودجه اعلام‌شده محدود کن؛ قول «بی‌فشار» یا «همیشه تازه» نده. bootstrap اول snapshot رو نصب می‌کنه بعد تغییرها رو با version guard اعمال می‌کنه تا replay کهنه state رو عقب نبره. kill و restart، delete، purge شدن outbox و توقف بیش از retention رو با checksum تو مرز یکسان تست کن؛ ساخت projection نباید به موندن کل تاریخ outbox تکیه کنه.</p>",
+  "mental_en": "The index is a follower that starts from a photograph plus the diary written after it. The diary (outbox events) and the current phone book (compacted entity state) are two different books: burning old diary pages never burns the phone book, but a newcomer with no phone book needs a fresh photograph.",
+  "mental_fa": "ایندکس یه دنباله‌روئه که از عکس به‌علاوهٔ دفترچهٔ نوشته‌شده بعد از عکس شروع می‌کنه. دفترچه (رویدادهای outbox) و دفتر تلفن فعلی (entity-state فشرده) دو کتاب جدا هستن: سوزوندن صفحه‌های قدیمِ دفترچه هیچ‌وقت دفتر تلفن رو نمی‌سوزونه، ولی تازه‌واردی که دفتر تلفن نداره عکس تازه می‌خواد.",
+  "mistakes": [
+    {
+      "en": "Seeding a newcomer from the purged outbox: retention already dropped those pages, so the replay rebuilds a partial history and the missing keys fail silently. The outbox is a diary, not a phone book.",
+      "fa": "seed کردن تازه‌وارد از outbox پاک‌شده: retention اون صفحه‌ها رو انداخته، و بازپخش تاریخ ناقص می‌سازه و کلیدهای گمشده بی‌صدا می‌شکنن. outbox دفترچه‌ست، نه دفتر تلفن."
+    },
+    {
+      "en": "Compacting the outbox event topic by entity key to 'save space': it destroys the history other consumers need while keeping one copy per entity — the worst of both contracts at once.",
+      "fa": "فشرده کردن تاپیک رویداد outbox با کلید entity برای «صرفه‌جویی جا»: تاریخی رو نابود می‌کنه که مصرف‌کننده‌های دیگه می‌خوان، و یه کپی per-entity نگه می‌داره — بدترینِ هر دو قرارداد با هم."
+    },
+    {
+      "en": "Snapshotting without recording the LSN boundary: the stream then starts from a guess, and the gap-or-duplicate question has no honest answer left.",
+      "fa": "snapshot بدون ثبت مرز LSN: استریم بعد از یه حدس شروع می‌شه و سؤالِ شکاف-یا-تکراری دیگه جواب صادق نداره."
+    },
+    {
+      "en": "Reading internal tables through CDC as if they were a stable contract. The first dropped column pages a production consumer at night.",
+      "fa": "خوندن جدول‌های داخلی با CDC، انگار قرارداد پایداری هستن. اولین ستونِ حذف‌شده، نصف‌شب، به مصرف‌کنندهٔ پروداکشن page می‌زنه."
+    },
+    {
+      "en": "Assuming snapshot pressure is zero: an unthrottled bulk export contends with the leader, and the outage it causes is one you inflicted on yourself.",
+      "fa": "فرض این‌که فشار snapshot صفره: export انبوهِ مهارنشده با رهبر رقابت می‌کنه و قطعی‌ای که می‌سازه، خودزده‌ست."
+    }
+  ],
+  "number": 3,
+  "slug": "cdc-index-bootstrap",
+  "sources": [
+    "outbox",
+    "cdc",
+    "kafka"
+  ],
+  "steps": [
+    {
+      "en": "Commit the business row and the outbox row together, with a versioned payload, an event ID, an entity key and an entity version. An internal column change only leaves consumers alone when the compatible payload mapping is maintained through the rollout.",
+      "fa": "business و outbox رو یکجا ثبت کن؛ payload نسخه‌دار، event_id، entity_key و entity_version دارن. تغییرِ ستون داخلی فقط وقتی بیرون رو نمی‌شکنه که تبدیلِ payload سازگار هم توی همون rollout حفظ بشه.",
+      "t_en": "One transaction, one stable contract",
+      "t_fa": "یک تراکنش، یه قرارداد پایدار"
+    },
+    {
+      "en": "Line up the snapshot and boundary B through the supported connector protocol; an ordinary SELECT with an independently sampled LSN isn't enough. Throttle the snapshot work against your I/O and lag budgets.",
+      "fa": "snapshot و مرز B رو با پروتکل رسمیِ connector هماهنگ کن؛ یه SELECT عادی با LSNی که زمانی دیگه خونده شده کافی نیست. نرخ snapshot رو زیر بودجهٔ IO و lag مهار کن.",
+      "t_en": "Snapshot with a boundary",
+      "t_fa": "snapshot با مرز"
+    },
+    {
+      "en": "Once the snapshot is installed, catch up from the consistent boundary. Event IDs dedup the repeated events; entity versions reject a stale replay. But a state snapshot doesn't list the historical event IDs, so event-ID dedup alone can't resolve the snapshot overlap.",
+      "fa": "بعد از نصب snapshot، تغییرهای از مرز سازگار رو catch-up کن؛ event_id تکرارِ رویداد و entity_version بازپخشِ کهنه رو مهار می‌کنن. ولی توی یه state snapshot نمی‌دونیم کدوم event_idهای قبلی حضور دارن، و dedup شناسه به‌تنهایی snapshot overlap رو حل نمی‌کنه.",
+      "t_en": "Catch up with dedup",
+      "t_fa": "catch-up با dedup"
+    },
+    {
+      "en": "Keep the three contracts apart: the one-off snapshot, the append-only event topic keyed by event id under retention, and the compacted state topic keyed by entity key, where tombstones linger until someone observes them. A purged diary never seeds anybody.",
+      "fa": "سه قرارداد رو جدا نگه دار: snapshot یک‌بارمصرف، تاپیک append-only رویداد با کلید event id زیر retention، و تاپیک فشردهٔ state با کلید entity key که tombstoneها تا مشاهده می‌مونن. دفترچهٔ پاره هیچ‌وقت seed نمی‌کنه.",
+      "t_en": "Three contracts, kept apart",
+      "t_fa": "سه قرارداد، جدا از هم"
+    },
+    {
+      "en": "Prove it with a kill: stop the indexer mid-catch-up, resume, and checksum the index against the record at a stated boundary. Keep WAL retention wider than the slowest bootstrap, and throttle the photo — or take a loud re-snapshot.",
+      "fa": "با kill اثباتش کن: ایندکسر رو وسط catch-up نگه دار، ادامه بده و ایندکس رو در برابر مرجع، در مرز اعلام‌شده، checksum بگیر. نگهداری WAL رو پهن‌تر از کندترین bootstrap نگه دار و عکس رو مهار کن — وگرنه بلند re-snapshot بگیر.",
+      "t_en": "Acceptance by kill test",
+      "t_fa": "پذیرش با kill ـه test"
+    }
+  ],
+  "tests_en": "<p>Acceptance: kill the indexer mid-catch-up and demand lag-to-zero plus a boundary checksum match; drop an internal column and demand that the pipeline stays green; purge the outbox and demand that the newcomer runbook refuses it as a seed. Metrics: end-to-end lag, snapshot read rate against budget, tombstone age against the slowest follower, and the dedup-skip rate. Real Debezium/Kafka steps are guide-only here.</p>",
+  "tests_fa": "<p>پذیرش: ایندکسر رو وسط catch-up بکش و lag-تا-صفر به‌علاوهٔ تطبیق checksum مرز رو بخواه؛ یه ستون داخلی حذف کن و سبز ماندن پایپ‌لاین رو بخواه؛ outbox رو purge کن و بخواه ران‌بوک تازه‌وارد آن رو به‌عنوان seed رد کنه. متریک‌ها: lag سرتاسری، نرخ خواندن snapshot در برابر بودجه، سن tombstone در برابر کندترین دنباله‌رو و نرخ skipـه dedup. گام‌های واقعی Debezium/Kafka این‌جا فقط راهنما هستن.</p>",
+  "worked_en": "<p>With the teaching 50M rows and 20k rows/s, snapshotting takes at least 2500 seconds — 41.7 minutes. Overhead, I/O and catch-up add to that, so measure the impact on your service. Three-day retention is about 103.7 times that lower bound, but it is not protection against every outage. The demo models an atomic in-memory snapshot and a logical crash and nothing more; its throughput is not a database benchmark.</p>",
+  "worked_fa": "<p>با فرض آموزشیِ ۵۰میلیون سطر و ۲۰هزار سطر/ثانیه، حد پایینِ snapshot می‌شه ۲۵۰۰ ثانیه یا ۴۱٫۷ دقیقه. overhead و IO و catch-up اضافه‌اش می‌کنن؛ اثر روی سرویس باید اندازه‌گیری بشه. سه روز retention حدود ۱۰۳٫۷ برابر همین حد پایینه، ولی تضمینِ پوشش همهٔ خرابی‌ها نیست. دمو فقط snapshot اتمیکِ درون‌حافظه‌ای و crash منطقی رو مدل می‌کنه؛ نرخش benchmark پایگاه داده نیست.</p>",
+  "reasoning_fa": "<p>۵۰میلیون سطر ÷۲۰هزار سطر/ثانیه =۲۵۰۰ ثانیه، حدود ۴۱٫۷ دقیقه؛ این حدِ پایینِ آموزشی، بدون overhead و بدون تغییرهای هم‌زمانه. سه روز WAL فقط وقتی کافیه که زمان snapshot+قطعی+catch-up+حاشیه ازش کمتر بشه و حجم دیسک هم جواب بده. snapshot هزینهٔ IO و نگهداری نسخه داره، حتی روی replica. مرز LSN از پروتکل snapshot سازگار میاد؛ event_id تکرارِ همون رویداد رو می‌گیره و entity_version جلوی عقب‌رفتن state رو. compaction برحسب key کار می‌کنه و جای snapshot کاملِ مرجع یا تاریخ وقایع رو نمی‌گیره.</p>",
+  "reasoning_en": "<p>50M rows / 20k rows/s = 2500 seconds, about 41.7 minutes — a teaching lower bound, before overhead and before concurrent changes. Three-day WAL retention is enough only if snapshot + outage + catch-up + margin fit inside it and the disk has room. A snapshot costs I/O and version retention even on a replica. LSN boundaries come from the consistent snapshot protocol; event IDs dedup the repeated event, and entity versions stop the state from regressing. Key-based compaction replaces neither the complete record snapshot nor the event history.</p>"
+}

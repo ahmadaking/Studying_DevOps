@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-hue="rose" data-title-fa="DDIA فصل ۶: تکثیر" data-title-en="DDIA Chapter 6: Replication">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDIA Chapter 6: Replication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/ddia.css">
+<link rel="stylesheet" href="../assets/exercise-audit.css">
+<link rel="stylesheet" href="../assets/concept-labs.css">
+<link rel="stylesheet" href="../assets/glossary.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="../index.html">DDIA<em>·</em><span class="fa">مطالعه</span><span class="en">STUDY</span></a>
+  <nav class="topnav">
+    <a href="../index.html"><span class="fa">نقشه راه</span><span class="en">Roadmap</span></a>
+    <a href="index.html" aria-current="page"><span class="fa">فصل ۶</span><span class="en">Chapter 6</span></a>
+    <a href="../ch7-sharding/index.html"><span class="fa">فصل بعد</span><span class="en">Next chapter</span></a>
+    <a href="../glossary/index.html"><span class="fa">واژه‌نامه</span><span class="en">Glossary</span></a>
+  </nav>
+  <button class="langbtn" data-lang-toggle><span class="fa">EN</span><span class="en">فارسی</span></button>
+  <button class="iconbtn" data-theme-toggle aria-label="theme">
+    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+
+<section class="doc-hero">
+  <div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <p class="crumb"><a href="../index.html"><span class="fa">نقشه راه</span><span class="en">Roadmap</span></a>/ <span class="fa">فصل ۶</span><span class="en">Chapter 6</span></p>
+  <h1 class="reveal"><span class="fa">تکثیر (Replication)</span><span class="en">Replication</span></h1>
+  <p class="lede reveal">
+    <span class="fa">دیتات رو روی چند ماشین کپی کردی تا اگه یکیشون خوابید سرویس نخوابه و بار خواندن هم پخش بشه. حالا دردسر از جایی شروع می‌شه که نسخه‌ها عقب و جلو می‌افتن. تو این فصل سه مدل تک‌رهبر، چندرهبر و بدون‌رهبر رو می‌بینی و می‌فهمی lag و تعارض از کجا میاد. نسخهٔ بیشتر دسترس‌پذیری می‌دهد، ولی تازگی مجانی نیست.</span><span class="en">A write succeeds on one machine. Has every copy caught up? You'll compare <span class="ltr">single-leader</span>, <span class="ltr">multi-leader</span> and <span class="ltr">leaderless</span> replication, then follow <span class="ltr">failover</span>, <span class="ltr">split brain</span>, lag and concurrent updates. <span class="ltr">version vectors</span> help identify conflicts; <span class="ltr">CRDTs</span> provide merge rules for suitable data types. Ten diagrams, including six Archify stages and four concept sketches, lead into the interview pack.</span>
+  </p>
+  <div class="meta-row reveal">
+    <span><b><span class="fa">۱۰</span><span class="en">10</span></b> <span class="fa">۱۰ نمودار + روایت گام‌به‌گام</span><span class="en">10 diagrams with step-by-step narration</span></span><span class="dot">·</span>
+    <span><span class="fa">محور: رهبر · تأخیر تکثیر · حل تعارض · quorum</span><span class="en">Theme: leaders · replication lag · conflict resolution · quorums</span></span><span class="dot">·</span>
+    <span><span class="fa">زمان مطالعه: حدود ۶۵ دقیقه</span><span class="en">Reading time: ~65 min</span></span>
+  </div>
+</section>
+
+<div class="doc-wrap">
+<nav class="toc">
+<a class="fa" href="#chapter-examples">مثال‌های فنی این فصل</a>
+
+  <h3><span class="fa">فهرست موضوع‌ها</span><span class="en">Contents</span></h3>
+  <a href="#s0"><span class="fa">۰. نقشهٔ راه فصل</span><span class="en">0. Chapter roadmap</span></a>
+  <a href="#s1"><span class="fa">۱. تکثیر چرا و چیست؟</span><span class="en">1. Why and what is replication?</span></a>
+  <a href="#s2"><span class="fa">۲. تکثیر تک‌رهبر</span><span class="en">2. Single-leader replication</span></a>
+  <a href="#s2-1" class="lvl2"><span class="fa">۲.۱. نمودار ۱ + روایت مدرس</span><span class="en">2.1. Diagram 1 + teacher narration</span></a>
+  <a href="#s2-2" class="lvl2"><span class="fa">۲.۲. خرابیِ nodeها و failover + نمودار ۲</span><span class="en">2.2. Node failure and failover + diagram 2</span></a>
+  <a href="#s2-3" class="lvl2"><span class="fa">۲.۳. ماشینِ وضعیتِ failover + نمودار ۶</span><span class="en">2.3. The failover state machine + diagram 6</span></a>
+  <a href="#s2-4" class="lvl2"><span class="fa">۲.۴. پیاده‌سازیِ لاگ‌های تکثیر</span><span class="en">2.4. Implementing replication logs</span></a>
+  <a href="#s3"><span class="fa">۳. مشکلاتِ replication lag</span><span class="en">3. Replication lag problems</span></a>
+  <a href="#s3-1" class="lvl2"><span class="fa">۳.۱. سه ناهنجاریِ معروف</span><span class="en">3.1. Three famous anomalies</span></a>
+  <a href="#s3-2" class="lvl2"><span class="fa">۳.۲. نمودار ۳ + روایت مدرس</span><span class="en">3.2. Diagram 3 + teacher narration</span></a>
+  <a href="#s4"><span class="fa">۴. تکثیر چندرهبر و تعارض نوشته‌ها</span><span class="en">4. Multi-leader replication and write conflicts</span></a>
+  <a href="#s4-1" class="lvl2"><span class="fa">۴.۱. کجا معنا دارد؟ توپولوژی‌ها</span><span class="en">4.1. Where it makes sense + topologies</span></a>
+  <a href="#s4-2" class="lvl2"><span class="fa">۴.۲. حلِ تعارض + نمودار ۴</span><span class="en">4.2. Conflict resolution + diagram 4</span></a>
+  <a href="#s4-3" class="lvl2"><span class="fa">۴.۳. تشخیصِ هم‌زمانی: happens-before و version vector</span><span class="en">4.3. Detecting concurrency: happens-before and version vectors</span></a>
+  <a href="#s5"><span class="fa">۵. تکثیر بدون‌رهبر</span><span class="en">5. Leaderless replication</span></a>
+  <a href="#s5-1" class="lvl2"><span class="fa">۵.۱. quorum و بازیابیِ نوشته‌های ازدست‌رفته + نمودار ۵</span><span class="en">5.1. Quorums and recovering lost writes + diagram 5</span></a>
+  <a href="#s5-2" class="lvl2"><span class="fa">۵.۲. محدودیت‌های quorum و مقایسهٔ عملکرد</span><span class="en">5.2. Quorum limits and performance comparison</span></a>
+  <a href="#s6"><span class="fa">۶. بستهٔ مصاحبه</span><span class="en">6. Interview pack</span></a>
+  <a href="#s6-1" class="lvl2"><span class="fa">۶.۱. همه‌چیز در یک نگاه</span><span class="en">6.1. Everything at a glance</span></a>
+  <a href="#s6-2" class="lvl2"><span class="fa">۶.۲. سوالات پرتکرار</span><span class="en">6.2. Frequent questions</span></a>
+  <a href="#s6-3" class="lvl2"><span class="fa">۶.۳. اشتباهات رایج</span><span class="en">6.3. Common mistakes</span></a>
+  <a href="#s6-4" class="lvl2"><span class="fa">۶.۴. چک‌لیست ۵ دقیقه‌ای</span><span class="en">6.4. Five-minute checklist</span></a>
+  <a href="#s7"><span class="fa">۷. تمرین‌های عملی</span><span class="en">7. Hands-on exercises</span></a>
+
+
+
+<!-- concept-lab-toc:start -->
+<a href="#try-replication"><span class="en">Try it: Read your own profile update</span><span class="fa">امتحان کن: ویرایش پروفایلت را بخوان</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-failover"><span class="en">Try it: The leader dies after acknowledging a write</span><span class="fa">امتحان کن: رهبر بعد از تأیید نوشتن می‌میرد</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-monotonic"><span class="en">Try it: Two reads, time goes backwards</span><span class="fa">امتحان کن: دو خواندن و بازگشت زمان به عقب</span></a>
+<!-- concept-lab-toc:end -->
+
+<!-- concept-lab-toc:start -->
+<a href="#try-leaderless"><span class="en">Try it: Do the write and read quorums overlap?</span><span class="fa">امتحان کن: آیا quorum نوشتن و خواندن هم‌پوشانی دارند؟</span></a>
+<!-- concept-lab-toc:end -->
+</nav>
+
+<main class="doc">
+
+<section id="s0">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۰</span><span class="en">0</span></span> <span class="fa">نقشهٔ راه فصل</span><span class="en">Chapter roadmap</span></h2>
+<aside class="callout fa example-index" id="chapter-examples" aria-label="مثال‌های فنی فصل ۶">
+<div class="tag">مثال‌های فنی فصل ۶</div>
+<p>هر مثال یه سناریوی کوچیکه: اول صحنه رو می‌چینیم، بعد قدم‌به‌قدم جلو می‌ریم، آخرش هم می‌گیم چی شد و چرا. عددها فقط برای فهم مطلبن، واقعی نیستن؛ اسم ابزار هم فقط وقتی میاد که رفتار همون ابزار مهم باشه.</p>
+<details><summary>فهرستِ مثال‌ها؛ رفتن مستقیم به هر موضوع</summary><ul>
+<li><a href="#example-ch6-0">نسخهٔ سالم، نسخهٔ تازه؟</a></li>
+<li><a href="#example-ch6-1">سه کپی با backup فرق دارد</a></li>
+<li><a href="#example-ch6-2">رهبر ترتیب می‌دهد</a></li>
+<li><a href="#example-ch6-3">زمان تأیید در دو روش</a></li>
+<li><a href="#example-ch6-4">Snapshot با نقطهٔ لاگ</a></li>
+<li><a href="#example-ch6-5">ترفیعِ کپی عقب‌مانده</a></li>
+<li><a href="#example-ch6-6">رهبر قدیمی برمی‌گردد</a></li>
+<li><a href="#example-ch6-7">سه شکل ثبت یک تغییر</a></li>
+<li><a href="#example-ch6-8">ویرایش دیده نمی‌شود</a></li>
+<li><a href="#example-ch6-9">سه شکلِ عقب‌ماندگی</a></li>
+<li><a href="#example-ch6-10">حداقل موقعیت لازم</a></li>
+<li><a href="#example-ch6-11">دو دستگاه و دو مسیر</a></li>
+<li><a href="#example-ch6-12">دو رهبر، یک کلید</a></li>
+<li><a href="#example-ch6-13">توپولوژی و مسیرهای تکراری</a></li>
+<li><a href="#example-ch6-14">ادغام سبد خرید</a></li>
+<li><a href="#example-ch6-15">تشخیصِ concurrent با نسخه</a></li>
+<li><a href="#example-ch6-16">نوشتن بدون رهبر واحد</a></li>
+<li><a href="#example-ch6-17">هم‌پوشانی مجموعه‌ها</a></li>
+<li><a href="#example-ch6-18">یک پاسخ کافی نیست</a></li>
+<li><a href="#example-ch6-19">ترمیمِ replica جا‌مانده</a></li>
+<li><a href="#example-ch6-20">Sloppy quorum و دامِ انتظار</a></li>
+</ul></details>
+<p class="small">برای بررسیِ رفتار ابزار: <a href="https://www.postgresql.org/docs/current/warm-standby.html">PostgreSQL: تکثیر و standby</a>.</p>
+</aside>
+
+
+
+<div class="callout">
+<div class="tag"><span class="fa">ایدهٔ کلیدی فصل</span><span class="en">Chapter thesis</span></div>
+<div class="fa"><p>یه کپی از دیتا همه‌جا داری که سرویس نخوابه و بار خواندن پخش بشه. ولی این سؤال رو جدی بگیر: اگه نسخه‌ها هم‌زمان به‌روز نشن چی؟ تو این فصل تک‌رهبر، چندرهبر و بدون‌رهبر رو کنار هم می‌ذاریم و می‌بینیم lag و تعارض چطور گریبونمون رو می‌گیره. تکثیر دسترس‌پذیری می‌دهد، ولی تازگی را مجانی نمی‌دهد.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-0">
+<p class="example-title"><b>مثال فنی: نسخهٔ سالم، نسخهٔ تازه؟</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> رهبر قیمت <code dir="ltr">P7=120</code> را ثبت کرده، ولی follower هنوز روی <code dir="ltr">100</code> مانده است.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> نوشتن موفق شده است. حالا اگر از follower عقب‌مانده بخوانی، ۱۰۰ می‌گیری؛ همان مقداری که هنوز به آن نرسیده.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> تکثیر هم تاب‌آوری می‌دهد و هم مسئلهٔ تازگی می‌سازد. از اول مشخص کن هر خواندن چه میزان تازگی می‌خواهد.</p>
+</div>
+<p>مثال‌های این فصل تمرین روزمره‌اند، نه سند معماری یک شرکت واقعی؛ عددها برای جاافتادن مطلب‌اند.</p></div>
+<div class="en"><p>A leader records a new price, but a follower still has the old one. Both machines can be healthy while their answers differ. <b>Replication</b> keeps copies of the same data on networked machines; keeping those copies current is the difficult part.</p><p>Compare three families: <b>single-leader</b> routes writes through one leader, <b>multi-leader</b> lets several leaders accept them, and <b>leaderless</b> lets clients or coordinators write to several replicas. Each chooses a different place to handle ordering, acknowledgments and conflicts.</p><p>The examples are teaching scenarios drawn from everyday engineering work. Their numbers help explain the ideas and don't describe a particular company's architecture. The later Discord case study is separately labelled with its reported source.</p>
+<div class="callout" data-en-example="example-ch6-0">
+<p class="example-title"><b>Example: A healthy copy can still be behind</b></p>
+<p><b>Setup:</b> The leader has recorded <code dir="ltr">P7=120</code>, but a follower still holds <code dir="ltr">100</code>.</p>
+<p><b>Walk through it:</b> The write has succeeded under its acknowledgment policy. A read from the lagging follower returns 100 because the change hasn't reached its query-visible state.</p>
+<p><b>What this tells you:</b> Replication can improve resilience while creating a freshness question. State which version each read needs before deciding where it runs.</p>
+</div></div>
+</div>
+
+<div class="fa"><p>ببین تکثیر اصلاً برای چی اومده؟ پنج تا خواسته داره که آخر فصل هم جمعشون می‌کنیم:</p></div>
+<div class="en"><p>Replication can support five goals. Which ones you get depends on the design and its failure assumptions:</p></div>
+
+<div class="fa"><ul>
+    <li><b>High availability:</b> یه ماشین یا حتی یه zone و region کلاً خوابید؛ سیستم نباید بترکه، باید سرپا بمونه.</li>
+    <li><b>Durability:</b> اگه یه ماشین برای همیشه مرد، داده‌ات نباید باهاش دفن بشه. یه جای دیگه باید زنده باشه.</li>
+    <li><b>Disconnected operation:</b> نت قطع شد؟ برنامه‌ات غر نزنه، کارش رو بکنه. قطع‌ووصلی نباید قفلت کنه.</li>
+    <li><b>Latency:</b> داده رو ببر بچسبون به کاربر، همون بغل. این‌طوری کلیک می‌کنه زود جواب می‌گیره، معطل نمی‌مونه.</li>
+    <li><b>Scalability:</b> خواندن زیاد شد؟ replica اضافه کن و بار رو پخش کن. دیگه یه ماشین تنها له نمی‌شه.</li>
+  </ul></div>
+<div class="en"><ul>
+<li><b>High availability:</b> keep serving when a machine, zone or region fails, provided the remaining replicas can take over.</li>
+<li><b>Durability:</b> preserve data when one machine is permanently lost.</li>
+<li><b>Disconnected operation:</b> let an application work through a network outage and synchronize later.</li>
+<li><b>Latency:</b> put data near the people reading or changing it.</li>
+<li><b>Scalability:</b> spread read traffic beyond one machine's capacity.</li>
+</ul></div>
+
+<div class="callout warn">
+<div class="tag"><span class="fa">دامِ اصطلاح: تکثیر ≠ بکاپ</span><span class="en">Term trap: replication ≠ backup</span></div>
+<div class="fa">
+<p>
+      تکثیر یعنی نوشته‌های یه node زود برسه به بقیه؛ بکاپ یعنی یه عکس قدیمی داری که بتونی برگردی به <b>گذشته</b>. اگه اشتباهی delete بزنی، اون delete هم تکثیر می‌شه و می‌ره! پس برای برگردوندن داده بکاپ می‌خوای، نه replica. البته آرشیو لاگ تکثیر خودش می‌تونه بخشی از بکاپ باشه. تکثیر جای بکاپ را نمی‌گیرد.
+    </p>
+</div>
+<div class="en"><p>Replication carries changes to other live copies. A <b>backup</b> retains an earlier state you can restore. If an accidental delete reaches every replica, all those live copies agree on the deletion.</p><p>To recover the earlier data, retain snapshots and the required history. An archived replication log can be part of that backup plan. Count recovery paths as well as copies.</p>
+<div class="callout" data-en-example="example-ch6-1">
+<p class="example-title"><b>Example: Three live copies aren’t a backup</b></p>
+<p><b>Setup:</b> A table has three replicas. An incorrect command deletes every order.</p>
+<p><b>Walk through it:</b> The deletion reaches all three copies. An earlier snapshot and the required recovery log let the system return to a point before the deletion.</p>
+<p><b>What this tells you:</b> Current replicas help keep a service available. Recovering past data needs retained history and a tested restore path.</p>
+</div></div>
+</div>
+
+<div class="callout">
+<div class="tag"><span class="fa">نکتهٔ مصاحبه</span><span class="en">Interview tip</span></div>
+<div class="fa">
+<p>
+      <b>«تمام سختی تکثیر توی تغییره»</b> و <b>replication lag سقف نداره</b>. حالت خوشش چند دهم ثانیه است، ولی زیر بار یا خرابی شبکه تا چند دقیقه می‌رسد. پس هر وقت کسی گفت «در نهایت سازگار»، بپرس با چه lagی و با چه سنجه‌ای.
+    </p>
+</div>
+<div class="en"><p><b>The hard part is change.</b> An asynchronous replica may normally trail by a fraction of a second, then fall seconds or minutes behind during load or network trouble. Eventual consistency by itself gives <b>no upper bound on that delay</b>. Decide what each read needs, then measure the lag.</p></div>
+</div>
+
+</section>
+
+<section id="s1">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۱</span><span class="en">1</span></span> <span class="fa">تکثیر چرا و چیست؟</span><span class="en">Why and what is replication?</span></h2>
+
+<div class="fa">
+<p>از یه داده چندتا کپی روی چندتا گره داری. چرا؟ یا می‌خوای خرابی رو تحمل کنی، یا داده رو بچسبونی به کاربر، یا بار خواندن رو پخش کنی. ولی صبر کن: به‌روز نگه‌داشتن همین کپی‌ها خودش یه دردسر گنده‌ست. کپی گرفتن آسان است، هم‌قدم نگه‌داشتنشان سخت.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-1">
+<p class="example-title"><b>مثال فنی: سه کپی با backup فرق دارد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> جدول روی سه replica قرار دارد؛ یک دستور اشتباه همهٔ سفارش‌ها را delete می‌کند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> آن delete روی هر سه replica می‌نشیند؛ فقط snapshot قدیمی و لاگ درست‌حسابیه که اجازه می‌دهد به قبلش برگردی.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> replication برای بالا نگه‌داشتن سرویس است، نه نگه‌داشتن تاریخچه. بازیابی با backup انجام می‌شود.</p>
+</div>
+</div>
+<div class="en"><p>A node holding a copy is a <b>replica</b>. To keep the same replicated dataset, each replica must eventually receive and process its changes. Making a copy once is straightforward. Coordinating continuing writes, failures and recovery is where the trade-offs begin.</p></div>
+
+<div class="fa"><table>
+    <thead><tr><th>خانواده</th><th>چه کسی می‌نویسد؟</th><th>نقطهٔ قوت</th><th>بهایش</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Single-leader</b></td>
+        <td>فقط leader؛ followerها از روی replication log کپی می‌گیرند</td>
+        <td>ساده‌فهم؛ ترتیبِ نوشته‌ها مشخص؛ سازگاریِ نسبتاً قوی</td>
+        <td>اگر leader در دسترس نباشد، نوشتن ممکن نیست؛ failover دردسرساز است</td>
+      </tr>
+      <tr>
+        <td><b>Multi-leader</b></td>
+        <td>چند node هم‌زمان (مثلاً یک leader در هر region)</td>
+        <td>تحملِ قطعیِ region و شبکه؛ تأخیرِ نوشتنِ محلی</td>
+        <td>تعاریضِ نوشته‌های هم‌زمان و نیاز به conflict resolution؛ سازگاریِ ضعیف‌تر</td>
+      </tr>
+      <tr>
+        <td><b>Leaderless</b></td>
+        <td>هر replica مستقیم از کلاینت می‌نویسد (Dynamo-style)</td>
+        <td>بدون failover؛ مقاوم در برابر node کند/خراب (gray failure)</td>
+        <td>quorum، خواندنِ stale و نیاز به تشخیصِ تعارضِ نوشته‌ها</td>
+      </tr>
+    </tbody>
+  </table></div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Replication family comparison"><table><thead><tr><th>Family</th><th>Who writes?</th><th>Strength</th><th>Price</th></tr></thead><tbody>
+<tr><td><b>Single-leader</b></td><td>Leader accepts writes; followers apply its log</td><td>Defined write order and a simpler coordination path</td><td>Leader loss interrupts writes; failover needs care</td></tr>
+<tr><td><b>Multi-leader</b></td><td>Several leaders, such as one per region</td><td>Local write latency and operation through link outages</td><td>Concurrent updates need resolution; global constraints need coordination</td></tr>
+<tr><td><b>Leaderless</b></td><td>Clients or coordinators write to several replicas</td><td>No single-leader failover; can tolerate unavailable or slow replicas</td><td>Quorum rules, version checks, stale reads and repair</td></tr>
+</tbody></table></div></div>
+
+<div class="fa"><p>
+    فعلاً کل دیتاست روی هر ماشین جا می‌شه؛ این فرض رو فصل ۷ می‌شکنیم و می‌ریم سراغ <b>sharding</b>. فعلاً فقط بچسب به «تغییرات»: sync تکثیر کنیم یا async؟ اگه وسط failover نوشته‌ای گم شد چی؟ lag چه گندی می‌زنه؟ نوشته‌های هم‌زمان رو چطور قاطی کنیم که به هم نریزه؟ جواب همین‌هاست که این فصل رو می‌سازه.
+  </p></div>
+<div class="en"><p>For now, assume every machine can hold the full dataset. Chapter 7 introduces <b>sharding</b> and removes that assumption.</p><p>Here, follow one change: when is it acknowledged, which copies have it, what happens during failover, and how do independent updates merge?</p></div>
+
+</section>
+
+<section id="s2">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۲</span><span class="en">2</span></span> <span class="fa">تکثیر تک‌رهبر</span><span class="en">Single-leader replication</span></h2>
+
+<div class="fa">
+<p>فقط یه نفر حق نوشتن داره: leader. بقیه فقط دنبالش می‌کنن. خواندن از follower ممکنه یه کم کهنه باشه. طبیعیه، نه خطا.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-2">
+<p class="example-title"><b>مثال فنی: رهبر ترتیب می‌دهد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> دو کلاینت هم‌زمان می‌خواهند قیمت <code dir="ltr">P7</code> را ۱۲۰ و ۱۳۰ کنند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> leader دعوا رو می‌خوابونه: اولی میشه موقعیت <code dir="ltr">51</code>، دومی <code dir="ltr">52</code>؛ followerها هم دقیقاً همین ترتیب رو اجرا می‌کنن.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> followerای که هنوز رو ۵۱ وایساده، ۱۲۰ رو نشون میده. پس ترتیب یکی باشه، تازه بودن تضمینی نیست. lag سر جاشه.</p>
+</div>
+</div>
+<div class="en"><p>Begin with <b>single-leader replication</b>, also called primary-backup or active/passive. One replica orders writes; followers copy that ordered stream. Reading from a follower can still return an earlier point in the stream.</p>
+<div class="callout" data-en-example="example-ch6-2">
+<p class="example-title"><b>Example: The leader orders two changes</b></p>
+<p><b>Setup:</b> Two clients set <code dir="ltr">P7</code> to 120 and 130.</p>
+<p><b>Walk through it:</b> The leader records the first at position <code dir="ltr">51</code> and the second at <code dir="ltr">52</code>. Followers apply that same order.</p>
+<p><b>What this tells you:</b> A follower still at 51 returns 120. Agreeing on write order doesn't mean every copy has already applied the whole sequence.</p>
+</div></div>
+
+<div class="fa"><ol>
+    <li>یه replica رو می‌کنی <b>leader</b> (primary / source of truth)؛ فقط همون حق نوشتن داره.</li>
+    <li>بقیه میشن <b>follower</b> (read replica، secondary، hot standby). leader هر تغییری رو تو <b>replication log</b> یا change stream براشون می‌فرسته. فقط کپی می‌کنن، حرف اضافه نمی‌زنن.</li>
+    <li>خوندن؟ از هر replica آزاده. بعضی دیتابیس‌ها follower رو فقط برای خوندن می‌خوان؛ بعضی‌ها نوشتن مستقیم رو هم اجازه میدن (همون داستان چندرهبر).</li>
+  </ol></div>
+<div class="en"><ol>
+<li>Choose a <b>leader</b>, also called the primary, to accept the writes for this replicated dataset.</li>
+<li><b>Followers</b>, also called read replicas, secondaries or hot standbys, receive a <b>replication log</b> or change stream and apply it.</li>
+<li>The database may serve reads from the leader or followers. A follower that accepts independent writes changes the model toward multi-leader; that isn't the single-writer contract being described here.</li>
+</ol></div>
+
+<div class="fa"><p>
+    تکثیر مبتنی بر leader در PostgreSQL، MySQL، Oracle و SQL Server و replica setهای MongoDB دیده می‌شود. Kafka و سیستم‌های مبتنی بر Raft مثل
+    CockroachDB، TiDB و etcd هم برای لاگِ تکثیرشده از leader استفاده می‌کنند، ولی تضمین ack و سازگاری‌شان با هم یکی نیست؛ پروتکل و تنظیمات واقعی هر سیستم را جدا بررسی کن.
+    DynamoDB هم از leader استفاده می‌کند، ولی به‌ازای هر partition و پشتِ یک coordinator بی‌حالت؛ خودِ coordinator رهبر نیست.
+  </p></div>
+<div class="en"><p>Leader-based replication appears in PostgreSQL, MySQL, Oracle and SQL Server, and in MongoDB replica sets. Kafka and Raft-based systems such as CockroachDB, TiDB and etcd also use leaders for replicated logs, but their acknowledgment and consistency guarantees differ; identify the actual protocol and settings. DynamoDB also uses leaders, per partition, behind a stateless request coordinator; the coordinator itself is not the leader.</p></div>
+
+<h3><span class="fa">هم‌زمان در برابر ناهمزمان</span><span class="en">Synchronous vs asynchronous</span></h3>
+
+<div class="fa"><table>
+    <thead><tr><th>حالت</th><th>رهبر چی کار می‌کنه؟</th><th>مزیت</th><th>خطر</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Synchronous</b></td>
+        <td>وایمیسته follower تأیید کنه، بعد به کلاینت می‌گه «موفق»</td>
+        <td>follower حتماً نسخهٔ به‌روز داره؛ داده رو دو تا node مطمئنه</td>
+        <td>اگه اون follower جواب نده، همهٔ نوشتن‌ها وایمیستن</td>
+      </tr>
+      <tr>
+        <td><b>Semisynchronous</b></td>
+        <td>یه follower هم‌زمان، بقیه ناهمزمان؛ اگه اون یکیه افتاد، یه follower دیگه جاش میاد</td>
+        <td>همیشه حداقل دو نسخهٔ به‌روز (leader + یه follower)</td>
+        <td>خرج بیشتر؛ هنوز ممکنه یه نوشته «تأییدشده» ولی ناپایدار باشه</td>
+      </tr>
+      <tr>
+        <td><b>Asynchronous</b></td>
+        <td>پیام رو می‌فرسته و واینمیسته</td>
+        <td>leader حتی اگه همهٔ followerها عقب باشن، به نوشتن ادامه می‌ده</td>
+        <td>اگه leader بمیره، نوشته‌های تأییدشده ولی تکثیرنشده <b>گم می‌شن</b></td>
+      </tr>
+    </tbody>
+  </table></div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Replication acknowledgment policies"><table><thead><tr><th>Mode</th><th>What does the leader do?</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td><b>Synchronous</b></td><td>Wait for the required follower acknowledgment before reporting success</td><td>Required replicas have reached the agreed persistence or apply point</td><td>Writes wait if that acknowledgment set is unavailable</td></tr>
+<tr><td><b>Semisynchronous</b></td><td>Wait for one follower in this model; others receive asynchronously</td><td>An extra acknowledged copy without waiting for every follower</td><td>Receipt, disk persistence and query visibility differ; fallback settings can weaken the guarantee</td></tr>
+<tr><td><b>Asynchronous</b></td><td>Acknowledge without waiting for follower receipt</td><td>Follower delay needn't stop the leader's writes</td><td>A failover can lose acknowledged writes absent from the surviving replicas</td></tr>
+</tbody></table></div>
+<div class="callout" data-en-example="example-ch6-3">
+<p class="example-title"><b>Example: When does success return?</b></p>
+<p><b>Setup:</b> The leader has persisted change 52, but a follower hasn't received it.</p>
+<p><b>Walk through it:</b> An asynchronous policy may acknowledge now. A synchronous policy waits for the acknowledgments it requires.</p>
+<p><b>What this tells you:</b> Failover can lose the asynchronous write if the leader fails before another surviving copy receives it. Waiting for replication trades latency and availability for the stated protection.</p>
+</div></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار مفهومی · خط زمانی — هم‌زمان، نیمه‌هم‌زمان و ناهمزمان</span><span class="en">Concept sketch · Timeline — synchronous, semisynchronous and asynchronous</span></b>
+<a class="open" href="diagrams/sync-async-timeline.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/sync-async-timeline.html" title="Sync vs semisync vs async writes" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار مفهومی</span><span class="en">Teacher narration of the concept sketch</span></div>
+<div class="fa">
+
+
+<p>سه خط، سه قول مختلف به کلاینت میدن. خط بالا (<span class="ltr">Synchronous</span>): کلاینت می‌نویسه، leader لاگ رو می‌فرسته و <b>وایمیسته تا تأیید بیاد</b>؛ بعد تازه میگه «موفق». پس داده رو دو node امنه، ولی یه follower کند می‌تونه کل نوشتن رو بخوابونه.</p>
+<p>خط وسط (<span class="ltr">Semisync</span>): leader فقط منتظر <b>یه</b> تأییده، بقیه asyncان؛ همیشه دو کپی تازه داری و اگه اون یکیه افتاد، یه follower دیگه جاش میاد. خط پایین (<span class="ltr">Asynchronous</span>): فلش چین‌چین یعنی «بفرست و بی‌خیال شو» — leader اصلاً صبر نمی‌کنه، «موفق» فوری برمی‌گرده، ولی اگه leader بمیره، نوشته‌های تأییدشده‌ای که هنوز نرسیدن <b>می‌پرن</b>.</p>
+</div>
+<div class="en">
+<p>The three lanes compare when the client hears “success”. In <span class="ltr">Synchronous</span>, the leader ships the change and waits for the required acknowledgment. A slow required follower delays that response. State what the acknowledgment means: received, persisted or applied.</p><p>In <span class="ltr">Semisync</span>, this diagram waits for one follower while the rest receive asynchronously. That doesn't necessarily make the change immediately visible to queries on that follower. In <span class="ltr">Asynchronous</span>, the leader responds without waiting. If it fails before the change reaches a surviving replica, failover can lose that acknowledged write.</p><p class="small">For a concrete implementation, see <a href="https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html" target="_blank" rel="noopener">MySQL's semisynchronous acknowledgment and fallback rules</a>.</p></div>
+</div>
+
+<div class="callout">
+<div class="tag"><span class="fa">چرا «همه‌چیز هم‌زمان» غیرعملی است؟</span><span class="en">Why is “everything synchronous” impractical?</span></div>
+<div class="fa">
+<p>تو حالت sync جواب «موفق» وایمیسته تا تأییدای لازم برسه. تو حالت async، leader زودتر جواب میده و بقیهٔ کپی‌ها بعداً می‌رسن. انتخاب بین این دو، معاوضهٔ تأخیر در برابر اطمینان است.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-3">
+<p class="example-title"><b>مثال فنی: زمان تأیید در دو روش</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> leader تغییر شمارهٔ ۵۲ را روی دیسک خودش ثبت کرده؛ follower هنوز آن را نگرفته.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تو حالت async ممکنه همین‌جا «موفق» برگرده؛ تو سیاست sync باید تأیید replica لازم هم برسه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> اگر leader پیش از رساندن بمیرد، نوشتهٔ async در failover می‌پرد؛ sync هم بهایش انتظار و وابستگی است.</p>
+</div>
+</div>
+<div class="en"><p>Waiting for every follower makes every one of them part of the write-availability path. Adding replicas then adds more opportunities for one slow or unavailable node to delay success.</p><p>Other policies wait for one follower or a quorum, such as 3 of 5 replicas. These are different contracts, rather than interchangeable meanings of “sync”. Chapter 10 examines quorum-based coordination.</p></div>
+</div>
+
+<h3 id="s2-1"><span class="fa">۲.۱ نمودار ۱ + روایت مدرس</span><span class="en">2.1 Diagram 1 + teacher narration</span></h3>
+
+<div class="fa"><p>
+    بذار کل نقشه رو یه‌جا ببینی: مسیر نوشتن از کلاینت نویسنده تا followerهای sync و async، و مسیر خوندن از کلاینت خواننده تا همون followerهایی که ممکنه عقب باشن:
+  </p></div>
+<div class="en"><p>Follow the whole path next: a writing client reaches the leader, the leader replicates to synchronous and asynchronous followers, and readers choose among copies with different progress.</p></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار ۱ · Dataflow — تکثیر تک‌رهبر: نوشتن، لاگ و خواندن‌های کهنه</span><span class="en">Diagram 1 · Dataflow — single-leader replication: writes, log and stale reads</span></b>
+<a class="open" href="diagrams/single-leader-replication.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/single-leader-replication.html" title="Single-leader replication write and read paths" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار ۱</span><span class="en">Teacher narration of diagram 1</span></div>
+<div class="fa">
+
+
+<p>
+      شکل دو خط موازی داره که از چپ به راست تو چهار مرحله می‌رن جلو: خط بالا مسیر <b>نوشتن</b>ه، خط پایین مسیر <b>خوندن</b>.
+      مرحلهٔ اول، <span class="ltr">Clients</span>، دو گره می‌بینی: <span class="ltr">«Write Client»</span>
+      (زیرنویس: <span class="ltr">«sends every write»</span>) و پایین‌تر <span class="ltr">«Read Client»</span>
+      (زیرنویس: <span class="ltr">«scales out reads»</span>). برچسب بالایی رک میگه
+      <span class="ltr">«leader-only writes»</span> و پایینی <span class="ltr">«any replica»</span> — همین دو تا برچسب کل معماری رو لو میده.
+    </p>
+<p>
+      فلش پررنگ <span class="ltr">«all writes through the leader»</span> از Write Client میره به مرحلهٔ دوم، به گرهٔ
+      <span class="ltr">«Leader / Primary»</span> (زیرنویس: <span class="ltr">«accepts all writes»</span>، برچسب <span class="ltr">«serializes writes»</span>).
+      تو همون مرحله، پایین <span class="ltr">«Read-Your-Writes»</span> نشسته: قانونش ساده‌ست، اگه کاربر همین الان چیزی نوشته،
+      خوندن همون داده باید از leader باشه (برچسب <span class="ltr">«stale-read remedy»</span>). وگرنه کاربر فکر می‌کنه نوشته‌ش پریده.
+    </p>
+<p>
+      مرحلهٔ سوم، <span class="ltr">Replication</span>، قلب داستانه: <span class="ltr">«Replication Log»</span>
+      (زیرنویس: <span class="ltr">«stmt · WAL · logical»</span>) هر تغییری رو ثبت می‌کنه. فلش پررنگ
+      <span class="ltr">«ship log, wait for ack»</span> میره به گرهٔ چهارم بالا:
+      <span class="ltr">«Sync Follower»</span> (زیرنویس <span class="ltr">«leader waits for ack»</span>، برچسب <span class="ltr">«semisynchronous»</span>).
+      ولی خط پایین فلش چین‌چین <span class="ltr">«ship log, fire and forget»</span> میره به
+      <span class="ltr">«Async Follower»</span>: هیچکی منتظرش نمی‌مونه و برچسبش داد می‌زنه:
+      <span class="ltr">«unbounded lag»</span>. یعنی lag حد نداره.
+    </p>
+<p>
+      مسیر خوندن هم قصهٔ خودشو داره: <span class="ltr">«Read Client»</span> با فلش
+      <span class="ltr">«if the user just wrote»</span> میره به Read-Your-Writes، بعد با
+      <span class="ltr">«otherwise read from a follower»</span> میره به گرهٔ <span class="ltr">«Replication Lag»</span>
+      (زیرنویس: <span class="ltr">«seconds to minutes»</span>)، و آخرش فلش
+      <span class="ltr">«stale value until it catches up»</span> می‌رسه به Async Follower. تا نرسیده، کهنه می‌بینی.
+    </p>
+<p>
+      درس شکل: نوشتن یه مسیر مشخص و مرکزی داره (leader ← log ← follower)، ولی خوندن پخشه.
+      «کمی کهنه بودن» بخشی از قرارداد است و راه‌های مقابله با آن در بخش ۳ می‌آید.
+    </p>
+</div>
+<div class="en">
+<p>Read the diagram's upper write path and lower read path from left to right. In <span class="ltr">Clients</span>, <span class="ltr">“Write Client”</span> has <span class="ltr">“sends every write”</span>; <span class="ltr">“Read Client”</span> has <span class="ltr">“scales out reads”</span>. Their tags, <span class="ltr">“leader-only writes”</span> and <span class="ltr">“any replica”</span>, separate where writes enter from where reads may be served.</p><p>The <span class="ltr">“all writes through the leader”</span> arrow reaches <span class="ltr">“Leader / Primary”</span>, with <span class="ltr">“accepts all writes”</span> and <span class="ltr">“serializes writes”</span>. Below it, <span class="ltr">“Read-Your-Writes”</span>, tagged <span class="ltr">“stale-read remedy”</span>, routes a recent writer's read to a copy that has its change. The diagram uses the leader for that route.</p><p>In <span class="ltr">Replication</span>, <span class="ltr">“Replication Log”</span> is labelled <span class="ltr">“stmt · WAL · logical”</span>. Follow <span class="ltr">“ship log, wait for ack”</span> to <span class="ltr">“Sync Follower”</span>, with <span class="ltr">“leader waits for ack”</span> and <span class="ltr">“semisynchronous”</span>. The dashed <span class="ltr">“ship log, fire and forget”</span> route instead reaches <span class="ltr">“Async Follower”</span>, tagged <span class="ltr">“unbounded lag”</span>. The client acknowledgment doesn't wait for that asynchronous copy.</p><p>On the read path, <span class="ltr">“Read Client”</span> follows <span class="ltr">“if the user just wrote”</span> when its own recent update matters. Otherwise, <span class="ltr">“otherwise read from a follower”</span> reaches <span class="ltr">“Replication Lag”</span>, with <span class="ltr">“seconds to minutes”</span>, and <span class="ltr">“stale value until it catches up”</span> leads to the asynchronous follower. You can receive an old value while the follower catches up.</p><p>The write path has one ordering point. The read path has a freshness choice. Section 3 turns that choice into explicit guarantees.</p></div>
+</div>
+
+<h3><span class="fa">راه‌اندازیِ follower جدید</span><span class="en">Setting up a new follower</span></h3>
+
+<div class="fa">
+<p>می‌خوای follower جدید اضافه کنی؟ اول یه عکس تمیز و سازگار از داده بگیر، بعد تغییرات بعدش رو اعمال کن. فقط کپی فایل‌های در حال تغییر؟ نه، اون‌جوری می‌ترکه.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-4">
+<p class="example-title"><b>مثال فنی: Snapshot با نقطهٔ لاگ</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> هنگام ساخت follower تازه، snapshot در موقعیت <code dir="ltr">500</code> گرفته می‌شود.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> snapshot کپی میشه و follower تغییرهای <code dir="ltr">501</code> به بعد رو می‌گیره؛ لاگ لازم تا آخر انتقال نگه داشته میشه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> کپی فایل بدون مرز سازگار، بعضی تغییرهای وسط کپی را جا می‌اندازد یا دوبار اعمال می‌کند.</p>
+</div>
+</div>
+<div class="en"><p>A new follower needs a consistent starting point. Copying live database files without a coordinated snapshot can mix different moments while writes continue. Use a snapshot linked to an exact log position:</p>
+<div class="callout" data-en-example="example-ch6-4">
+<p class="example-title"><b>Example: A snapshot with a log boundary</b></p>
+<p><b>Setup:</b> A new follower starts from a snapshot taken at log position <code dir="ltr">500</code>.</p>
+<p><b>Walk through it:</b> Copy the snapshot, then apply changes from <code dir="ltr">501</code> onward. Retain the required log while that transfer completes.</p>
+<p><b>What this tells you:</b> The consistent boundary connects the snapshot to later changes. Copying changing files without it can miss or incorrectly repeat updates.</p>
+</div></div>
+
+<div class="fa"><ol>
+    <li>یه <b>snapshot سازگار</b> از دیتابیس leader تو یه لحظهٔ مشخص بگیر (ترجیحاً بدون قفل کل دیتابیس؛ مثل <span class="ltr">Percona XtraBackup</span> برای MySQL).</li>
+    <li>snapshot را به node جدید کپی کن.</li>
+    <li>follower وصل میشه به leader و همهٔ تغییرات <b>بعد snapshot</b> رو می‌گیره — snapshot باید به «موقعیت دقیق» لاگ گره خورده باشه (تو PostgreSQL: <span class="ltr">log sequence number</span>؛ تو MySQL: <span class="ltr">binlog coordinates</span> یا <span class="ltr">GTID</span>). وگرنه جا می‌مونی.</li>
+    <li>وقتی follower عقب‌افتادگی رو جبران کرد (<span class="ltr">caught up</span>)، مثل قبل جریان تغییرها رو ادامه میده. تمومه.</li>
+  </ol></div>
+<div class="en"><ol>
+<li>Take a <b>consistent snapshot</b>, preferably without locking the entire database. <span class="ltr">Percona XtraBackup</span> is the chapter's MySQL example.</li>
+<li>Copy that snapshot to the new node.</li>
+<li>Apply every change <b>after its recorded log position</b>. PostgreSQL uses a <span class="ltr">log sequence number</span>; MySQL can use <span class="ltr">binlog coordinates</span> or a <span class="ltr">GTID</span>.</li>
+<li>After catching up, continue consuming the normal change stream. Retain the required log until the follower can use it.</li>
+</ol></div>
+
+<div class="fa"><p>
+    آرشیو لاگ تکثیر + اسنپ‌شات دوره‌ای تو object storage (مثل WAL-G برای PostgreSQL/MySQL یا Litestream برای SQLite)
+    هم بکاپه، هم قدم ۱ و ۲ رو راحت می‌کنه. دو تا کار با یه تیر.
+  </p></div>
+<div class="en"><p>Periodic snapshots plus archived replication logs can support both backup recovery and follower initialization. The chapter's examples are WAL-G for PostgreSQL/MySQL and Litestream for SQLite. Keep the history required to recover from the chosen snapshot.</p></div>
+
+<div class="callout">
+<div class="tag"><span class="fa">نکتهٔ مدرن: پایگاه‌های داده متکی به object storage</span><span class="en">Modern note: object-storage-backed databases</span></div>
+<div class="fa">
+<p>
+      Object storage ارزان است، durability خیلی بالایی داره و با <b>conditional write</b> (همون compare-and-set) حتی می‌تونه انتخاب leader و تراکنش رو هم دست بگیره. قیمتش؟ تأخیر خوندن/نوشتن خیلی بیشتر از دیسک محلی + پول هر API call. بعضی‌ها storage لایه‌ای می‌سازن، بعضی WAL رو می‌ذارن کنار (مثل Safekeeperهای Neon)، بعضی هم می‌رن سراغ <b>zero-disk architecture</b>: همه‌چی تو object storage، دیسک و حافظه فقط cache. کم‌هزینه‌تر است، ولی تأخیر بیشتری دارد.
+    </p>
+</div>
+<div class="en"><p>Object storage offers low storage cost and high durability, with higher access latency than local disk and a charge for requests. A <b>conditional write</b>, such as compare-and-set, can support coordination protocols when the system is designed around its guarantees.</p><p>Some architectures use tiered storage or separate durable logs from compute. Neon is an example of separation: its <b>Safekeepers replicate WAL</b>; they don't remove the need for WAL. In a <b>zero-disk architecture</b>, persistent state lives outside the compute node while its memory and local disk act as caches. Follow where the durable copy actually lives.</p><p class="small">Source for the Neon example: <a href="https://neon.com/blog/our-approach-to-high-availability" target="_blank" rel="noopener">Neon's storage and Safekeeper architecture</a>.</p></div>
+</div>
+
+<h3 id="s2-2"><span class="fa">۲.۲ خرابیِ nodeها و failover + نمودار ۲</span><span class="en">2.2 Node failure and failover + diagram 2</span></h3>
+
+<div class="fa">
+<p>اگر follower خراب شود، معمولاً فقط عقب‌افتادگی‌ها رو دوباره می‌گیری، تمومه. ولی اگه leader بمیره، باید یه leader تازه انتخاب کنی و نوشتن رو بفرستی سمتش؛ به همین جابه‌جایی میگن failover. همین‌جا پیچیدگی‌ها شروع می‌شوند.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-5">
+<p class="example-title"><b>مثال فنی: ترفیعِ کپی عقب‌مانده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> leader تا موقعیت <code dir="ltr">105</code> را به کلاینت ok داده، ولی کاندیدای جدید فقط تا <code dir="ltr">103</code> رسیده است.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> اگه همین عقب‌مونده رو بدون تضمین لازم بکنی leader، نوشته‌های ۱۰۴ و ۱۰۵ از دید سرویس غیب میشن.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> انتخاب leader و سیاست ack باید با هدف نپریدن داده هم‌خوان باشد؛ هر replica زنده‌ای کاندیدای امن نیست.</p>
+</div>
+</div>
+<div class="en"><p>A node can stop because of a fault or planned maintenance. A returning follower usually catches up. A failed leader requires another node to take over, clients to find it and the rest of the replicas to follow it. That's <b>failover</b>.</p>
+<div class="callout" data-en-example="example-ch6-5">
+<p class="example-title"><b>Example: Promoting a lagging replica</b></p>
+<p><b>Setup:</b> The leader has acknowledged through position <code dir="ltr">105</code>. A promotion candidate has only reached <code dir="ltr">103</code>.</p>
+<p><b>Walk through it:</b> Promoting it without the required recovery guarantee removes writes 104 and 105 from the serving history.</p>
+<p><b>What this tells you:</b> The acknowledgment policy and election rules must fit the data-loss target. Being alive doesn't make every replica a safe successor.</p>
+</div></div>
+
+<div class="fa"><ul>
+    <li><b>خرابی follower (catch-up recovery):</b> follower لاگ تغییرهایی که گرفته روی دیسکش داره؛ بعد ری‌استارت می‌دونه آخرین تراکنش پردازش‌شده کدوم بوده و از leader همون‌جا به بعد رو می‌گیره. ولی اگه مدت طولانی offline بوده باشه، هم به leader فشار میاد هم به خودش. leader باید انتخاب کنه: «لاگ رو نگه دارم تا follower برگرده (ریسک پر شدن دیسک)» یا «لاگ تأییدنشده رو پاک کنم (follower مجبوره از بکاپ برگرده)». هر دو درد داره.</li>
+    <li><b>خرابی leader (failover):</b> باید یه follower جدید بشه leader، کلاینت‌ها وصل شن بهش و بقیه هم دنبالش کنن — دستی یا خودکار. این فرایند پر از تله است و نمودار ۲ دقیقاً همین را روایت می‌کند؛ هر گام باید با قاعدهٔ مشخص انجام شود.</li>
+  </ul></div>
+<div class="en"><ul>
+<li><b>Follower failure:</b> resume from its last durable progress point and fetch missing changes. A long absence adds catch-up work. Retaining logs indefinitely can fill storage; removing required history means rebuilding from a snapshot or backup.</li>
+<li><b>Leader failure:</b> promote an eligible follower, redirect clients and reconfigure replication. Manual and automatic failover both need rules for acknowledged writes and the old leader's return.</li>
+</ul></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار ۲ · Sequence — failover: ارتقای leader تازه و خطرهایش</span><span class="en">Diagram 2 · Sequence — failover: promoting a fresh leader and its risks</span></b>
+<a class="open" href="diagrams/failover.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/failover.html" title="Failover timeline and its pitfalls" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار ۲</span><span class="en">Teacher narration of diagram 2</span></div>
+<div class="fa">
+
+
+<p>
+      چهار نفر از چپ به راست نشسته‌اند: <span class="ltr">«Client»</span>، <span class="ltr">«Leader (old)»</span>
+      با زیرنویس <span class="ltr">«crashes mid-write»</span>، <span class="ltr">«Follower 1»</span>
+      (زیرنویس: <span class="ltr">«most up-to-date»</span> — تازه‌ترین نسخه دستشه) و
+      <span class="ltr">«Follower 2»</span> (زیرنویس: <span class="ltr">«falling behind»</span>).
+      زمان از بالا به پایین میره و سه نوار عنوان، سه پرده رو جدا می‌کنن.
+    </p>
+<p>
+      پردهٔ اول، <span class="ltr">«Normal operation»</span>: فلش <span class="ltr">«write request»</span> از Client به Leader،
+      بعد فلش پررنگ <span class="ltr">«replicate, wait for ack»</span> به Follower 1 (تکثیر sync) و فلش چین‌چین
+      <span class="ltr">«replicate, no waiting»</span> به Follower 2 (async). یکی صبر می‌کنه، یکی بی‌خیال میره.
+    </p>
+<p>
+      پردهٔ دوم، <span class="ltr">«Leader failure and failover»</span>: فلش <span class="ltr">«write request — no response»</span>
+      بی‌جواب می‌مونه و یادداشت زیرش میگه <span class="ltr">«failure detected only by timeout»</span> — یعنی هیچ راه مطمئنی
+      برای فهمیدن «مرگ» نیست؛ فقط timeout. بعد Follower 2 به Follower 1 پیام میده:
+      <span class="ltr">«elect the most up-to-date follower»</span> با یادداشت <span class="ltr">«consensus problem — Chapter 10»</span>،
+      و Follower 1 به Client اعلام می‌کنه: <span class="ltr">«I am the new leader — send writes here»</span>. از این‌جا به بعد هر نوشتن باید مجوز دورهٔ تازه را داشته باشد.
+    </p>
+<p>
+      پردهٔ سوم، <span class="ltr">«Old leader rejoins»</span>: leader قدیمی برمی‌گرده (<span class="ltr">«old leader rejoins the cluster»</span>)
+      و شاید هنوز فکر کنه leaderه. جواب Follower 1 قاطعه:
+      <span class="ltr">«step down — fencing rejects your writes»</span> و یادداشت زیر همان فلش:
+      <span class="ltr">«unreplicated writes are discarded»</span> — نوشته‌هایی که کلاینت «موفق» شنیده بود ولی تکثیر نشده بودن، می‌پرن.
+    </p>
+<p>
+      درس شکل: failover سه قدم داره (تشخیص با timeout، انتخاب تازه‌ترین replica، بازپیکربندی) و سه خطر بزرگ: <b>پریدن نوشته‌ها</b>
+      تو تکثیر async، <b>split brain</b> (دو node هم‌زمان فکر کنن leaderان — راه‌حلش <b>fencing</b>ه)،
+      و timeout اشتباه (کوتاه ← failover الکی زیر بار؛ بلند ← بازیابی لاک‌پشتی). انتخاب timeout باید بین این دو حد باشد.
+    </p>
+</div>
+<div class="en">
+<p>The participants are <span class="ltr">“Client”</span>, <span class="ltr">“Leader (old)”</span> with <span class="ltr">“crashes mid-write”</span>, <span class="ltr">“Follower 1”</span> with <span class="ltr">“most up-to-date”</span>, and <span class="ltr">“Follower 2”</span> with <span class="ltr">“falling behind”</span>. Time runs downward. Track which follower has the writes needed for a safe promotion.</p><p>During <span class="ltr">“Normal operation”</span>, the client sends <span class="ltr">“write request”</span>. The leader uses <span class="ltr">“replicate, wait for ack”</span> for Follower 1 and <span class="ltr">“replicate, no waiting”</span> for Follower 2. One path waits; the other can lag.</p><p>In <span class="ltr">“Leader failure and failover”</span>, <span class="ltr">“write request — no response”</span> gets no answer. The note <span class="ltr">“failure detected only by timeout”</span> describes suspicion, rather than proof that the leader is dead. Then <span class="ltr">“elect the most up-to-date follower”</span> points toward the election, with <span class="ltr">“consensus problem — Chapter 10”</span>. The selected leader announces <span class="ltr">“I am the new leader — send writes here”</span>. Promotion must follow the protocol's eligibility and committed-history rules.</p><p>In <span class="ltr">“Old leader rejoins”</span>, follow <span class="ltr">“old leader rejoins the cluster”</span>. The old node may still believe it has authority. The response <span class="ltr">“step down — fencing rejects your writes”</span> blocks stale authority. The note <span class="ltr">“unreplicated writes are discarded”</span> shows the possible loss when asynchronous writes never reached the promoted history.</p><p>Explain three steps: detect, select, reconfigure. Then name the risks: missing writes, split brain and timeout choices. Short timeouts can trigger unnecessary failovers; long ones delay recovery.</p></div>
+</div>
+
+<div class="callout warn">
+<div class="tag"><span class="fa">ماجرای واقعی: یک failover خطرناک</span><span class="en">True story: a dangerous failover</span></div>
+<div class="fa">
+<p>
+      یک حادثهٔ معروف: follower قدیمی یه MySQL شد leader؛ شمارندهٔ autoincrement شناسه‌ها عقب‌تر بود و شناسهٔ تکراری تولید کرد. چون همون شناسه‌ها تو یه ذخیره‌ساز دیگه هم استفاده شده بودن، دادهٔ خصوصی رفت جلوی کاربر اشتباهی. درس این است: تغییر leader فقط «یه دیتابیس» نیست؛ هر سیستمی که با داده هماهنگه باهاش می‌ترکه.
+    </p>
+</div>
+<div class="en"><p>The book describes an incident where a stale MySQL follower was promoted and reused auto-increment IDs. Another store used those same IDs, so records became associated with the wrong users.</p><p>A leader change can affect systems outside the database too. Include external identifiers and downstream state in the recovery plan.</p></div>
+</div>
+
+<h3 id="s2-3"><span class="fa">۲.۳ ماشینِ وضعیتِ failover + نمودار ۶</span><span class="en">2.3 The failover state machine + diagram 6</span></h3>
+
+<div class="fa">
+<p>هر گره موقع failover چند حالت داره: follower، کاندید، leader یا خارج از خدمت. تغییر حالت باید با قاعدهٔ مشترک باشه، نه فقط حدس محلی یه گره. اگر هر گره ساز خودش را بزند، سیستم می‌شکند.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-6">
+<p class="example-title"><b>مثال فنی: رهبر قدیمی برمی‌گردد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> A در epoch ۷ رهبر بود و پس از قطع شبکه، B برای epoch ۸ انتخاب شد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> مقصد نوشتن epoch قدیمی رو رد می‌کنه؛ A بعد برگشت نمی‌تونه با مجوز ۷ نوشتن معتبر انجام بده.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> فقط timeout دیدن، A را متوقف نمی‌کند؛ fencing جلوی اثر leader منقضی را می‌گیرد. قفل، نه حدس.</p>
+</div>
+</div>
+<div class="en"><p>The timeline shows the cluster's sequence of actions. A <b>state machine</b> instead follows one node: follower, candidate, leader or recovering. Each transition needs a trigger and a rule that the rest of the system can enforce. A local guess isn't enough to establish authority.</p>
+<div class="callout" data-en-example="example-ch6-6">
+<p class="example-title"><b>Example: An old leader resumes</b></p>
+<p><b>Setup:</b> A led during epoch 7. After a network interruption, B is selected for epoch 8.</p>
+<p><b>Walk through it:</b> The write destination rejects requests using the older epoch. A can't make an authorized write using epoch 7 after it returns.</p>
+<p><b>What this tells you:</b> A timeout didn't stop A from running. Fencing prevents its stale authority from affecting the protected resource.</p>
+</div></div>
+
+<div class="fa"><p>
+    سخت‌ترین نکته رو ببین: <b>node خراب و node کند از بیرون عین هم دیده میشن</b>. وقتی heartbeatها قطع میشن، هیچ راهی نیست بفهمی «واقعاً مرده» یا «فقط یه وقفه‌ست»: شاید leader فقط گیر یه <span class="ltr">garbage collection</span> چند ثانیه‌ایه یا شبکه‌ش موقتاً پر شده. تو همین <b>پنجرهٔ عدم قطعیت</b> (<span class="ltr">uncertainty window</span>)
+    ممکنه leader قدیمی هنوز بنویسه و هم‌زمان leader جدید هم انتخاب بشه — و این یعنی <span class="ltr">split brain</span>. دو تا ناخدا، یه کشتی می‌ترکه.
+  </p></div>
+<div class="en"><p>A crashed node and a paused node can look the same from another machine. A long <span class="ltr">garbage collection</span> pause or an overloaded network can stop heartbeats even though the leader will resume.</p><p>During that uncertainty, a new leader may be selected while the old one still believes it can write. That's the risk of <span class="ltr">split brain</span>. Detection timeouts need a separate mechanism to reject stale authority.</p></div>
+
+<div class="fa"><p>
+    و قصه با «مرگ» تموم نمیشه: leader قدیمی گم‌شده ممکنه <b>برگرده</b> و هنوز فکر کنه leaderه؛ و nodeای که مدتی بیرون بوده اول باید لاگشو به‌روز کنه بعد دوباره بشه follower. نمودار ۶ همین چرخه رو به شکل ماشین وضعیت می‌کشه:
+    حالت‌های اصلی، پنجرهٔ عدم قطعیت، مسیر برگشت، و بن‌بست «leader کهنه‌ای که برمی‌گرده». برگشتن همیشه خوب نیست.
+  </p></div>
+<div class="en"><p>The old leader can return. A follower can also return after missing part of the log. Before either rejoins normal service, reconcile its state with the accepted history. Diagram 6 follows the election, uncertainty and recovery paths, including a stale leader that resumes writing.</p></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار ۶ · Lifecycle — ماشینِ وضعیتِ failover</span><span class="en">Diagram 6 · Lifecycle — the failover state machine</span></b>
+<a class="open" href="diagrams/failover-states.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/failover-states.html" title="Leader failover state machine: election, split brain, old leader returns" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار ۶</span><span class="en">Teacher narration of diagram 6</span></div>
+<div class="fa">
+
+
+<p>
+      این‌بار به‌جای خط زمانی، ماشین وضعیت یه node رو ببین. چهار نوار افقی رو هم نشستن و برچسبشون عمودی کنار چپ صفحه‌ست: بالایی <span class="ltr">«Node states»</span> (زندگی عادی یه node سالم)، بعد
+      <span class="ltr">«Uncertainty window»</span> (پنجرهٔ عدم قطعیت)، بعد <span class="ltr">«Rejoining»</span>
+      (مسیر برگشت) و پایینی <span class="ltr">«Terminal»</span> (حالت‌های بن‌بست). سه حالت نوار بالا شمارهٔ قدم دارن —
+      <span class="ltr">01</span> و <span class="ltr">02</span> و <span class="ltr">03</span> — یعنی مسیر اصلی زندگی یه node همین سه‌تاست و بقیه راه خروج و برگشتن.
+    </p>
+<p>
+      از چپ نوار بالا شروع کن: <span class="ltr">«Follower»</span> (قدم <span class="ltr">01</span>) با زیرنویس
+      <span class="ltr">«replicating the log»</span> و برچسب <span class="ltr">«reads may be stale»</span>. فلش
+      <span class="ltr">«heartbeat timeout»</span> می‌بردش به <span class="ltr">«Candidate»</span> (قدم <span class="ltr">02</span>)
+      — زیرنویس <span class="ltr">«requests votes»</span> و برچسب <span class="ltr">«election timeout»</span>:
+      وقتی مدتی از leader خبر نشد، این node میره تو انتخابات و از بقیه رأی می‌خواد. از Candidate دو فلش پررنگ میاد بیرون:
+      <span class="ltr">«majority of votes»</span> به <span class="ltr">«Leader»</span> (قدم <span class="ltr">03</span>،
+      زیرنویس <span class="ltr">«accepts writes»</span>، برچسب <span class="ltr">«single writer»</span>)، یا
+      <span class="ltr">«another node wins»</span> که Candidate رو برمی‌گردونه به <span class="ltr">«Follower»</span> —
+      باختن در انتخابات ارزان‌ترین گذار کل شکل است: هیچ‌چیز خراب نشده و node دوباره follower می‌شود.
+    </p>
+<p>
+      حالا بریم سراغ خطرها. از <span class="ltr">«Leader»</span> یه فلش چین‌چین میاد پایین —
+      <span class="ltr">«no heartbeats»</span> — و می‌رسه به نوار دوم، یعنی <span class="ltr">«Uncertainty window»</span>:
+      حالت <span class="ltr">«Unreachable Leader»</span> با زیرنویس <span class="ltr">«maybe just slow»</span> و برچسب
+      <span class="ltr">«cannot tell crash from pause»</span>. همین یه جعبه کل سختی failoverه: leader «شاید» افتاده، شاید فقط کنده. از این جعبه دو فلش قرمز میاد بیرون: <span class="ltr">«new election»</span> که node رو برمی‌گردونه به
+      <span class="ltr">«Candidate»</span> (راه امن: به‌جای حدس، دوباره انتخابات بگیر)، و فلش مرگبار
+      <span class="ltr">«writes while away»</span> که مستقیم میره به نوار آخر، به <span class="ltr">«Terminal»</span>:
+      حالت <span class="ltr">«Stale Leader Returns»</span> با زیرنویس <span class="ltr">«still thinks it leads»</span> و
+      برچسب <span class="ltr">«split brain risk»</span>. یعنی اگه leader قدیمی تو همون پنجره همچنان نوشته قبول کرده باشه، برگشتنش دیگه «برگشت» نیست؛ رفته تو بن‌بست.
+    </p>
+<p>
+      مسیر امن برگشت تو نوار سومه، <span class="ltr">«Rejoining»</span>: از <span class="ltr">«Leader»</span> فلش
+      <span class="ltr">«fails over»</span> میره به <span class="ltr">«Recovering Node»</span> — زیرنویس
+      <span class="ltr">«catches up on the log»</span> و برچسب هشدار <span class="ltr">«must not lose writes»</span>:
+      nodeای که مدتی بیرون بوده، اول باید لاگ رو تا آخرین تراکنش تأییدشده قورت بده. و فقط وقتی فلش
+      <span class="ltr">«log is current»</span> برش می‌گردونه به <span class="ltr">«Follower»</span> که واقعاً
+      به‌روز شده باشه. دقت کن: هیچ فلشی مستقیم از <span class="ltr">«Recovering Node»</span> به
+      <span class="ltr">«Leader»</span> نمیره — node عقب‌مونده حق رهبری نداره و باید از صفر زنجیره، یعنی follower بودن، شروع کنه.
+    </p>
+<p>
+      درس اول شکل، <b>fencing</b>ه. چون نمی‌تونی «مرگ» رو از «کندی» تشخیص بدی، به «فهمیدن» تکیه نکن؛ به «بی‌اثر کردن» تکیه کن. راه عملیش اینه: هر leader تازه یه شمارهٔ دورهٔ بالاتر می‌گیره (<b>epoch</b> یا <b>term</b>)،
+      و لایهٔ ذخیره‌سازی هر نوشته‌ای که با شمارهٔ قدیمی بیاد رو رد می‌کنه — به این قفل یه‌طرفه می‌گن <b>fencing token</b>.
+      پیاده‌سازی رایج: شمارهٔ epoch تو خود لاگ، یا یه سرویس قفل متمرکز که تا session قطع شد، قفل leader قدیمی رو باطل می‌کنه. بدون fencing، «leader کهنه‌ای که برمی‌گرده» همیشه رو میزه.
+    </p>
+<p>
+      درس دوم: خطر واقعی <b>split brain</b>ه، نه «پریدن یه نوشته». اگه دو node هم‌زمان فکر کنن leaderان،
+      دو تاریخچهٔ ناسازگار ساخته میشه: شناسهٔ تکراری، ماندهٔ دوبار حساب‌شده، و داده‌ای که دیگه قابل اعتماد نیست —
+      و هیچکی نمی‌دونه کدوم نسخه «درسته». نکتهٔ عملیاتی: failover تو پروداکشن <b>کم</b> اتفاق می‌افته،
+      پس همین مسیر «بن‌بست و برگشت» کمترین تست رو دیده و بیشترین خرابی رو می‌سازه؛ timeout رو نه اون‌قدر کوتاه کن که یه موج ترافیک،
+      failover زنجیره‌ای راه بندازه، نه اون‌قدر بلند که بازیابی دقیقه‌ها طول بکشه. حد وسط رو بچسب.
+    </p>
+</div>
+<div class="en">
+<p>The four lanes are <span class="ltr">“Node states”</span>, <span class="ltr">“Uncertainty window”</span>, <span class="ltr">“Rejoining”</span> and <span class="ltr">“Terminal”</span>. Steps <span class="ltr">01</span>, <span class="ltr">02</span> and <span class="ltr">03</span> mark the main path; other arrows represent failure and recovery.</p><p>Begin at <span class="ltr">“Follower”</span>, step <span class="ltr">01</span>, with <span class="ltr">“replicating the log”</span> and <span class="ltr">“reads may be stale”</span>. Follow <span class="ltr">“heartbeat timeout”</span> to <span class="ltr">“Candidate”</span>, step <span class="ltr">02</span>, with <span class="ltr">“requests votes”</span> and <span class="ltr">“election timeout”</span>. The node requests votes after losing contact with its leader. The <span class="ltr">“majority of votes”</span> route reaches <span class="ltr">“Leader”</span>, step <span class="ltr">03</span>, with <span class="ltr">“accepts writes”</span> and <span class="ltr">“single writer”</span>. The <span class="ltr">“another node wins”</span> route returns to <span class="ltr">“Follower”</span>. An election outcome must also preserve the protocol's safety rules.</p><p>From <span class="ltr">“Leader”</span>, <span class="ltr">“no heartbeats”</span> leads into <span class="ltr">“Uncertainty window”</span>. The <span class="ltr">“Unreachable Leader”</span> state has <span class="ltr">“maybe just slow”</span> and <span class="ltr">“cannot tell crash from pause”</span>. The diagram records what observers can't distinguish: failure or a pause. The <span class="ltr">“new election”</span> route returns toward <span class="ltr">“Candidate”</span>; <span class="ltr">“writes while away”</span> instead reaches <span class="ltr">“Terminal”</span> and <span class="ltr">“Stale Leader Returns”</span>, labelled <span class="ltr">“still thinks it leads”</span> and <span class="ltr">“split brain risk”</span>. A node resuming with stale authority is the dangerous branch.</p><p>The <span class="ltr">“Rejoining”</span> lane follows <span class="ltr">“fails over”</span> from <span class="ltr">“Leader”</span> to <span class="ltr">“Recovering Node”</span>, with <span class="ltr">“catches up on the log”</span> and <span class="ltr">“must not lose writes”</span>. Once <span class="ltr">“log is current”</span>, the node returns to <span class="ltr">“Follower”</span>. There is no direct shortcut from <span class="ltr">“Recovering Node”</span> to <span class="ltr">“Leader”</span>; eligibility needs the accepted log and election protocol.</p><p><b>Fencing</b> makes stale authority ineffective. A new leader can receive a higher <b>epoch</b> or <b>term</b>, and the resource processing writes rejects an older <b>fencing token</b>. A lock or expired session alone isn't enough unless the write destination enforces the restriction.</p><p>Test the returning-node path as well as initial election. Split brain can produce incompatible histories, duplicated IDs and inconsistent balances. Failover may be infrequent, but its timeout and rejoin paths need deliberate testing.</p></div>
+</div>
+
+<h3 id="s2-4"><span class="fa">۲.۴ پیاده‌سازیِ لاگ‌های تکثیر</span><span class="en">2.4 Implementing replication logs</span></h3>
+
+<div class="fa"><table>
+    <thead><tr><th>روش</th><th>ایده</th><th>بها / نکتهٔ کلیدی</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Statement-based</b></td>
+        <td>هر دستور SQL (INSERT/UPDATE/DELETE) عیناً برای follower فرستاده و اجرا بشه</td>
+        <td>تابع‌های غیرقطعی مثل <code>NOW()</code> و <code>RAND()</code>، وابستگی به دادهٔ موجود و ترتیب دقیق اجرا؛ اجرای side effectها فرق می‌کنه</td>
+      </tr>
+      <tr>
+        <td><b>WAL shipping</b></td>
+        <td>همون write-ahead log موتور ذخیره‌سازی (بایت‌های عوض‌شدهٔ هر بلاک) از راه شبکه فرستاده بشه</td>
+        <td>لاگ تو سطح بایته و تکثیر رو به موتور ذخیره‌سازی گره می‌زنه؛ نسخه‌های مختلف نرم‌افزار رو leader و follower معمولاً نمی‌شه ← آپدیت بدون downtime هم نمی‌شه</td>
+      </tr>
+      <tr>
+        <td><b>Logical (row-based)</b></td>
+        <td>لاگ جدا از موتور: رکوردهایی تو سطح سطر (سطر جدید: همهٔ ستون‌ها؛ حذف: کلید اصلی؛ به‌روزشدن: کلید + مقدارهای تازه)</td>
+        <td>سازگاری backward ساده‌تره (آپدیت بدون downtime) و برای سیستم‌های بیرونی قابل تحلیله — پایهٔ <b>change data capture</b> (فصل ۱۲)</td>
+      </tr>
+    </tbody>
+  </table></div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Replication log formats"><table><thead><tr><th>Method</th><th>Idea</th><th>Key trade-off</th></tr></thead><tbody>
+<tr><td><b>Statement-based</b></td><td>Send SQL statements for followers to execute</td><td><code>NOW()</code>, <code>RAND()</code>, existing data and execution order can change the result</td></tr>
+<tr><td><b>WAL shipping</b></td><td>Send the storage engine's physical change log</td><td>Tied to storage format and version compatibility; limits mixed-version upgrades</td></tr>
+<tr><td><b>Logical (row-based)</b></td><td>Send row changes: inserted values, deleted keys, updated fields</td><td>More independent of storage layout; supports compatible version transitions and <b>change data capture</b> in Chapter 12</td></tr>
+</tbody></table></div>
+<div class="callout" data-en-example="example-ch6-7">
+<p class="example-title"><b>Example: Three representations of one change</b></p>
+<p><b>Setup:</b> The leader executes <code dir="ltr">UPDATE ... SET updated_at=NOW()</code>.</p>
+<p><b>Walk through it:</b> Re-executing the statement can produce a different time on a follower unless the mechanism accounts for it. A row log carries the resulting values. A physical log carries engine-dependent changes.</p>
+<p><b>What this tells you:</b> Log granularity affects determinism, size, version compatibility and downstream consumption. Match it to the actual replication and recovery paths.</p>
+</div></div>
+
+<div class="fa">
+<p>لاگ تکثیر می‌تونه سه‌جور حرف بزنه: دستور، تغییر فیزیکی صفحه، یا تغییر منطقی ردیف. هرکدوم یه‌جور به موتور داخلی و نسخهٔ نرم‌افزار گیره. انتخاب اشتباه دردسره.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-7">
+<p class="example-title"><b>مثال فنی: سه شکل ثبت یک تغییر</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> leader دستور <code dir="ltr">UPDATE ... SET updated_at=NOW()</code> را اجرا می‌کند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تکثیر statement ممکنه تو مقصد زمان متفاوت بسازه؛ row-log مقدار نهایی ردیف رو می‌بره؛ لاگ فیزیکی به ساختار داخلی موتور گیره.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> قالب لاگ را درست انتخاب کن؛ روی قطعیت، حجم، سازگاری نسخه و مصرف بیرونی اثر می‌گذارد.</p>
+</div>
+</div>
+<div class="en"><p>If a newer follower can consume the leader's log, upgrading followers first and then switching leaders can reduce upgrade downtime. A physical log constrains that compatibility; it doesn't make every version transition impossible.</p><p>For example, PostgreSQL generally doesn't ship WAL across <b>major</b> versions, while its guidance distinguishes <b>minor</b> updates. Check the engine's supported transition before choosing the upgrade path.</p><p class="small">Source: <a href="https://www.postgresql.org/docs/current/warm-standby.html#WARM-STANDBY-PLANNING" target="_blank" rel="noopener">PostgreSQL's standby version-compatibility guidance</a>.</p></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار مفهومی · رده‌بندی — سه روش پیاده‌سازی لاگ تکثیر</span><span class="en">Concept sketch · Taxonomy — three replication-log implementations</span></b>
+<a class="open" href="diagrams/replication-log-methods.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/replication-log-methods.html" title="Three replication-log implementations" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار مفهومی</span><span class="en">Teacher narration of the concept sketch</span></div>
+<div class="fa">
+
+
+<p>سه ستون، سه جواب به یه سؤالن: «تغییر رو با چه دونه‌بندی بفرستیم؟» ستون اول (<span class="ltr">Statement-based</span>): خود دستور SQL میره و follower دوباره اجراش می‌کنه — ساده‌ست، ولی تابع غیرقطعی مثل <code>NOW()</code> دو نسخهٔ متفاوت می‌سازه.</p>
+<p>ستون وسط (<span class="ltr">WAL shipping</span>): بایت‌های فیزیکی لاگ موتور فرستاده میشه — سریع و دقیقه ولی تکثیر رو به همون موتور و همون نسخه قفل می‌کنه و ارتقای بدون downtime رو غیرممکن می‌کنه. ستون سوم (<span class="ltr">Logical</span>): رکوردهای سطح سطر، جدا از موتور — با نسخه‌های مختلف می‌سازه و همون لاگ خوراک <b>change data capture</b> برای سیستم‌های بیرونی میشه. درس: گرانولاریتی را بر اساس خواننده‌ها و مسیرهای بازیابی انتخاب کن.</p>
+</div>
+<div class="en">
+<p>Compare the columns by asking what travels. With <span class="ltr">Statement-based</span>, the follower re-executes a statement. A function such as <code>NOW()</code> can produce different values unless the replication mechanism handles that nondeterminism.</p><p>With <span class="ltr">WAL shipping</span>, physical changes depend on the engine's storage format and supported versions. With <span class="ltr">Logical</span>, row changes are more independent of physical layout and can feed <b>change data capture</b>. That can make compatible upgrades easier, while schema and value rules still need checking. Choose the granularity around the readers and recovery paths it must support.</p></div>
+</div>
+
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-failover" data-lab="failover" data-chapter="6">
+<h3><span class="en">The leader dies after acknowledging a write</span><span class="fa">رهبر بعد از تأیید نوشتن می‌میرد</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+
+<section id="s3">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۳</span><span class="en">3</span></span> <span class="fa">مشکلاتِ replication lag</span><span class="en">Replication lag problems</span></h2>
+
+<div class="fa">
+<p>نوشتنی ثبت شده ولی هنوز به بعضی replicaها نرسیده — اسمش همینه: replication lag. همه خواندن‌ها یکی نیستن؛ بعضی‌ها می‌تونن کمی stale باشن، بعضی‌ها نه. اول تصمیم بگیر کدوم خواندن تضمین می‌خواد.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-8">
+<p class="example-title"><b>مثال فنی: ویرایش دیده نمی‌شود</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> کاربر نامش را «سارا» کرده و پاسخ موفق گرفته است.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> خواندن بعدی روی followerای می‌افتد که هنوز تغییر را نگرفته؛ پس نام قبلی را برمی‌گرداند.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> این مسیر به read-your-writes نیاز دارد. دیدن مقدار قدیمی لزوماً یعنی نوشتن پریده نیست؛ فقط lag داری.</p>
+</div>
+</div>
+<div class="en"><p>Asynchronous followers are a common way to scale reads without making every follower part of the write-acknowledgment path. They can return <b>stale</b> values while catching up.</p><p><b>Eventual consistency</b> says replicas converge once updates stop and the required communication and processing complete. It doesn't tell a reader how long to wait. Synchronous replication and read scaling aren't mutually exclusive; the acknowledgment and read rules determine the guarantees.</p>
+<div class="callout" data-en-example="example-ch6-8">
+<p class="example-title"><b>Example: A profile edit disappears on refresh</b></p>
+<p><b>Setup:</b> A user changes their name to Sara and receives success.</p>
+<p><b>Walk through it:</b> The next read reaches a follower that hasn't applied the change, so it returns the old name.</p>
+<p><b>What this tells you:</b> This path needs read-your-writes. Seeing an old value doesn't by itself mean the acknowledged change was lost.</p>
+</div></div>
+
+<div class="callout warn">
+<div class="tag"><span class="fa">«eventually» یعنی چقدر؟</span><span class="en">“Eventually” means how long?</span></div>
+<div class="fa">
+<p>
+      «eventually» عمداً مبهم است: <b>حد بالایی ندارد</b>. حالت عادی فقط چند دهم ثانیه lag داری، ولی نزدیک سقف ظرفیت یا وقتی شبکه خراب می‌شه، می‌رسه به چند ثانیه یا چند دقیقه. این فقط درد NoSQL نیست؛ follower ناهمزمانِ رابطه‌ای هم همینه.
+    </p>
+</div>
+<div class="en"><p>There is <b>no fixed upper bound</b> in an eventual-consistency promise. A follower may usually trail by a fraction of a second, then fall seconds or minutes behind near capacity or during a network problem. This applies to asynchronous relational replicas as well as NoSQL systems. Measure the lag instead of assuming “eventually” means a few seconds.</p></div>
+</div>
+
+<h3 id="s3-1"><span class="fa">۳.۱ سه ناهنجاریِ معروف</span><span class="en">3.1 Three famous anomalies</span></h3>
+<div class="fa">
+<p>سه درد جدا داری، سه قرص جدا هم می‌خوان: دیدن نوشته خودت، عقب نرفتن خواندن‌های پشت سر هم، و دیدن تغییرهای وابسته با ترتیب درست. هرکدوم جلوی یه مدل به‌هم‌ریختگی رو می‌گیره.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-9">
+<p class="example-title"><b>مثال فنی: سه شکلِ عقب‌ماندگی</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> A تغییر نام را ثبت کرده؛ B تا موقعیت ۹۰ و C تا ۱۰۰ جلو رفته‌اند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> خواندن از B بعد از نوشتن، مقدار قدیمی می‌دهد؛ خواندن از C و سپس B مثل عقب‌رفتن زمان است. روی shardهای جدا هم ممکن است پاسخ پیش از سؤال دیده شود.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> read-your-writes، monotonic reads و consistent prefix هر کدام یک درد جدا را درمان می‌کنند. هر سه را با هم یکی نکن.</p>
+</div>
+</div>
+
+
+<div class="fa"><table>
+    <thead><tr><th>ناهنجاری</th><th>قصه</th><th>تضمینِ لازم</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>خواندنِ نوشتهٔ خودت</b></td>
+        <td>کاربر پروفایلش رو به‌روز می‌کنه و فوری صفحه رو refresh می‌کنه؛ مقدار قدیمی رو می‌بینه و فکر می‌کنه داده‌ش گم شده</td>
+        <td><span class="ltr">read-after-write</span> / <span class="ltr">read-your-writes</span>: همیشه نوشتهٔ خودت را ببین (قولی به بقیهٔ کاربرها نمی‌دهد)</td>
+      </tr>
+      <tr>
+        <td><b>عقب‌گردِ زمان</b></td>
+        <td>کاربر دو بار یه query می‌زنه؛ بار اول comment تازه رو می‌بینه، بار دوم (رو follower کندتر) غیب می‌شه</td>
+        <td><span class="ltr">monotonic reads</span>: بعد از دیدنِ دادهٔ جدیدتر، هرگز دادهٔ قدیمی‌تر نبینی</td>
+      </tr>
+      <tr>
+        <td><b>جواب قبل از سوال</b></td>
+        <td>تو یه گفتگو جواب خانم از replica تندتر و سؤال آقا از replica کندتر می‌رسه؛ شنونده گیج می‌شه</td>
+        <td><span class="ltr">consistent prefix reads</span>: نوشته‌هایی که از نظرِ علّی به هم وصل‌اند، با همان ترتیب دیده شوند</td>
+      </tr>
+    </tbody>
+  </table></div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Replication lag guarantees"><table><thead><tr><th>Anomaly</th><th>Story</th><th>Guarantee needed</th></tr></thead><tbody>
+<tr><td><b>Reading your own writes</b></td><td>A profile edit succeeds, but a refresh shows the old name</td><td><span class="ltr">read-after-write</span> / <span class="ltr">read-your-writes</span>: see your own accepted changes; no promise about other users' changes</td></tr>
+<tr><td><b>Time moving backward</b></td><td>A comment appears, then disappears when the next read reaches a lagging copy</td><td><span class="ltr">monotonic reads</span>: later reads don't move behind data already observed</td></tr>
+<tr><td><b>Answer before question</b></td><td>A reader sees a reply before the question it depends on</td><td><span class="ltr">consistent prefix reads</span>: don't expose a later dependent write without its preceding history</td></tr>
+</tbody></table></div>
+<div class="callout" data-en-example="example-ch6-9">
+<p class="example-title"><b>Example: Three different lag anomalies</b></p>
+<p><b>Setup:</b> A accepts a name change. B has reached log position 90 and C position 100.</p>
+<p><b>Walk through it:</b> Reading B after the write may miss it. Reading C and then B can move backward. Across shards, a reply can become visible before its question.</p>
+<p><b>What this tells you:</b> Read-your-writes, monotonic reads and consistent prefix address different observations. Identify the problem before choosing the guarantee.</p>
+</div></div>
+
+<h3 id="s3-2"><span class="fa">۳.۲ نمودار ۳ + روایت مدرس</span><span class="en">3.2 Diagram 3 + teacher narration</span></h3>
+
+<div class="fa"><p>
+    سر یه دوراهی وایسادی: کدوم ناهنجاری برای کاربرت واقعاً مهمه؟ فقط همون تضمین رو بخر. هر تضمین اضافه هزینهٔ اضافه دارد.
+  </p></div>
+<div class="en"><p>Name the user-visible problem before choosing a remedy. The next diagram connects three different anomalies to three different guarantees. They don't make the same promise.</p></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار ۳ · Workflow — replication lag و انتخابِ تضمینِ درست</span><span class="en">Diagram 3 · Workflow — replication lag and choosing the right guarantee</span></b>
+<a class="open" href="diagrams/lag-guarantees.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/lag-guarantees.html" title="Choosing a replication-lag guarantee" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار ۳</span><span class="en">Teacher narration of diagram 3</span></div>
+<div class="fa">
+
+
+<p>
+      نمودار چهار خط (lane) افقی دارد. خطِ بالا، خطِ <b>تصمیم</b> است و از چپ به راست جلو می‌رود؛ سه خطِ پایین،
+      خانهٔ سه «تضمین» هستند. شروع در چپ‌ترین گره است: <span class="ltr">«Async Follower Reads»</span>
+      (زیرنویس: <span class="ltr">«replication lag grows»</span>) و برچسبِ <span class="ltr">«eventual consistency»</span>.
+    </p>
+<p>
+      تصمیم اول رو ببین: <span class="ltr">«Own Update Disappears?»</span> (زیرنویس: <span class="ltr">«write, then read»</span>).
+      اگر جواب «آره» باشد، فلش عمودی <span class="ltr">«yes»</span> می‌بردت به lane دوم، گره
+      <span class="ltr">«Read-Your-Writes»</span> با زیرنویس <span class="ltr">«own data from leader»</span> و برچسب
+      <span class="ltr">«or track last write time»</span>. اگه «نه»، فلش افقی <span class="ltr">«no»</span> می‌ره سراغ تصمیم بعدی.
+    </p>
+<p>
+      تصمیم دوم: <span class="ltr">«Time Moves Backward?»</span> (زیرنویس: <span class="ltr">«two reads, two replicas»</span>).
+      اگه جوابت «آره»‌ست، یعنی <span class="ltr">«Monotonic Reads»</span> رو تو lane سوم لازم داری — با زیرنویس
+      <span class="ltr">«same replica per user»</span> و برچسب <span class="ltr">«hash of the user ID»</span>. بعد از دیدن دادهٔ تازه، خواندن بعدی نباید عقب‌تر برود.
+    </p>
+<p>
+      سومین تصمیم: <span class="ltr">«Reply Before Question?»</span> (زیرنویس: <span class="ltr">«causal order broken»</span>).
+      اگه «آره»‌ست، یعنی <span class="ltr">«Consistent Prefix»</span> تو lane چهارم: زیرنویس
+      <span class="ltr">«causally related writes»</span> و برچسب <span class="ltr">«same shard, or track deps»</span>.
+      و اگه هیچ‌کدوم برات مهم نبود، فلش آخر (<span class="ltr">«no»</span>) می‌رسه به گره آخر
+      <span class="ltr">«Live With the Lag»</span> — ارزون‌ترین راه، با همون eventual consistency.
+    </p>
+<p>
+      این تضمین‌ها خوب/بد مطلق نیستن؛ هرکدوم قیمت دارن. فقط همونی رو می‌خری که کاربرت لازم داره.
+      اگه هیچ‌کدوم جواب نداد، از پیچیدگی اپلیکیشن فرار کن — برو سراغ دیتابیسی با تضمین قوی‌تر (مثل linearizable + ACID).
+    </p>
+</div>
+<div class="en">
+<p>Start at <span class="ltr">“Async Follower Reads”</span>, labelled <span class="ltr">“replication lag grows”</span> and <span class="ltr">“eventual consistency”</span>. The top lane asks which anomaly matters; each lower lane supplies a guarantee.</p><p>At <span class="ltr">“Own Update Disappears?”</span>, with <span class="ltr">“write, then read”</span>, the <span class="ltr">“yes”</span> route reaches <span class="ltr">“Read-Your-Writes”</span>, labelled <span class="ltr">“own data from leader”</span> and <span class="ltr">“or track last write time”</span>. Use a replica known to include the user's change. Otherwise, <span class="ltr">“no”</span> continues to the next question.</p><p>At <span class="ltr">“Time Moves Backward?”</span>, with <span class="ltr">“two reads, two replicas”</span>, the remedy is <span class="ltr">“Monotonic Reads”</span>. The diagram uses <span class="ltr">“same replica per user”</span> and <span class="ltr">“hash of the user ID”</span> for sticky routing. If that replica fails, its replacement must still meet the progress already observed.</p><p>At <span class="ltr">“Reply Before Question?”</span>, with <span class="ltr">“causal order broken”</span>, choose <span class="ltr">“Consistent Prefix”</span>, with <span class="ltr">“causally related writes”</span> and <span class="ltr">“same shard, or track deps”</span>. Keep related writes together or track their dependencies. The final <span class="ltr">“no”</span> route reaches <span class="ltr">“Live With the Lag”</span>, accepting the lag for reads where that behavior is suitable.</p><p>Each guarantee has a cost and a scope. If the application needs stronger ordering, choose a database and read protocol offering that guarantee. ACID transactions and linearizable reads answer different questions; check what is actually promised.</p></div>
+</div>
+
+<div class="grid2">
+<div class="cardmini">
+<h4><span class="fa">راه‌های عملیِ read-your-writes</span><span class="en">Practical read-your-writes paths</span></h4>
+<div class="fa"><p>می‌خوای نوشته خودت رو ببینی — خواندن مرتبط رو بفرست روی leader یا replicaای که تغییر رو گرفته. ولی «کمی صبر کن» تضمین نیست.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-10">
+<p class="example-title"><b>مثال فنی: حداقل موقعیت لازم</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> کاربر یک نظر ثبت می‌کند و پاسخ، موقعیت نوشتن <code dir="ltr">LSN=105</code> را برمی‌گرداند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> خواندن بعدی یا روی replicaای می‌رود که به ۱۰۵ رسیده، یا صبر می‌کند برسد، یا به leader برمی‌گردد.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> انتخاب replica با سنجهٔ پیشرفت دقیق‌تر از «دو ثانیه صبر کن» جواب می‌دهد؛ نشانگر، خواندن را به نوشتن تأییدشده گره می‌زند.</p>
+</div></div>
+
+<div class="fa">
+<ul>
+        <li>هرچی کاربر ممکنه عوض کرده باشه رو از leader (یا follower هم‌زمان) می‌خونی — مثلاً پروفایل خود کاربر همیشه از leader.</li>
+        <li>یه مدت کوتاه (مثلاً یک دقیقه) بعد آخرین نوشتن، همه‌چی رو از leader می‌خونی؛ یا followerهایی که خیلی عقب‌ان رو کلاً از مسیر خواندن خط می‌زنی.</li>
+        <li>کلاینت زمان آخرین نوشتنش رو نگه می‌داره و سیستم قول می‌ده هر replica جواب‌دهنده حداقل تا همون لحظه تازه باشه (timestamp منطقی یا ساعت سیستم — که خودش قصه فصل ۹‌ئه).</li>
+      </ul>
+</div>
+<div class="en"><ul>
+<li>Read data the user just changed from the leader, or from a follower confirmed to have applied that write.</li>
+<li>A short leader-routing window, such as one minute, can reduce stale reads. Excluding badly lagging followers can also help. A fixed time window alone isn't a proof when lag is unbounded.</li>
+<li>Carry the last write's progress token and require the answering replica to be at least that far along. Wait or route elsewhere if necessary. A log position or logical timestamp avoids relying only on a wall clock; Chapter 9 covers clock assumptions.</li>
+</ul>
+<div class="callout" data-en-example="example-ch6-10">
+<p class="example-title"><b>Example: A minimum progress token</b></p>
+<p><b>Setup:</b> A user posts a comment and the response carries <code dir="ltr">LSN=105</code>.</p>
+<p><b>Walk through it:</b> The next read uses a replica that has reached 105, waits for it to catch up, or routes to the leader.</p>
+<p><b>What this tells you:</b> Checking progress is more precise than assuming a two-second pause is enough. The token ties the read to the accepted write.</p>
+</div></div>
+</div>
+<div class="cardmini">
+<h4><span class="fa">چند پیچیدگیِ دیگر</span><span class="en">A few more complications</span></h4>
+<div class="fa"><p>کاربر دستگاه عوض می‌کنه یا درخواستت shard و مسیر عوض می‌کنه — همین تضمین خواندن رو به‌هم می‌ریزه. اطلاعات لازم برای حفظ ترتیب باید دقیقاً تو همون محدوده لازم جابه‌جا بشه.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-11">
+<p class="example-title"><b>مثال فنی: دو دستگاه و دو مسیر</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> کاربر سفارشی را در اپ موبایل ثبت می‌کند و پاسخ موفق می‌گیرد؛ بعد وضعیت همان سفارش را در مرورگر لپ‌تاپ می‌خواند که هیچ نشانگری از پیشرفت نوشتن ندارد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> چسباندن session موبایل به leader فقط همان دستگاه را پوشش می‌دهد؛ مرورگر لپ‌تاپ اگر به replica عقب‌مانده برسد، سفارش را نمی‌بیند. برای پوشش کل حساب، نشانگر پیشرفت (LSN یا version) باید بین دستگاه‌ها منتقل شود یا خواندن اول به leader برود.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> تضمین یک session با تضمین همهٔ دستگاه‌های یک حساب فرق دارد؛ دامنهٔ قول را روشن کن و فراداده را همان‌قدر که قول داده‌ای جابه‌جا کن.</p>
+</div></div>
+
+<div class="fa">
+<ul>
+        <li><b>چند دستگاهی:</b> کاربر هم با دسکتاپ هم موبایل وصله — اونوقت metadata «آخرین نوشته» باید <b>مرکزی</b> باشه و رسوندن همه دستگاه‌ها به regionِ leader سخت‌تر می‌شه.</li>
+        <li><b>monotonic reads:</b> ساده‌ترین راه این است که هر کاربر را به یک replica مشخص بچسبانی (hash شناسه کاربر)؛ اگه اون replica افتاد، مسیر رو عوض کن.</li>
+        <li><b>consistent prefix:</b> در یک دیتابیس shardشده، هر shard مستقل است و ترتیب جهانی نداری؛ یا نوشته‌های علّی رو یه‌جا بنویس یا وابستگی علّی رو صریح نگه دار.</li>
+      </ul>
+</div>
+<div class="en"><ul>
+<li><b>Multiple devices:</b> a phone's progress token doesn't automatically reach a laptop. Share the relevant metadata if the guarantee covers the whole account rather than one session.</li>
+<li><b>Monotonic reads:</b> pinning a user to one replica can avoid switching to an older copy. If routing changes, check that the new replica hasn't fallen behind the user's observed progress.</li>
+<li><b>Consistent prefix:</b> independent shards don't automatically enforce dependencies across their logs. Co-locate related writes or track the causal dependency explicitly.</li>
+</ul>
+<div class="callout" data-en-example="example-ch6-11">
+<p class="example-title"><b>Example: Two devices, different context</b></p>
+<p><b>Setup:</b> A user places an order in the mobile app and receives success, then checks that order's status in a laptop browser that has no write-progress token.</p>
+<p><b>Walk through it:</b> Routing the phone session to the leader covers only that device; if the browser reaches a lagging follower, it may not see the order. Covering the whole account requires sharing the progress token (LSN or version) across devices or routing the first read to the leader.</p>
+<p><b>What this tells you:</b> A session guarantee and an account-wide guarantee are different contracts. State the scope of the promise and carry the metadata as far as the promise reaches.</p>
+</div></div>
+</div>
+</div>
+
+<div class="callout">
+<div class="tag"><span class="fa">راهِ ساده‌تر: تضمینِ قوی‌تر بخر</span><span class="en">The simpler path: buy a stronger guarantee</span></div>
+<div class="fa">
+<p>
+      اگر lag چنددقیقه‌ای برای برنامه‌ات مهم نیست، همان را قرارداد کن. اگه مهمه، دو راه داری: یا تو کد اپلیکیشن تضمین رو پیاده کن (پیچیده و پرخطا)
+      یا دیتابیسی بردار که خودش <b>linearizability</b> و تراکنش ACID بده (مسیر NewSQL). تکثیر ناهمزمان را «هم‌زمان» فرض نکن؛ این فرض درد آینده است.
+    </p>
+</div>
+<div class="en"><p>If stale results are acceptable for a particular read, state that contract. If they're harmful, implement the required routing and progress checks or use a database offering the needed guarantee.</p><p><b>Linearizability</b> concerns how operations appear in real-time order. ACID transactions provide a different set of guarantees. A NewSQL system may offer both through particular protocols and settings. Don't infer either from the presence of replicas alone.</p></div>
+</div>
+
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-replication" data-lab="replication" data-chapter="6">
+<h3><span class="en">Read your own profile update</span><span class="fa">ویرایش پروفایلت را بخوان</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-monotonic" data-lab="monotonic" data-chapter="6">
+<h3><span class="en">Two reads, time goes backwards</span><span class="fa">دو خواندن و بازگشت زمان به عقب</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+
+
+
+<section id="s4">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۴</span><span class="en">4</span></span> <span class="fa">تکثیر چندرهبر و تعارض نوشته‌ها</span><span class="en">Multi-leader replication and write conflicts</span></h2>
+
+<div class="fa">
+<p>در multi-leader چند leader می‌توانند هم‌زمان بنویسند. برای کار آفلاین یا چند region عالیه، ولی دو تغییر هم‌زمان قاطی می‌شن و conflict می‌ترکه.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-12">
+<p class="example-title"><b>مثال فنی: دو رهبر، یک کلید</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> مرکز A برای <code dir="ltr">P7</code> مقدار ۱۲۰ را محلی ثبت می‌کند و هم‌زمان مرکز B مقدار ۱۳۰ را.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> شبکه که وصل می‌شه، هر دو نسخه می‌رسن سر میز؛ حالا باید conflict رو پیدا و حل کنی.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> نوشتن محلی سریع می‌شود، ولی بهایش conflict resolution است. ترتیب رسیدن هیچ چیزی دربارهٔ مقدار درست نمی‌گوید.</p>
+</div>
+</div>
+<div class="en"><p>A single leader requires writes to reach that leader. <b>Multi-leader replication</b>, also called active/active, lets several nodes accept writes and exchange changes.</p><p>Asynchronous exchange allows local progress during a network outage, but it also allows conflicts. Coordinating writes synchronously across leaders changes that latency and availability trade-off. Start with the asynchronous case here.</p>
+<div class="callout" data-en-example="example-ch6-12">
+<p class="example-title"><b>Example: Two leaders change one key</b></p>
+<p><b>Setup:</b> Region A writes 120 to <code dir="ltr">P7</code>, while region B independently writes 130.</p>
+<p><b>Walk through it:</b> When communication resumes, both versions arrive. The system must detect and resolve the independent updates.</p>
+<p><b>What this tells you:</b> Local writes avoid waiting for the other region, but they add conflict-resolution work. Arrival order doesn't establish which value the application intended.</p>
+</div></div>
+
+<h3 id="s4-1"><span class="fa">۴.۱ کجا معنا دارد؟ توپولوژی‌ها</span><span class="en">4.1 Where does it make sense? Topologies</span></h3>
+
+<div class="fa"><ul>
+    <li><b>توزیعِ جغرافیایی:</b> تو هر region یه leader داری؛ محلی می‌نویسی، بین regionها ناهمزمان sync می‌کنی. کاربر تأخیر رو حس نمی‌کنه، هر region رو پای خودشه و قطعی لینک کمتر اذیت می‌کنه. ولی نکته‌ش اینه: consistency شل می‌شه — قید یکتایی username یا منفی نشدن موجودی می‌ترکه، چون هر leader جدا تأیید می‌کنه و جمعش قاطی می‌شه.</li>
+    <li><b>سرویس‌های offline-first و local-first:</b> هر گوشی یا هر tab مرورگر خودش یه leaderـه؛ بدون اینترنت هم می‌نویسه، بعداً sync می‌کنه. کتابخونه‌ای که این قاطی‌بازی رو جمع می‌کنه همون <b>sync engine</b>ـه (مثل PouchDB/CouchDB، Automerge، Yjs).</li>
+    <li><b>توپولوژیِ تکثیر:</b> یعنی نوشته از چه مسیری بین leaderها می‌چرخه: <span class="ltr">circular</span> (حلقه‌ای)، <span class="ltr">star</span> (ریشه‌ای) یا <span class="ltr">all-to-all</span> (کامل). تو حلقه‌ای و star یه node خراب کل جریان رو می‌خوابونه؛ تو all-to-all راه جایگزین داری ولی پیام‌ها از راه‌های مختلف با <b>ترتیبِ متفاوت</b> می‌رسن و قاطی می‌شه.</li>
+  </ul></div>
+<div class="en"><ul>
+<li><b>Multiple regions:</b> a local leader can acknowledge without a cross-region round trip and continue through a link outage. Independent writes can violate global rules such as unique usernames or non-negative balances unless the design adds coordination or assigns ownership.</li>
+<li><b>Offline-first / local-first:</b> a device or browser tab accepts edits and synchronizes later. A <b>sync engine</b> manages the exchange, as in PouchDB/CouchDB, Automerge or Yjs.</li>
+<li><b>Topology:</b> <span class="ltr">Circular</span>, <span class="ltr">star</span> and <span class="ltr">all-to-all</span> describe the routes between leaders. A ring or central relay can become a failure bottleneck. Alternate routes improve connectivity but can deliver changes in different orders or more than once.</li>
+</ul>
+<div class="callout" data-en-example="example-ch6-13">
+<p class="example-title"><b>Example: Replication routes and duplicate changes</b></p>
+<p><b>Setup:</b> Leaders A, B and C exchange updates.</p>
+<p><b>Walk through it:</b> In an all-to-all topology, one update can reach a node through two routes. An event identifier can prevent duplicate application. A ring instead depends on its forwarding path remaining connected.</p>
+<p><b>What this tells you:</b> Topology affects availability, order and duplicate handling. It describes more than the shape of the arrows.</p>
+</div></div>
+
+<div class="callout warn">
+<div class="tag"><span class="fa">خطرِ ترتیب در all-to-all</span><span class="en">Ordering danger in all-to-all</span></div>
+<div class="fa">
+<p>توپولوژی فقط نقشه راهه: مشخص می‌کنه تغییر از کجا به کجا بره. چندتا مسیر داشتن یعنی تغییرهای وابسته لزوماً به ترتیب درست نمی‌رسن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-13">
+<p class="example-title"><b>مثال فنی: توپولوژی و مسیرهای تکراری</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> رهبرهای A و B و C به هم تغییر می‌فرستند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> تو توپولوژی کامل یه تغییر ممکنه از دو راه برسه؛ شناسه رویداد جلوی اعمال دوباره‌ش رو می‌گیره. تو حلقه یه قطعی کل انتقال رو می‌خوابونه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> توپولوژی فقط شکل نیست؛ روی دسترس‌پذیری، ترتیب و تشخیص پیام تکراری اثر می‌گذارد.</p>
+</div>
+</div>
+<div class="en"><p>If leader 1 inserts a row and leader 3 updates it, Leader 2 can receive the update before the insert if they travel different routes. Receiving the effect before its cause isn't resolved by picking the larger wall-clock timestamp.</p><p><b>Causal metadata</b>, such as a <b>version vector</b>, helps identify dependencies. Applying changes in the required order still needs protocol support; the metadata tells the system what it must respect.</p></div>
+</div>
+
+<h3 id="s4-2"><span class="fa">۴.۲ حلِ تعارض + نمودار ۴</span><span class="en">4.2 Conflict resolution + diagram 4</span></h3>
+
+<div class="fa">
+<p>دو نفر هم‌زمان یه چیز رو عوض کردن؛ حالا باید تصمیم بگیری. یا یکیش رو نگه می‌داری، یا هر دو رو، یا با یه قاعده قاطیشون می‌کنی. حذف بی‌سروصدا همیشه جواب نیست.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-14">
+<p class="example-title"><b>مثال فنی: ادغام سبد خرید</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> سبد خالی است؛ دستگاه A «کتاب» و دستگاه B هم‌زمان «قلم» اضافه می‌کند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> اگه فقط یه نسخه رو نگه داری یه قلم می‌پره؛ union مجموعه هر دو رو نگه می‌داره، ولی حذف هم‌زمان یه semantics تمیز می‌خواد.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> راه‌حل به نوع داده و معنای عملیات وابسته است؛ یک LWW برای همه‌جا جواب نمی‌دهد.</p>
+</div>
+</div>
+<div class="en"><p>Two leaders can independently change one wiki title from A to B and from A to C. Neither update saw the other. That's a <b>concurrent-write conflict</b>, whether the leaders are in separate regions or on offline devices. Decide what the application should retain before choosing how to merge it.</p>
+<div class="callout" data-en-example="example-ch6-14">
+<p class="example-title"><b>Example: Merging a shopping cart</b></p>
+<p><b>Setup:</b> A cart is empty. Device A adds a book while device B independently adds a pen.</p>
+<p><b>Walk through it:</b> Selecting only one cart loses an addition. Set union retains both, but concurrent removal still needs defined semantics.</p>
+<p><b>What this tells you:</b> Choose merge rules around the datatype and its operations. One last-writer-wins rule doesn't preserve every intended edit.</p>
+</div></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار ۴ · Dataflow — تشخیص و حلِ تعارضِ نوشته‌های هم‌زمان</span><span class="en">Diagram 4 · Dataflow — detecting and resolving concurrent writes</span></b>
+<a class="open" href="diagrams/conflict-resolution.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/conflict-resolution.html" title="Detecting and resolving conflicting writes" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار ۴</span><span class="en">Teacher narration of diagram 4</span></div>
+<div class="fa">
+
+
+<p>
+      نمودار دو خط موازی در چهار مرحله دارد. مرحله اول، <span class="ltr">«Concurrent Writes»</span>:
+      بالا گره <span class="ltr">«Leader 1: A to B»</span> (زیرنویس: <span class="ltr">«did not see the other»</span>)،
+      پایین <span class="ltr">«Leader 2: A to C»</span> (زیرنویس: <span class="ltr">«written while offline»</span>).
+      برچسب بالا داد می‌زنه: «یک رکورد، دو leader». نکته‌ش اینه نوشته‌ها concurrentن چون هیچ‌کدوم از اون یکی خبر نداشته.
+    </p>
+<p>
+      مرحله دوم، <span class="ltr">«Causality»</span>: فلش پررنگ <span class="ltr">«write tagged with causal metadata»</span>
+      از Leader 1 به گره <span class="ltr">«happens-before»</span> می‌ره (زیرنویس: <span class="ltr">«does one build on it?»</span>،
+      برچسب <span class="ltr">«concurrent if neither»</span>). تو خط پایین، فلش پررنگ
+      <span class="ltr">«arrival order differs per replica»</span> از Leader 2 به گره
+      <span class="ltr">«Version Vector»</span> می‌ره (زیرنویس: <span class="ltr">«counter per replica»</span>، برچسب
+      <span class="ltr">«dotted in Riak 2.0»</span>). و فلش عمودی وسط با برچسب
+      <span class="ltr">«compare version vectors»</span> این دو گره رو به هم می‌زنه: فراداده علّی رو مقایسه می‌کنن
+      تا بفهمن هر مقدار <b>بازنویسی</b>ـه یا <b>تعارض</b>.
+    </p>
+<p>
+      مرحله سوم، <span class="ltr">«Resolution»</span> — دو راه اصلی داری: از بالا فلش <span class="ltr">«conflict: discard one»</span>
+      به گره <span class="ltr">«Last Write Wins»</span> (زیرنویس: <span class="ltr">«greatest timestamp»</span>، برچسب هشدار
+      <span class="ltr">«one write is lost»</span>) می‌ره؛ از پایین فلش پررنگ <span class="ltr">«conflict: keep both»</span>
+      به گره <span class="ltr">«Siblings»</span> (زیرنویس: <span class="ltr">«all values kept»</span>، برچسب
+      <span class="ltr">«CouchDB-style»</span>).
+    </p>
+<p>
+      مرحله چهارم، <span class="ltr">«Convergence»</span>: فلش <span class="ltr">«one winner, one lost write»</span>
+      از LWW به گره <span class="ltr">«Converged State»</span> (زیرنویس: <span class="ltr">«same state everywhere»</span>)
+      می‌رسه؛ ولی مسیر پایین کامل‌تره: فلش پررنگ <span class="ltr">«merge the values»</span> به گره
+      <span class="ltr">«CRDT / OT Merge»</span> (زیرنویس: <span class="ltr">«keeps every edit»</span>) و بعد فلش عمودی
+      <span class="ltr">«converge without loss»</span> از اون بالا میاد و به همون Converged State می‌چسبه.
+    </p>
+<p>
+      درس شکل اینه: همگرایی یا «با نگه داشتن اطلاعات»ـه (بدون از دست دادن ویرایش‌ها) یا «با دور ریختن» (LWW).
+      LWW ساده‌ست ولی در واقع یکی از نوشته‌های هم‌زمان رو <b>تصادفی</b> برنده می‌کنه؛ اگه گم شدن داده برات قابل‌قبول نیست،
+      siblingها رو نگه دار و با الگوریتم ادغام (CRDT یا OT) قاطیشون کن.
+    </p>
+</div>
+<div class="en">
+<p>In <span class="ltr">“Concurrent Writes”</span>, <span class="ltr">“Leader 1: A to B”</span> has <span class="ltr">“did not see the other”</span>, while <span class="ltr">“Leader 2: A to C”</span> has <span class="ltr">“written while offline”</span>. Neither edit was based on the other, so arrival time alone doesn't establish an intended overwrite.</p><p>In <span class="ltr">“Causality”</span>, follow <span class="ltr">“write tagged with causal metadata”</span> to <span class="ltr">“happens-before”</span>, with <span class="ltr">“does one build on it?”</span> and <span class="ltr">“concurrent if neither”</span>. Below, <span class="ltr">“arrival order differs per replica”</span> reaches <span class="ltr">“Version Vector”</span>, with <span class="ltr">“counter per replica”</span> and <span class="ltr">“dotted in Riak 2.0”</span>. The <span class="ltr">“compare version vectors”</span> connection compares causal histories to distinguish an overwrite from independent versions.</p><p>At <span class="ltr">“Resolution”</span>, <span class="ltr">“conflict: discard one”</span> reaches <span class="ltr">“Last Write Wins”</span>, labelled <span class="ltr">“greatest timestamp”</span> and <span class="ltr">“one write is lost”</span>. The other route, <span class="ltr">“conflict: keep both”</span>, reaches <span class="ltr">“Siblings”</span>, with <span class="ltr">“all values kept”</span> and <span class="ltr">“CouchDB-style”</span>. One path selects a winner; the other retains alternatives for merging.</p><p>At <span class="ltr">“Convergence”</span>, <span class="ltr">“one winner, one lost write”</span> reaches <span class="ltr">“Converged State”</span>, labelled <span class="ltr">“same state everywhere”</span>. Below, <span class="ltr">“merge the values”</span> reaches <span class="ltr">“CRDT / OT Merge”</span>, with <span class="ltr">“keeps every edit”</span>, then <span class="ltr">“converge without loss”</span> joins the common result. Those merge labels describe the intended behavior of a suitable algorithm. The application still needs defined insert, delete and constraint semantics.</p><p>Convergence alone doesn't mean every user's intent survived. LWW deterministically chooses by its ordering rule and discards alternatives. Siblings retain information; CRDT or OT algorithms can merge supported kinds of edits.</p></div>
+</div>
+
+<div class="fa"><table>
+    <thead><tr><th>راهبرد</th><th>ایده</th><th>قیمت</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Conflict avoidance</b></td>
+        <td>همهٔ نوشتن‌های یه رکورد از یه leader بگذره (مثلاً هر کاربر «منطقهٔ خانگی» داشته باشه) یا شمارندهٔ IDهای زوج/فرد بین leaderها تقسیم شود</td>
+        <td>با عوض شدن leader مجاز (خرابی region، جابه‌جایی کاربر) می‌شکنه؛ برای sync engine آفلاین نمی‌شه</td>
+      </tr>
+      <tr>
+        <td><b>Last Write Wins</b></td>
+        <td>بزرگ‌ترین timestamp می‌بره؛ مقدارهای هم‌زمان عملاً شانسی حذف می‌شن</td>
+        <td>گم شدن بی‌صدای نوشته‌ها؛ وابستگی خطرناک به ساعت واقعی (ساعت جلوتر = برد ناحق). راه‌حل ساعت: logical clock</td>
+      </tr>
+      <tr>
+        <td><b>Manual (siblings)</b></td>
+        <td>همهٔ مقدارهای هم‌زمان (siblings) نگه داشته و موقع خوندن برگردونده بشن؛ ادغام دستی یا با کد اپلیکیشن</td>
+        <td>API دیتابیس عوض می‌شه (مقدار، مجموعه می‌شه)؛ ادغام دستی برای کاربر خسته‌کننده‌ست؛ ادغام خودکار نسنجیده می‌تواند خودش تعارضِ تازه بسازد</td>
+      </tr>
+      <tr>
+        <td><b>Automatic (CRDT / OT)</b></td>
+        <td>الگوریتم ادغامی که نوشته‌های هم‌زمان رو به وضعیت سازگار می‌رسونه و همهٔ replicaها رو همگرا می‌کنه</td>
+        <td>پیاده‌سازی سخت‌تر؛ بعضی قیدها (مثل «حداکثر ۵ آیتم») ذاتاً با هم‌زمانی نمی‌سازن</td>
+      </tr>
+    </tbody>
+  </table></div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Conflict resolution strategies"><table><thead><tr><th>Strategy</th><th>Idea</th><th>Price</th></tr></thead><tbody>
+<tr><td><b>Conflict avoidance</b></td><td>Assign a record to one writing leader, or separate ID allocation, such as odd/even counters</td><td>Ownership changes need coordination; offline work can bypass that coordination</td></tr>
+<tr><td><b>Last Write Wins</b></td><td>Select the greatest timestamp with a deterministic tie-break; discard other versions</td><td>Can lose valid updates; wall-clock skew can select an older real-world write</td></tr>
+<tr><td><b>Manual (siblings)</b></td><td>Retain concurrent values for user or application merging</td><td>The API returns alternatives; merges need domain rules and can conflict too</td></tr>
+<tr><td><b>Automatic (CRDT / OT)</b></td><td>Use an algorithm with defined merge or transformation rules</td><td>Added design complexity; constraints such as “at most 5 items” may require extra coordination or allocation rules</td></tr>
+</tbody></table></div></div>
+
+<div class="callout warn">
+<div class="tag"><span class="fa">مثالِ معروف: سبد خریدِ آمازون</span><span class="en">Famous example: Amazon's shopping cart</span></div>
+<div class="fa">
+<p>
+      اگر سبدهای هم‌زمان را با «اجتماع مجموعه‌ها» ادغام می‌کردند و کاربر در یک دستگاه کتاب را حذف کرده بود ولی نسخهٔ دیگر هنوز آن را داشت،
+      کتاب حذف‌شده <b>دوباره سر از سبد درمی‌آورد</b>. نکته‌ش اینه: ادغام درست باید <b>حذف‌ها رو هم ردیابی کنه</b>، نه فقط اضافه شدن‌ها رو.
+    </p>
+</div>
+<div class="en"><p>Set union can combine two shopping carts, but consider a deletion. One device removes a book while another still holds it. Union adds the book back.</p><p>The merge needs a way to represent <b>deletions</b> and decide how they interact with concurrent additions. Keeping every item currently visible on either device isn't enough to preserve the intended operations.</p></div>
+</div>
+
+<div class="fa"><ul>
+    <li><b>CRDT (conflict-free replicated datatype):</b> به هر کاراکتر/آیتم یه شناسه ثابت می‌ده و جای درج/حذف رو با شناسه مشخص می‌کنه؛ دو درج هم‌زمان تو یه جا با ترتیب قطعی شناسه‌ها مرتب می‌شن و همه replicaها بدون «تبدیل» به هم می‌رسن.</li>
+    <li><b>OT (operational transformation):</b> ایندکس عملیات‌ها رو با توجه به عملیات هم‌زمان اعمال‌شده <b>تبدیل</b> می‌کنه؛ مثال کلاسیکش: «ice» که یکی «n» رو تو ایندکس ۰ و اون یکی «!» رو تو ایندکس ۳ می‌ذاره؛ بدون تبدیل «nic!e» غلط درمیاد و با تبدیل ایندکس «nice!» درست به دست میاد.</li>
+    <li>هر دو برای متن، لیست، شمارنده و map قواعدِ ادغامِ مخصوص دارند؛ ترکیبِ مزایای هر دو هم ممکن است. OT در ویرایشگرهای بلادرنگ (مثل Google Docs) و CRDT در پایگاه‌های داده توزیع‌شده و sync engineهای متن‌باز (Automerge، Yjs) رایج‌ترند.</li>
+    <li><b>نوعِ تعارض می‌تواند ظریف باشد:</b> در سیستم رزرو اتاق جلسه، تعارض فقط بر سر یک «فیلد» نیست؛ دو رزرو هم‌زمان برای یه اتاق تو یه بازه، حتی اگه هر دو قبل ثبت «اتاق خالی» دیده باشن، قید یکتایی رو می‌شکنن.</li>
+  </ul></div>
+<div class="en"><ul>
+<li>A <b>CRDT</b>, or conflict-free replicated datatype, defines operations or merge rules that converge under stated assumptions. A text CRDT can give characters stable IDs and order concurrent insertions deterministically, rather than addressing only their changing numeric positions.</li>
+<li><b>OT</b>, or operational transformation, adjusts operations against concurrent ones. Starting with “ice”, inserting “n” at index 0 shifts the original final position for “!” from 3 to 4. Without that adjustment you can get “nic!e”; with it, “nice!”.</li>
+<li>Text, list, counter and map designs need suitable rules. The chapter contrasts realtime editors such as Google Docs with CRDT sync engines such as Automerge and Yjs. A datatype's guarantees depend on its actual algorithm.</li>
+<li>Some conflicts are <b>business constraints</b>. Two independent room bookings can both see a free slot, then reserve it. Merging individual fields doesn't itself enforce one booking per room and time.</li>
+</ul></div>
+
+<h3 id="s4-3"><span class="fa">۴.۳ تشخیصِ هم‌زمانی: happens-before و version vector</span><span class="en">4.3 Detecting concurrency: happens-before and version vectors</span></h3>
+
+<div class="fa">
+<p>یه تغییر رو بر اساس نسخه‌ای که دیدی ساختی؛ این با یه تغییر مستقل فرق داره. version vector کمک می‌کنه بفهمی وابسته‌ست یا concurrent؛ concurrent بودن هیچ ربطی به ساعت دیواری نداره.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-15">
+<p class="example-title"><b>مثال فنی: تشخیصِ concurrent با نسخه</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> دو نسخه بردارهای <code dir="ltr">{A:2,B:1}</code> و <code dir="ltr">{A:1,B:2}</code> دارند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> هیچ‌کدوم تو همه مؤلفه‌ها اون یکی رو پوشش نمی‌ده؛ پس دو تغییر concurrentـن. نسخه <code dir="ltr">{A:2,B:2}</code> می‌تونه بعد از ادغام هر دو ساخته بشه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> این مقایسه وابستگی علّی رو می‌گه، نه اینکه ساعت دیواری کدوم ماشین جلوتره.</p>
+</div>
+</div>
+<div class="en"><p><b>Happens-before</b> asks whether one write depends on another. If B was made after observing A, B can be an intentional update to A. If neither observed the other, the writes are <b>concurrent</b>.</p><p>Concurrent doesn't mean simultaneous on a physical clock. It means no causal order is established between them. Wall-clock timestamps alone don't reliably describe that dependency; Chapter 9 explains why.</p>
+<div class="callout" data-en-example="example-ch6-15">
+<p class="example-title"><b>Example: Detecting concurrency with vectors</b></p>
+<p><b>Setup:</b> Two versions carry <code dir="ltr">{A:2,B:1}</code> and <code dir="ltr">{A:1,B:2}</code>.</p>
+<p><b>Walk through it:</b> Neither covers the other's counters component by component, so the versions are concurrent. A merge can produce a history represented by <code dir="ltr">{A:2,B:2}</code>.</p>
+<p><b>What this tells you:</b> The comparison describes causal history. It doesn't ask which machine's wall clock is ahead.</p>
+</div></div>
+
+<div class="fa"><p>
+    راه‌حل عملی <b>version vector</b>ـه: به‌جای یه شماره نسخه، به‌ازای هر کلید و هر replica یه شمارنده داری.
+    هر replica موقع نوشتن شمارنده خودش رو جلو می‌بره و شمارنده‌هایی که تا اون لحظه دیده نگه می‌داره؛ خواندن، همون بردار رو
+    با مقدار برمی‌گردونه و نوشتن بعدی باید پسش بفرسته. حالا سرور تصمیم می‌گیره: اگه بردار نوشتن جدید «زیر»
+    بردار موجود باشه یعنی overwrite مجازه؛ اگه نه، دو مقدار concurrentـن و باید <b>sibling</b> نگه داشته بشن
+    تا با قواعد بخش قبل قاطی بشن.
+  </p></div>
+<div class="en"><p>A <b>version vector</b> records counters for the replicas participating in a key's history. A read returns the value and its causal context. A later write returns that context so the system knows which versions it has observed.</p><p>Compare vectors component by component. If a new version covers an old one's counters and advances the history, it can supersede that old version. If neither vector covers the other, the versions are concurrent and may need to remain as <b>siblings</b>. A version dominated by an existing one is older, rather than a new overwrite. The direction of the comparison matters.</p></div>
+
+<div class="callout">
+<div class="tag"><span class="fa">نکته‌های ظریف</span><span class="en">Subtle points</span></div>
+<div class="fa">
+<ul>
+      <li><b>اندازه‌ی بردار:</b> بردار به‌ازای هر replica یه ورودی می‌خواد؛ تو خوشه‌هایی که replica میاد و میره،
+        Riak از <b>dotted version vector</b> استفاده می‌کنه (بهش <span class="ltr">causal context</span> می‌گه).</li>
+      <li><b>بازگرداندنِ بردار:</b> اگه کلاینت موقع نوشتن بعدی بردار خونده‌شده رو پس نفرسته، سرور نمی‌فهمه نوشتن «بر پایه» چی بوده و همه‌چی رو conflict حساب می‌کنه.</li>
+      <li><b>تفاوت با vector clock:</b> هر دو ساختار برداری دارن، ولی version vector برای مقایسه «وضعیت replicaها به‌ازای هر کلید» ساخته شده و vector clock برای رویدادها؛ تو عمل اغلب جاشون قاطی می‌شه.</li>
+    </ul>
+</div>
+<div class="en"><ul>
+<li><b>Metadata size:</b> replica counters take space, and changing membership complicates their management. Riak's <b>dotted version vectors</b> represent <span class="ltr">causal context</span> with additional event information.</li>
+<li><b>Returning context:</b> without the context from its prior read, a write doesn't demonstrate which stored versions it observed. The server may need to treat it as an independent update.</li>
+<li><b>Vector clocks:</b> the related event-ordering structure and per-key version vectors are often discussed using overlapping terminology. State what the counters represent and how the comparison identifies dominance or concurrency.</li>
+</ul></div>
+</div>
+
+</section>
+
+<section id="s5">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۵</span><span class="en">5</span></span> <span class="fa">تکثیر بدون‌رهبر</span><span class="en">Leaderless replication</span></h2>
+
+<div class="fa">
+<p>رهبری در کار نیست؛ coordinator برای خواندن و نوشتن با چند replica حرف می‌زند. تعداد ackها و مدل repair معلوم می‌کنه با replica غایب یا کهنه چی کار کنی.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-16">
+<p class="example-title"><b>مثال فنی: نوشتن بدون رهبر واحد</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> کلید K روی A و B و C قرار دارد و کلاینت از دو replica ack می‌خواهد.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> اگه C قطع باشه، A و B همون‌طور می‌نویسن و برمی‌گردن؛ خواندن بعدی باید versionها رو طبق پروتکل مقایسه کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> گرفتن دو پاسخ یعنی quorum پر شده است، نه اینکه تعارض حل شده یا تازه‌ترین version در دست توست.</p>
+</div>
+</div>
+<div class="fa"><p>در <b>تکثیرِ بدون‌رهبر</b>، کلاینت یا یک <b>coordinator</b> نوشتن را به چند replica می‌فرستد، بدون اینکه یک رهبر ترتیبِ مشترک تحمیل کند. این فصل خانوادهٔ Dynamo را دنبال می‌کند (مقالهٔ ۲۰۰۷ آمازون) با مثال‌هایی مثل Riak، Cassandra و ScyllaDB.</p><p>طرحِ اصلی Dynamo و سرویسِ بعدیِ DynamoDB یکی نیستن. DynamoDB از طریق یک coordinator می‌نویسد، ولی این نقش به‌تنهایی رهبر نیست؛ رهبرِ هر partition جداست.</p></div><div class="en"><p>In <b>leaderless replication</b>, clients or a <b>coordinator</b> send writes to several replicas without one leader imposing a common log order. The chapter follows the Dynamo family, named after Amazon's 2007 paper, with examples such as Riak, Cassandra and ScyllaDB.</p><p>The original Dynamo design and the later DynamoDB service aren't the same system. DynamoDB writes through a coordinator, and that role alone doesn't make it a leader; each partition still has its own leader.</p>
+<div class="callout" data-en-example="example-ch6-16">
+<p class="example-title"><b>Example: A write without one leader</b></p>
+<p><b>Setup:</b> Key K is replicated on A, B and C. The client requires two write acknowledgments.</p>
+<p><b>Walk through it:</b> With C unavailable, A and B can satisfy that policy. A later read compares returned versions according to the protocol.</p>
+<p><b>What this tells you:</b> Two acknowledgments meet the response count. They don't by themselves resolve conflicts or establish the newest version for every reader.</p>
+</div></div>
+
+<h3 id="s5-1"><span class="fa">۵.۱ quorum و بازیابیِ نوشته‌های ازدست‌رفته + نمودار ۵</span><span class="en">5.1 Quorums and recovering lost writes + diagram 5</span></h3>
+
+<div class="fa">
+<p>در quorum، برای هر عملیات به تعداد مشخصی ack نیاز داری. هم‌پوشانی set خواندن و نوشتن خوبه، ولی version درست رو تشخیص بده و write نصفه‌کاره رو جمع کن.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-17">
+<p class="example-title"><b>مثال فنی: هم‌پوشانی مجموعه‌ها</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> <code dir="ltr">n=3,w=2,r=2</code> داری و نوشتن روی <code dir="ltr">{A,B}</code> نشسته است.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> هر خواندن دوتایی از همین سه replica حتماً به A یا B می‌خورد.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> <code dir="ltr">w+r&gt;n</code> فقط overlap می‌دهد؛ linearizability به versioning و پروتکل درست read/write هم نیاز دارد.</p>
+</div>
+</div>
+<div class="en"><p>With three replicas, a write can be sent to all while the policy waits for two acknowledgments. If the third is unavailable, the write can still succeed under that policy.</p><p>When the missing replica returns, its copy is behind. Read several replicas and compare their <b>versions or timestamps</b> according to the protocol. Two replies don't by themselves decide which version is causally newer or resolve a concurrent update.</p>
+<div class="callout" data-en-example="example-ch6-18">
+<p class="example-title"><b>Example: One response can be stale</b></p>
+<p><b>Setup:</b> A and B hold <code dir="ltr">v2</code>; C still holds <code dir="ltr">v1</code>.</p>
+<p><b>Walk through it:</b> Reading only C returns the old value. Reading A and C exposes both versions, which the protocol must reconcile.</p>
+<p><b>What this tells you:</b> More read responses add work and can expose newer data. Quorum arithmetic doesn't fix clock skew or resolve independent concurrent writes.</p>
+</div></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار ۵ · Architecture — quorum، read repair و hinted handoff</span><span class="en">Diagram 5 · Architecture — quorum, read repair and hinted handoff</span></b>
+<a class="open" href="diagrams/leaderless-quorum.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/leaderless-quorum.html" title="Leaderless replication quorums and catch-up" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار ۵</span><span class="en">Teacher narration of diagram 5</span></div>
+<div class="fa">
+
+
+<p>
+      سمتِ چپ، گرهِ <span class="ltr">«Client»</span> نشسته (زیرنویس: <span class="ltr">«reads and writes in parallel»</span>)؛
+      سمتِ راست، داخلِ یک قابِ بزرگ با عنوانِ <span class="ltr">«n = 3 replicas · w = 2 · r = 2 · w + r > n»</span>،
+      سه replica عمودی: <span class="ltr">«Replica 1»</span> و <span class="ltr">«Replica 2»</span> (هر دو زیرنویسِ
+      <span class="ltr">«up to date»</span> و برچسبِ <span class="ltr">«version 7»</span>) و پایین‌تر
+      <span class="ltr">«Replica 3»</span> با زیرنویسِ <span class="ltr">«was unavailable»</span> و برچسبِ
+      <span class="ltr">«missed the write»</span>.
+    </p>
+<p>
+      سه فلش از Client بیرون می‌آید: پررنگِ <span class="ltr">«write to all replicas»</span> به Replica 1،
+      معمولیِ <span class="ltr">«read from r replicas»</span> به Replica 2، و چین‌چینِ
+      <span class="ltr">«read repair: newest value pushed back»</span> به Replica 3 — یعنی خودِ کلاینت هنگامِ خواندن می‌بیند
+      Replica 3 کهنه است و مقدارِ تازه را به عقب برمی‌گرداند.
+    </p>
+<p>
+      دو فلشِ چین‌چینِ دیگر، مکانیزم‌های پس‌زمینه را نشان می‌دهند: <span class="ltr">«hinted handoff: replay missed writes»</span>
+      از Replica 1 به Replica 3 (نوشته‌های دورانِ غیاب، به‌جایش نگه داشته شده و حالا تحویل می‌شوند) و
+      <span class="ltr">«anti-entropy: background diff and copy»</span> از Replica 2 به Replica 3
+      (فرایند پس‌زمینه‌ای که تفاوت داده‌ها رو پیدا و کپی می‌کنه، بی‌هیچ ترتیبی).
+    </p>
+<p>
+      درسِ شکل: در نبودِ leader، «همه‌چیز درست شود» کارِ یک نفر نیست؛ ترکیبی از <b>quorum در لحظه</b> (w و r) و
+      <b>مکانیزم‌های ترمیمِ تنبل</b> (read repair، hinted handoff، anti-entropy) سیستم رو بالاخره همگرا می‌کنه.
+    </p>
+</div>
+<div class="en">
+<p>On the left, <span class="ltr">“Client”</span> has <span class="ltr">“reads and writes in parallel”</span>. The frame on the right states <span class="ltr">“n = 3 replicas · w = 2 · r = 2 · w + r &gt; n”</span>. Inside, <span class="ltr">“Replica 1”</span> and <span class="ltr">“Replica 2”</span> are labelled <span class="ltr">“up to date”</span> and <span class="ltr">“version 7”</span>. <span class="ltr">“Replica 3”</span> has <span class="ltr">“was unavailable”</span> and <span class="ltr">“missed the write”</span>.</p><p>Follow <span class="ltr">“write to all replicas”</span>, then <span class="ltr">“read from r replicas”</span>. The <span class="ltr">“read repair: newest value pushed back”</span> route repairs a copy found to be stale during a read. Repair uses the protocol's version-resolution rule rather than simply choosing whichever response arrived last.</p><p>The other dashed arrows are <span class="ltr">“hinted handoff: replay missed writes”</span> and <span class="ltr">“anti-entropy: background diff and copy”</span>. One delivers changes retained for a temporarily unavailable node; the other finds differences in the background.</p><p>Read/write quorum overlap and later repair do different jobs. The overlap makes a completed write reachable under the stated fixed-set assumptions. Repair brings lagging copies back into agreement. Neither substitutes for conflict handling or a full linearizable read/write protocol.</p></div>
+</div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نمودار مفهومی · خط زمانی — مهاجرت ذخیره‌سازی پیام زیر بار رشد (مورد صنعتی Discord)</span><span class="en">Concept sketch · Timeline — storage migration under growth (Discord industry case)</span></b>
+<a class="open" href="diagrams/discord-migration-timeline.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/discord-migration-timeline.html" title="Message-store migration timeline" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نمودار مفهومی</span><span class="en">Teacher narration of the concept sketch</span></div>
+<div class="fa">
+
+
+<p>خط وسط رو گرفتی و داری چپ‌به‌راست جلو می‌ری. نقطهٔ ۱ (<span class="ltr">2017 baseline</span>) همون شروع آرومه: ۱۲ گره که میلیاردها پیام رو با کلید <span class="ltr">channel + time bucket</span> نگه می‌دارن، سه کپی با خواندن/نوشتن <span class="ltr">quorum</span>. نگهداریش هم کم‌دردسره — فعلاً همه‌چی سر جاشه.</p>
+<p>حالا نوبت فشار خوردنه: نقطهٔ ۲ (<span class="ltr">strain</span>، اوایل ۲۰۲۲) می‌ترکه تا ۱۷۷ گره و تریلیون‌ها پیام. قضیه اینه که پارتیشن‌های داغ دومینووار می‌افتن (<span class="ltr">hot partition cascade</span>)، <span class="ltr">compaction</span> عقب می‌مونه، <span class="ltr">GC</span> مکث می‌ده و هر خواندن مجبوره <span class="ltr">memtable</span> و کلی <span class="ltr">SST</span> رو بگرده. همین‌جاست که پیجر شروع می‌کنه به غر زدن.</p>
+<p>نقطهٔ ۳ (<span class="ltr">decide + shield</span>) نقشهٔ فراره: ذخیره‌ساز تازه با سرویس‌های دادهٔ <span class="ltr">Rust</span>. ایده‌ش ساده‌ست — <span class="ltr">coalescing</span> یعنی برای هر سطر داغ فقط یه بار بری سراغ دیتابیس، بعد هم مسیریابی با شناسهٔ کانال و بدون منطق کسب‌وکاری. نقطهٔ ۴ (<span class="ltr">migration run</span>) هم مسابقهٔ جابه‌جاییه: برآورد <span class="ltr">Spark</span> حدود سه ماه بود، ولی جابه‌جاکنندهٔ <span class="ltr">Rust</span> با نرخ گزارش‌شدهٔ تا ۳٫۲ میلیون پیام در ثانیه حدود ۹ روزه تمومش کرد؛ دنبالهٔ بازه‌های <span class="ltr">tombstone</span> هم آخرش جمع شد. نقطهٔ ۵ (<span class="ltr">verify + cutover</span>) کمربند ایمنیه: خواندن سایه‌ای از هر دو ذخیره‌ساز و مقایسهٔ نتیجه‌ها، بعد برش ترافیک در مهٔ ۲۰۲۲ که طبق گزارش سرپا موند. در پایان، نقطهٔ ۶ (<span class="ltr">steady state</span>): فقط ۷۲ گره که پیک اواخر ۲۰۲۲ رو قورت داد؛ <span class="ltr">p99</span> واکشی از ۴۰ تا ۱۲۵ میلی‌ثانیه اومد روی ۱۵ میلی‌ثانیه.</p>
+<p class="small">منبع: <a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">How Discord Stores Trillions of Messages</a> (منتشرشده در ۶ مارس ۲۰۲۳؛ سال صفحه تأیید شد). همهٔ عددها — شمار گره‌ها، نرخ‌ها و تأخیرها — طبق گزارش منبع‌اند.</p>
+</div>
+<div class="en">
+<p>At <span class="ltr">2017 baseline</span>, Discord reports 12 nodes storing billions of messages, keyed by <span class="ltr">channel + time bucket</span>, with three copies and <span class="ltr">quorum</span> reads and writes.</p><p>The <span class="ltr">strain</span> stage reaches early 2022: 177 nodes and trillions of messages. A <span class="ltr">hot-partition</span> can overload the serving path; <span class="ltr">compaction</span> falls behind and <span class="ltr">GC</span> pauses add delay. Reads combine work across <span class="ltr">memtables</span> and <span class="ltr">SSTs</span>. The workload's concentration matters alongside the total size.</p><p>At <span class="ltr">decide + shield</span>, the new store sits behind <span class="ltr">Rust</span> data services. <span class="ltr">coalescing</span> combines concurrent requests for the same hot row into one database read. Routing uses channel IDs, with business logic kept outside that data-service layer.</p><p>During <span class="ltr">migration run</span>, the initial <span class="ltr">Spark</span> estimate was about three months. The reported <span class="ltr">Rust</span> mover finished in about nine days, reaching up to 3.2M messages/sec. Remaining <span class="ltr">tombstone</span> ranges were compacted afterward. At <span class="ltr">verify + cutover</span>, shadow reads compared stores before the May 2022 cutover.</p><p>At <span class="ltr">steady state</span>, the report describes 72 nodes handling the late-2022 surge and fetch p99 falling from 40–125 ms to 15 ms. RF=3 and quorum belong to that reported setup. The page was published in 2023; these are the authors' counts and results, not measurements made here.</p><p class="small">Source: <a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">How Discord Stores Trillions of Messages</a> (published 2023-03-06). All counts, rates and latencies are reported by the authors.</p></div>
+</div>
+
+<div class="grid2">
+<div class="cardmini">
+<h4><span class="fa">ریاضیِ quorum</span><span class="en">Quorum math</span></h4>
+<div class="fa"><p>read set و write set از اعضای ثابت میان و جمع‌شون از n بیشتره؛ پس حتماً یه عضو مشترک دارن. این فقط یه تکه از تضمینه.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-18">
+<p class="example-title"><b>مثال فنی: یک پاسخ کافی نیست</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> A و B مقدار <code dir="ltr">v2</code> دارند و C هنوز روی <code dir="ltr">v1</code> مانده است.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> اگه فقط از C بخونی کهنه می‌گیری؛ اگه از A و C بخونی هر دو version رو می‌بینی و باید تازه‌تر رو سوا کنی.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> r بزرگ‌تر هزینه و شانس دیدن دادهٔ تازه را بیشتر می‌کند؛ ولی timestamp خراب یا نوشتن concurrent با ریاضی quorum حل نمی‌شود.</p>
+</div></div>
+
+<div class="fa">
+<ul>
+        <li><code>n</code> کپی از هر مقدار داری، نوشتن با <code>w</code> ack موفقه و خواندن از <code>r</code> node؛ شرطش <code>w + r > n</code> — این همپوشانی مجموعه‌هاست.</li>
+        <li>معمولاً n فرد می‌ذارن (۳ یا ۵) و <code>w = r = ⌈(n+1)/2⌉</code>؛ ولی quorum یعنی overlap، نه حتماً majority.</li>
+        <li>اگه خواندن سنگینه: <code>w = n, r = 1</code> بذار — خواندن می‌ترکه، ولی با یه خرابی نوشتن قفل می‌شه.</li>
+        <li>اگه جواب‌ها از w یا r کمتر باشن عملیات error می‌ده؛ نوع خرابی مهم نیست، فقط ack موفق می‌شمره.</li>
+      </ul>
+</div>
+<div class="en"><ul>
+<li>Keep <code>n</code> copies, require <code>w</code> write acknowledgments and query <code>r</code> nodes on reads. For a fixed replica set, <code>w + r &gt; n</code> ensures the read and completed-write sets overlap.</li>
+<li>A common choice is an odd n, such as 3 or 5, with <code>w = r = ⌈(n+1)/2⌉</code>. Majority settings are one way to get overlap, rather than the definition of every quorum.</li>
+<li><code>w = n, r = 1</code> favors low read fan-out, but requiring every replica for writes makes an unavailable replica block write success.</li>
+<li>If too few required responses arrive, the request fails or times out. Partial writes may still remain, so an error doesn't imply that no replica changed.</li>
+</ul>
+<div class="callout" data-en-example="example-ch6-17">
+<p class="example-title"><b>Example: Overlapping sets</b></p>
+<p><b>Setup:</b> Use <code dir="ltr">n=3,w=2,r=2</code>. The write was acknowledged by <code dir="ltr">{A,B}</code>.</p>
+<p><b>Walk through it:</b> Any two-replica read from the same three-member set includes A or B.</p>
+<p><b>What this tells you:</b> The inequality <code dir="ltr">w+r&gt;n</code> establishes overlap. Linearizability also requires the appropriate version handling and read/write protocol.</p>
+</div></div>
+</div>
+<div class="cardmini">
+<h4><span class="fa">سه مکانیزمِ ترمیم</span><span class="en">Three repair mechanisms</span></h4>
+<div class="fa"><p>repair سه‌جا می‌تونه رخ بده: سر خواندن، تو background، یا با رسوندن changeهایی که برای node غایب نگه داشتی.</p><div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-19">
+<p class="example-title"><b>مثال فنی: ترمیمِ replica جا‌مانده</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> C هنگام نوشتن قطع بوده و A موقتاً hint آن را نگه داشته است.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> hinted handoff بعداً change رو می‌رسونه؛ read repair اختلاف سر خواندن رو صاف می‌کنه؛ anti-entropy دوره‌ای کلیدهای کم‌خوانده رو هم چک می‌کنه.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> هر سازوکار یک سوراخ را می‌پوشاند؛ اگر فقط read repair داشته باشی، دادهٔ کم‌خوانده ممکن است مدت زیادی کهنه بماند.</p>
+</div></div>
+
+<div class="fa">
+<ul>
+        <li><b>Read repair:</b> سر read موازی می‌فهمی یه جواب کهنه‌ست، همون‌جا مقدار تازه رو هل می‌دی عقب — برای کلید داغ عالیه.</li>
+        <li><b>Hinted handoff:</b> اگه node در دسترس نبود، یه node دیگه hintهاش رو نگه می‌داره و بعداً می‌رسونه دستش.</li>
+        <li><b>Anti-entropy:</b> یه فرایند background که فرق replicaها رو پیدا و کپی می‌کنه؛ برخلاف replication log <b>order نداره</b> و ممکنه دیر بجنبه.</li>
+      </ul>
+</div>
+<div class="en"><ul>
+<li><b>Read repair:</b> compare versions during a read and repair the stale copies encountered. Frequently read keys benefit most.</li>
+<li><b>Hinted handoff:</b> another node temporarily retains changes for an unavailable replica and delivers them later.</li>
+<li><b>Anti-entropy:</b> background comparison and synchronization repairs differences, including data that nobody has recently read. It isn't a single ordered leader log.</li>
+</ul>
+<div class="callout" data-en-example="example-ch6-19">
+<p class="example-title"><b>Example: Repairing a replica that missed a write</b></p>
+<p><b>Setup:</b> C was unavailable for a write, and A retained a hint for it.</p>
+<p><b>Walk through it:</b> Hinted handoff delivers the change later. Read repair fixes differences encountered during reads. Background anti-entropy also checks data that is rarely read.</p>
+<p><b>What this tells you:</b> The mechanisms cover different gaps. With read repair alone, a rarely accessed key can remain stale for a long time.</p>
+</div></div>
+</div>
+</div>
+
+<h3 id="s5-2"><span class="fa">۵.۲ محدودیت‌های quorum و مقایسهٔ عملکرد</span><span class="en">5.2 Quorum limits and performance comparison</span></h3>
+<div class="fa">
+<p>فرمول overlap به‌تنهایی linearizability نمی‌ده؛ write هم‌زمان، clock، جواب نصفه و عوض شدن memberها خراب می‌کنند.</p>
+<div class="technical-example concept-example callout" data-example-version="technical-v2" id="example-ch6-20">
+<p class="example-title"><b>مثال فنی: Sloppy quorum و دامِ انتظار</b></p>
+<p data-example-part="setup"><b>وضعیت اولیه:</b> replicaهای اصلی K همان A و B و C هستند؛ حالا A و B از دسترس خارج شده‌اند.</p>
+<p data-example-part="steps"><b>اجرای مرحله‌به‌مرحله:</b> نوشتن موقتاً می‌ره روی D و E؛ خواندن از B و C ممکنه اصلاً به set واقعی نوشتن نخوره.</p>
+<p data-example-part="result"><b>نتیجه و دلیل:</b> شرط عددی quorum روی member جایگزین، همان تضمین مجموعهٔ ثابت را نمی‌دهد.</p>
+</div>
+</div>
+
+
+<div class="callout warn">
+<div class="tag"><span class="fa">حتی با w + r > n هم تضمینِ مطلق نیست</span><span class="en">Even with w + r &gt; n there is no absolute guarantee</span></div>
+<div class="fa">
+<ul>
+      <li>اگه nodeای که مقدار تازه رو داره بیفته و از replica کهنه rebuild بشه، ممکنه کپی تازه از w کمتر بشه — quorum روی کاغذ درسته ولی رو زمین نه.</li>
+      <li>سر rebalancing (فصل ۷) هر node یه تصور از «n کپی کجاست» داره و overlap می‌ترکه.</li>
+      <li>اگر read با write در حال پرواز هم‌زمان شود، read اول تازه می‌بینه، دومی کهنه — race تمام‌عیار.</li>
+      <li>نوشتنی که روی بعضی replicaها نشست و روی بعضی نه rollback نمی‌شود؛ خواندن بعدی ممکن است همان «نوشتن ناموفق» را ببیند.</li>
+      <li>اگه order با wall-clock تعیین بشه (مثل Cassandra)، clock جلوتر می‌تونه write سالم رو بی‌صدا بندازه دور.</li>
+    </ul>
+<p>
+      پس دیتابیس Dynamo-style برای سناریوی «تحمل eventual consistency» ساخته شده؛ w و r فقط احتمال stale read رو <b>تنظیم</b> می‌کنن، حذفش نمی‌کنن.
+    </p>
+</div>
+<div class="en"><ul>
+<li>Rebuilding a failed replica from an older copy can reduce the number of surviving copies with a newer version.</li>
+<li>During rebalancing, membership changes need coordination. Reads and writes using different replica sets may lose the expected overlap; Chapter 7 examines placement.</li>
+<li>A read overlapping a write can observe a value that isn't returned by a later read under a weaker protocol.</li>
+<li>A failed write may have changed some replicas. The system doesn't necessarily roll those changes back, and a later read can expose them.</li>
+<li>Timestamp-based resolution, such as Cassandra's, can discard a valid write when clocks are skewed.</li>
+</ul><p>The overlap inequality is one part of the protocol. Version ordering, concurrent operations, replica membership and repair determine what it actually guarantees. Changing w and r alone doesn't turn a Dynamo-style store into a linearizable register.</p></div>
+</div>
+
+<div class="fa"><ul>
+    <li><b>پایشِ کهنگی:</b> تو تک‌رهبر lag رو با فاصله position follower تا leader می‌سنجی؛ تو بدون‌رهبر order نیست و سنجش سخت می‌شه (مثلاً تعداد hintها). «eventually» باید برای عملیات <b>قابل‌سنجش</b> بشه.</li>
+    <li><b>خواندن از leader در برابر بدون‌رهبر:</b> خواندن از leader تازه‌ست ولی ظرفیتش سقفه، سر failover سکته می‌کنه و به کندی leader حساسه. بدون‌رهبر با «درخواست‌های موازی و استفاده از سریع‌ترین پاسخ‌ها» (<b>request hedging</b>) تأخیر دُم رو کم می‌کنه و جلو <b>gray failure</b> (node زنده ولی کند) سفت وایمیسته، چون اصلاً فرقی بین «حالت عادی» و «حالت خرابی» نمی‌ذاره.</li>
+    <li><b>بهای بدون‌رهبر:</b> پیدا کردن node مرده و replay hintها دقیقاً سر فشار بار اضافه می‌سازه؛ quorum بزرگ‌تر یعنی احتمال بیشتر گیر کردن پشت یه node کند (تو عمل به‌ندرت بیشتر از ۴ از ۷ یا ۵ از ۹)؛ و قطعی بزرگ ممکنه اصلاً quorum نسازه — راه فرار بعضی‌ها <b>sloppy quorum</b> (یا level <span class="ltr">ANY</span>)ـه: رو هر node در دسترس بنویس، به بهای اینکه read بعدی شاید اون مقدار رو نبینه.</li>
+    <li><b>چند region:</b> تو Cassandra/ScyllaDB نوشتن می‌ره دست coordinator محلی و اون به یه replica تو هر region دیگه می‌فرسته؛ می‌تونی «quorum سراسری» یا «quorum محلی» (سریع‌تر ولی کهنه‌تر) برداری. Riak ارتباط کلاینت رو محلی نگه می‌داره و تکثیر بین‌regionی رو background و شبیه چندرهبر انجام میده.</li>
+    <li><b>چندرهبر در برابر بدون‌رهبر:</b> چندرهبر جلو قطعی شبکه سفت‌تره (کلاینت فقط با یه leader محلی حرف می‌زنه) ولی readش می‌تونه حسابی کهنه باشه؛ quorum حد وسطه: تحمل خرابی خوب + شانس بالای read تازه.</li>
+  </ul></div>
+<div class="en"><ul>
+<li><b>Measure staleness:</b> leader/follower log positions expose replication progress. A leaderless system has no single log position, so hints, repair status and application-level probes may be needed. Make “eventually” observable.</li>
+<li><b>Slow nodes:</b> leader reads depend on that leader's capacity and authority. Leaderless reads can issue requests in parallel and use sufficient valid responses. <b>Request hedging</b> sends an extra request to reduce tail latency, at the cost of more work. It can help with <b>gray failure</b>, where a node is alive but slow.</li>
+<li><b>Availability trade-offs:</b> failure detection and repair add load. Larger response sets can wait for more slow nodes; the chapter illustrates 4-of-7 and 5-of-9. A partition may leave no required quorum. <b>Sloppy quorum</b> or a setting such as <span class="ltr">ANY</span> can accept work elsewhere, but the normal read set may not overlap those temporary holders.</li>
+<li><b>Multiple regions:</b> Cassandra/ScyllaDB use coordinators and configurable replication and consistency levels. A global quorum and a local quorum have different latency and reach. Riak's background cross-region replication resembles the multi-leader pattern.</li>
+<li><b>Compare contracts:</b> a local multi-leader write can proceed without contacting a remote region, while remote reads may remain arbitrarily stale. Quorum-based requests trade the required response set against latency and availability. State the actual set and protocol.</li>
+</ul>
+<div class="callout" data-en-example="example-ch6-20">
+<p class="example-title"><b>Example: Temporary holders change the overlap</b></p>
+<p><b>Setup:</b> K's normal replicas are A, B and C. A and B are unavailable.</p>
+<p><b>Walk through it:</b> A sloppy policy temporarily writes to D and E. A later read using B and C may not intersect that actual write set.</p>
+<p><b>What this tells you:</b> The same numeric quorum sizes don't imply the fixed-membership overlap when substitute nodes hold the write. Track the actual participants.</p>
+</div></div>
+
+<div class="diagram">
+<div class="cap">
+<b><span class="fa">نقشه فصل · همه مفاهیم تکثیر در یک نگاه</span><span class="en">Chapter map · all of replication at a glance</span></b>
+<a class="open" href="diagrams/replication-map.html" target="_blank"><span class="fa">باز کردن در صفحه جدا ↗</span><span class="en">Open standalone ↗</span></a>
+</div>
+<iframe src="diagrams/replication-map.html" title="Replication chapter map" loading="lazy"></iframe>
+</div>
+
+<div class="teacher">
+<div class="tag"><span class="fa">روایت مدرس از نقشه فصل</span><span class="en">Teacher narration of the chapter map</span></div>
+<div class="fa">
+
+
+<p>گره وسط (<span class="ltr">Replication</span>) با شش یال به مفاهیم وصل است و لیبل هر یال حرف اصلیشه: تک‌رهبر با «یه نویسنده»، چندرهبر با «چند نویسنده»، بدون‌رهبر با <code>w + r &gt; n</code>، lag با «سقف نداره»، failover با «تشخیص فقط با timeout» و تعارض با «ادغام کن، ننداز دور».</p>
+<p>این نقشه رو مثل چک‌لیست بخون: اگه برای هر یال بتونی یه پاراگراف با مثال و بهاش بگی فصل رو بلدی؛ اگه یه یال ساکتت کرد همون بخش رو دوباره بخون — بعد برو سراغ بسته مصاحبه.</p>
+</div>
+<div class="en">
+<p>The hub <span class="ltr">Replication</span> connects six ideas: single-leader through “one writer”, multi-leader through “many writers”, leaderless through <code>w + r &gt; n</code>, lag through “no upper bound”, failover through “timeout-only detection”, and conflicts through “merge, don't drop”.</p><p>Use each edge as a revision prompt. Give an example and explain its cost: who acknowledges, which read can be stale, what can fail and how the copies recover. Then try the interview questions.</p></div>
+</div>
+
+</section>
+<!-- concept-lab:start -->
+<section class="concept-lab" id="try-leaderless" data-lab="leaderless" data-chapter="6">
+<h3><span class="en">Do the write and read quorums overlap?</span><span class="fa">آیا quorum نوشتن و خواندن هم‌پوشانی دارند؟</span></h3>
+<p><span class="en">Try the concept here: choose an action, inspect the state, then advance one event at a time.</span><span class="fa">همین‌جا مفهوم را امتحان کن؛ یک کار انتخاب کن، وضعیت را ببین و رویدادها را قدم‌به‌قدم جلو ببر.</span></p>
+<noscript><p><span class="en">Enable JavaScript to run this local experiment.</span><span class="fa">برای اجرای این آزمایش محلی جاوااسکریپت را فعال کن.</span></p></noscript>
+</section>
+<!-- concept-lab:end -->
+
+
+<section id="s6">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۶</span><span class="en">6</span></span> <span class="fa">بستهٔ مصاحبه</span><span class="en">Interview pack</span></h2>
+
+<h3 id="s6-1"><span class="fa">۶.۱ همه‌چیز در یک نگاه</span><span class="en">6.1 Everything at a glance</span></h3>
+
+<div class="fa"><table>
+    <thead><tr><th>اصطلاح</th><th>تعریف یک‌خطی</th><th>کلیدواژهٔ مصاحبه</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ltr">Replication</span></td><td>نگه‌داشتنِ نسخهٔ یک داده روی چند ماشین</td><td>سختی در تغییرات است، نه در کپی</td></tr>
+      <tr><td><span class="ltr">Replica</span></td><td>هر nodeی که نسخه‌ای از پایگاه داده را نگه می‌دارد</td><td>leader / follower</td></tr>
+      <tr><td><span class="ltr">Leader-based</span></td><td>یک رهبر همهٔ نوشته‌ها را می‌پذیرد و به followerها لاگ می‌فرستد</td><td>primary-backup، active/passive</td></tr>
+      <tr><td><span class="ltr">Semisynchronous</span></td><td>یک follower هم‌زمان، بقیه ناهمزمان</td><td>نسخهٔ به‌روز روی ≥۲ node</td></tr>
+      <tr><td><span class="ltr">Replication Lag</span></td><td>فاصلهٔ زمانیِ اعمالِ نوشته بین leader و follower</td><td>حد بالا ندارد</td></tr>
+      <tr><td><span class="ltr">Eventual Consistency</span></td><td>اگر نوشتن بایستد، replicaها بالاخره همگرا می‌شوند</td><td>«eventually» عمداً مبهم است</td></tr>
+      <tr><td><span class="ltr">Read-your-writes</span></td><td>کاربر همیشه نوشتهٔ خودش را ببیند</td><td>خواندنِ دادهٔ خودی از leader</td></tr>
+      <tr><td><span class="ltr">Monotonic Reads</span></td><td>بعد از دیدنِ جدیدتر، قدیمی‌تر دیده نشود</td><td>sticky: یک کاربر، یک replica</td></tr>
+      <tr><td><span class="ltr">Consistent Prefix</span></td><td>نوشته‌های علّی با همان ترتیب دیده شوند</td><td>مهم در shard کردن</td></tr>
+      <tr><td><span class="ltr">Failover</span></td><td>ارتقای follower به leader بعد از خرابیِ رهبر</td><td>تشخیص، انتخاب، بازپیکربندی</td></tr>
+      <tr><td><span class="ltr">Split Brain</span></td><td>دو node هم‌زمان خود را leader بدانند</td><td>fencing برای جلوگیری</td></tr>
+      <tr><td><span class="ltr">Catch-up Recovery</span></td><td>بازگشتِ follower و دریافتِ نوشته‌های دورانِ غیاب</td><td>لاگِ محلیِ follower</td></tr>
+      <tr><td><span class="ltr">Statement-based Log</span></td><td>تکثیر با فرستادنِ خودِ دستورها</td><td>خطرِ توابعِ غیرقطعی</td></tr>
+      <tr><td><span class="ltr">WAL Shipping</span></td><td>تکثیر با همان لاگِ فیزیکیِ موتورِ ذخیره‌سازی</td><td>قفلِ نسخهٔ نرم‌افزار</td></tr>
+      <tr><td><span class="ltr">Logical Replication</span></td><td>لاگِ سطحِ سطر، جدا از موتورِ ذخیره‌سازی</td><td>پایهٔ change data capture</td></tr>
+      <tr><td><span class="ltr">Multi-leader</span></td><td>چند node هم‌زمان نوشته می‌پذیرند</td><td>geo-distributed، offline-first</td></tr>
+      <tr><td><span class="ltr">Sync Engine</span></td><td>کتابخانه‌ای برای هماهنگ‌سازیِ state بین دستگاه‌ها</td><td>local-first، offline-first</td></tr>
+      <tr><td><span class="ltr">Last Write Wins</span></td><td>بزرگ‌ترین timestamp برنده؛ نوشتهٔ دیگر بی‌صدا حذف</td><td>برنده تصادفی است</td></tr>
+      <tr><td><span class="ltr">Siblings</span></td><td>مقدارهای هم‌زمان یه کلید که هنوز ادغام نشدن</td><td>API مقدار رو مجموعه‌ای می‌کنه</td></tr>
+      <tr><td><span class="ltr">CRDT</span></td><td>datatype با ادغامِ تضمینیِ همگرا</td><td>شناسهٔ ثابت به‌جای ایندکس</td></tr>
+      <tr><td><span class="ltr">Operational Transformation</span></td><td>تبدیلِ ایندکسِ عملیات‌های هم‌زمان</td><td>Google Docs-style</td></tr>
+      <tr><td><span class="ltr">Strong Eventual Consistency</span></td><td>eventual + همگراییِ تضمینیِ همهٔ replicaها</td><td>نتیجهٔ ادغامِ درست</td></tr>
+      <tr><td><span class="ltr">Leaderless</span></td><td>هر replica مستقیم می‌نویسد (Dynamo-style)</td><td>Riak، Cassandra، ScyllaDB</td></tr>
+      <tr><td><span class="ltr">Quorum (n, w, r)</span></td><td>n نسخه، w تأییدِ نوشتن، r node برای خواندن</td><td>شرطِ <code>w + r > n</code></td></tr>
+      <tr><td><span class="ltr">Read Repair</span></td><td>برگرداندنِ مقدارِ تازه به replica کهنه هنگامِ خواندن</td><td>برای کلیدهای پرخواننده</td></tr>
+      <tr><td><span class="ltr">Hinted Handoff</span></td><td>نگه‌داشتنِ نوشته‌های nodeِ غایب و تحویلِ بعدی</td><td>بازیابیِ nodeِ ازدست‌رفته</td></tr>
+      <tr><td><span class="ltr">Anti-entropy</span></td><td>فرایندِ پس‌زمینه برای همگام‌سازیِ تفاوت‌ها</td><td>بدونِ ترتیب</td></tr>
+      <tr><td><span class="ltr">Sloppy Quorum</span></td><td>قبولِ نوشتن روی هر node در دسترس</td><td>Cassandra: level ANY</td></tr>
+      <tr><td><span class="ltr">Request Hedging</span></td><td>استفاده از سریع‌ترین پاسخ‌های موازی</td><td>کاهشِ tail latency</td></tr>
+      <tr><td><span class="ltr">Happens-before</span></td><td>B از A خبر دارد/به A وابسته است</td><td>هم‌زمان = نه A قبل از B، نه برعکس</td></tr>
+      <tr><td><span class="ltr">Version Vector</span></td><td>شمارندهٔ هر replica برای هر کلید؛ تشخیصِ overwrite از تعارض</td><td>dotted version vector در Riak</td></tr>
+    </tbody>
+  </table></div>
+<div class="en"><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Replication glossary"><table>
+<thead><tr><th>Term</th><th>One-line definition</th><th>Interview keyword</th></tr></thead>
+<tbody>
+<tr><td><span class="ltr">Replication</span></td><td>Copies of the same data on several machines</td><td>Coordinate updates, failures and recovery</td></tr>
+<tr><td><span class="ltr">Replica</span></td><td>Each node holding a copy of the database</td><td>leader / follower</td></tr>
+<tr><td><span class="ltr">Leader-based</span></td><td>One leader accepts all writes and ships logs to followers</td><td>primary-backup, active/passive</td></tr>
+<tr><td><span class="ltr">Semisynchronous</span></td><td>One required follower in the illustrated policy</td><td>Check receipt, persistence, apply and fallback rules</td></tr>
+<tr><td><span class="ltr">Replication Lag</span></td><td>Time gap applying a write between leader and follower</td><td>Has no upper bound</td></tr>
+<tr><td><span class="ltr">Eventual Consistency</span></td><td>If writes stop, replicas eventually converge</td><td>No convergence deadline by itself</td></tr>
+<tr><td><span class="ltr">Read-your-writes</span></td><td>A user always sees their own writes</td><td>Read own data from the leader</td></tr>
+<tr><td><span class="ltr">Monotonic Reads</span></td><td>After seeing newer data, never see older</td><td>Sticky: one user, one replica</td></tr>
+<tr><td><span class="ltr">Consistent Prefix</span></td><td>Causally ordered writes are seen in the same order</td><td>Matters in sharding</td></tr>
+<tr><td><span class="ltr">Failover</span></td><td>Promoting a follower to leader after the leader fails</td><td>Detect, elect, reconfigure</td></tr>
+<tr><td><span class="ltr">Split Brain</span></td><td>Two nodes both believing they lead</td><td>Reject stale write authority</td></tr>
+<tr><td><span class="ltr">Catch-up Recovery</span></td><td>A returning follower fetching absence-era writes</td><td>The follower's local log</td></tr>
+<tr><td><span class="ltr">Statement-based Log</span></td><td>Replicating by shipping the statements themselves</td><td>Nondeterministic-function risk</td></tr>
+<tr><td><span class="ltr">WAL Shipping</span></td><td>Replicating with the storage engine's physical log</td><td>Physical-format version constraints</td></tr>
+<tr><td><span class="ltr">Logical Replication</span></td><td>Row-level log, decoupled from the storage engine</td><td>Basis of change data capture</td></tr>
+<tr><td><span class="ltr">Multi-leader</span></td><td>Several nodes accepting writes concurrently</td><td>geo-distributed, offline-first</td></tr>
+<tr><td><span class="ltr">Sync Engine</span></td><td>A library syncing state between devices</td><td>local-first, offline-first</td></tr>
+<tr><td><span class="ltr">Last Write Wins</span></td><td>Greatest timestamp wins; the other write silently dropped</td><td>Deterministic rule; can discard valid updates</td></tr>
+<tr><td><span class="ltr">Siblings</span></td><td>Concurrent values of one key, not yet merged</td><td>The API turns a value into a set</td></tr>
+<tr><td><span class="ltr">CRDT</span></td><td>A datatype with guaranteed-convergent merging</td><td>Merge rules for the supported datatype</td></tr>
+<tr><td><span class="ltr">Operational Transformation</span></td><td>Adjust concurrent operations against each other</td><td>Google Docs-style</td></tr>
+<tr><td><span class="ltr">Strong Eventual Consistency</span></td><td>Same delivered updates give equivalent replica states</td><td>Result of correct merging</td></tr>
+<tr><td><span class="ltr">Leaderless</span></td><td>Every replica writes directly (Dynamo-style)</td><td>Riak, Cassandra, ScyllaDB</td></tr>
+<tr><td><span class="ltr">Quorum (n, w, r)</span></td><td>n copies, w write acks, r nodes for reads</td><td>The <code>w + r &gt; n</code> condition</td></tr>
+<tr><td><span class="ltr">Read Repair</span></td><td>Pushing the fresh value to a stale replica during reads</td><td>For hot keys</td></tr>
+<tr><td><span class="ltr">Hinted Handoff</span></td><td>Holding an absent node's writes and delivering later</td><td>Recovering a lost node</td></tr>
+<tr><td><span class="ltr">Anti-entropy</span></td><td>A background process syncing differences</td><td>Unordered</td></tr>
+<tr><td><span class="ltr">Sloppy Quorum</span></td><td>Using temporary holders outside the normal replica set</td><td>Compare actual acknowledgment and read sets</td></tr>
+<tr><td><span class="ltr">Request Hedging</span></td><td>Extra parallel request to reduce tail latency</td><td>Trimming tail latency</td></tr>
+<tr><td><span class="ltr">Happens-before</span></td><td>B knows/depends on A</td><td>Concurrent = neither before the other</td></tr>
+<tr><td><span class="ltr">Version Vector</span></td><td>Per-replica counters per key; telling overwrite from conflict</td><td>Dotted version vectors in Riak</td></tr>
+</tbody>
+</table></div></div>
+
+<h3 id="s6-2"><span class="fa">۶.۲ سوالات پرتکرار مصاحبه (برای دیدن جواب کلیک کن)</span><span class="en">6.2 Frequent interview questions (click for answers)</span></h3>
+
+<details><summary><span class="fa">۱. تکثیر چه هدف‌هایی دارد و چرا با بکاپ فرق می‌کند؟</span><span class="en">1. What goals does replication serve, and how does it differ from backup?</span></summary>
+<div class="fa"><p>تکثیر سرویس را در برابر خرابی ماشین یا زون بالا نگه می‌دارد، یک نسخهٔ پایدارتر می‌سازد، به کاربر دورتر تأخیر کمتری می‌دهد، کار آفلاین را ممکن می‌کند و خواندن را بین چند نسخه پخش می‌کند. بکاپ یک وضعیت قدیمیِ قابل‌بازیابی است، در حالی که تکثیر زنده همان نوشتن‌ها را روی همهٔ نسخه‌ها می‌برد. اگر delete اشتباهی اجرا شود، روی replicaها هم تکرار می‌شود؛ برای برگشتن به گذشته به snapshot و تاریخچهٔ قابل‌بازیابی نیاز داری.</p>
+</div>
+<div class="en"><p>Replication improves availability when a machine or zone fails, adds another durable copy, lowers latency for nearby users, supports disconnected operation and spreads reads across copies. A backup preserves an earlier recoverable state, while live replication carries every accepted change, including an accidental deletion, to the copies. Recovering deleted records therefore needs retained snapshots and history, not more current replicas.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۲. سه خانوادهٔ الگوریتمِ تکثیر را در یک جمله مقایسه کن.</span><span class="en">2. Compare the three replication algorithm families in one sentence each.</span></summary>
+<div class="fa"><p>تک‌رهبر یک نقطهٔ ترتیب‌دهی برای نوشتن دارد و هنگام ازدست‌رفتن آن به failover نیاز است. چندرهبر نوشتن محلی را در چند ناحیه یا دستگاه آفلاین ممکن می‌کند، ولی تعارض‌ها و قیدهای سراسری را باید حل کند. بدون‌رهبر درخواست را به چند replica می‌فرستد و تازگی و تعارض را با quorum، version و ترمیم مدیریت می‌کند.</p>
+</div>
+<div class="en"><p>Single-leader replication gives writes one ordering point and requires failover when that authority is lost. Multi-leader replication allows local writes in several regions or offline devices, at the cost of resolving conflicts and coordinating global rules. Leaderless replication sends requests to several replicas and relies on quorum, version and repair protocols instead of a single-leader promotion.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۳. تکثیرِ هم‌زمان و ناهمزمان چه تفاوتِ رفتاری دارند؟ semisynchronous چیست؟</span><span class="en">3. How do synchronous and asynchronous replication behave differently? What is semisynchronous?</span></summary>
+<div class="fa"><p>در تکثیر هم‌زمان، موفقیت نوشتن منتظر تأیید replicaهای تعیین‌شده می‌ماند؛ در ناهم‌زمان، leader بدون انتظار برای دریافت نسخه‌ها جواب می‌دهد. semisync در این فصل فقط منتظر یک follower می‌ماند و بقیه ناهم‌زمان دریافت می‌کنند، ولی معنای دقیق آن به محصول و تنظیماتش بستگی دارد. در هر حالت باید روشن کنی ack به‌معنای دریافت، ذخیرهٔ پایدار یا قابل‌دیدن‌شدن در query است؛ نوشتهٔ ناهم‌زمانِ تأییدشده می‌تواند با failover از دست برود.</p>
+</div>
+<div class="en"><p>Synchronous success waits for the required replica acknowledgments; asynchronous success doesn't wait for follower receipt, so failover can lose an acknowledged write. This chapter's semisynchronous model waits for one follower while others receive asynchronously, and a product's exact fallback rules may differ. In every mode, state whether acknowledgment means receipt, stable storage or query-visible application.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۴. چرا همهٔ followerها را نمی‌توان هم‌زمان کرد؟</span><span class="en">4. Why can't all followers be synchronous?</span></summary>
+<div class="fa"><p>اگر هر follower باید تأیید کند، یک node کند یا ازدست‌رفته موفقیت نوشتن را معطل می‌کند و با اضافه‌شدن replicaها وابستگی‌های مسیر نوشتن بیشتر می‌شود. انتظار برای یک follower یا یک majority (مثلاً ۳ از ۵) مجموعهٔ خرابی متفاوتی را با دوام و دسترس‌پذیری معاوضه می‌کند. پس «هم‌زمان» باید همراه با مجموعهٔ ack و تعریف ذخیرهٔ پایدار مشخص شود.</p>
+</div>
+<div class="en"><p>Requiring every follower's acknowledgment puts each one on the write-success path, so a single slow or unavailable node blocks writes and more replicas add more dependencies. Waiting for one follower or a majority, such as 3 of 5, trades a different failure set against durability and availability. “Synchronous” therefore needs a stated acknowledgment set and a definition of durable storage.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۵. راه‌اندازیِ follower جدید چه مراحلی دارد و چرا کپیِ ساده کافی نیست؟</span><span class="en">5. What are the steps of setting up a new follower, and why isn't a plain copy enough?</span></summary>
+<div class="fa"><p>برای افزودن follower، یک snapshot سازگار بگیر و مرز دقیق لاگ آن را ثبت کن، snapshot را منتقل کن و همهٔ تغییرهای بعد از آن مرز را اعمال کن. PostgreSQL این مرز را با LSN و MySQL با مختصات binlog یا GTID نشان می‌دهد، و لاگ لازم باید تا پایان catch-up نگه داشته شود. کپی ساده از فایل‌های در حال تغییر می‌تواند وضعیت‌های مختلف را مخلوط کند، تغییرها را جا بیندازد یا دوباره اعمال کند.</p>
+</div>
+<div class="en"><p>Take a consistent snapshot, record its exact log boundary, copy it to the new follower and apply every later change. PostgreSQL's LSN or MySQL's GTID/log coordinates identify that boundary, and the required log must stay available until catch-up finishes. A plain copy of changing files can mix states, miss changes or apply them twice.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۶. failover چه مراحلی دارد و چه چیزهایی ممکن است خراب شود؟</span><span class="en">6. What are failover's steps, and what can go wrong?</span></summary>
+<div class="fa"><p>failover سه گام دارد: تشخیص مشکوک‌بودن leader، انتخاب جایگزین واجد شرایط، و بازپیکربندی کلاینت‌ها و replicaها. timeout فقط شک را نشان می‌دهد و مرگ را ثابت نمی‌کند، پس پروتکل انتخاب باید تاریخچهٔ تأییدشده را حفظ کند. خطرها شامل ازدست‌رفتن نوشته‌های تکثیرنشده، split brain، برگشتن leader قدیمی و کندی بازیابی به‌دلیل انتخاب timeout است؛ شناسه‌ها و سیستم‌های بیرونی وابسته هم باید بررسی شوند.</p>
+</div>
+<div class="en"><p>Failover detects a suspected failure, selects an eligible successor and reconfigures clients and replicas. Timeouts establish suspicion rather than death, so the selection protocol must protect the accepted history. The risks include losing unreplicated writes, split brain, a stale leader returning and slow recovery from timeout choices; downstream identifiers and external systems need checking too.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۷. split brain چیست و fencing چطور کمک می‌کند؟</span><span class="en">7. What is split brain, and how does fencing help?</span></summary>
+<div class="fa"><p>split brain یعنی دو node هم‌زمان خودشان را leader می‌دانند و تاریخچه‌های ناسازگار می‌سازند. fencing مجوز قدیمی را در همان منبعی که نوشتن را می‌پذیرد بی‌اثر می‌کند، مثلاً با ردکردن epoch قدیمی. فقط اعلام leader تازه کافی نیست؛ یک فرایند متوقف‌شده می‌تواند بعد از timeout ادامه دهد و مقصد باید قاعدهٔ مجوز را اجرا کند.</p>
+</div>
+<div class="en"><p>Split brain means competing leaders produce incompatible histories. Fencing makes outdated authority ineffective at the resource accepting writes, for example by rejecting an old epoch token. Announcing a new leader isn't enough: a paused process can resume after a timeout, so the destination must enforce the authority rule.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۸. سه روشِ پیاده‌سازیِ لاگِ تکثیر و ضعفِ هرکدام؟</span><span class="en">8. Three ways to implement the replication log, and each one's weakness?</span></summary>
+<div class="fa"><p>statement-based خود دستور را می‌فرستد و follower آن را دوباره اجرا می‌کند، بنابراین توابع غیرقطعی و زمینهٔ اجرا نتیجه را عوض می‌کنند. WAL shipping رکوردهای فیزیکی موتور را می‌فرستد و به قالب ذخیره‌سازی و نسخه‌های پشتیبانی‌شده وابسته است. logical replication تغییرهای سطح سطر را مستقل‌تر از چیدمان فیزیکی می‌فرستد و می‌تواند خوراک CDC باشد، ولی قواعد schema و مقدارها را هنوز باید بررسی کرد.</p>
+</div>
+<div class="en"><p>Statement-based replication sends statements for followers to re-execute, so nondeterminism and execution context can change the result. WAL shipping sends the storage engine's physical records and depends on its format and supported versions. Logical replication sends row-level changes more independently of physical layout and can feed CDC, though schema and value rules still need checking.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۹. eventual consistency دقیقاً چه می‌گوید و چه نمی‌گوید؟</span><span class="en">9. What does eventual consistency say exactly — and not say?</span></summary>
+<div class="fa"><p>eventual consistency فقط می‌گوید اگر نوشتن متوقف شود و تحویل و پردازش ادامه یابد، replicaها سرانجام همگرا می‌شوند. این قول هیچ سقف زمانی برای تأخیر نمی‌دهد و در میانهٔ واگرایی، خواندن می‌تواند کهنه باشد یا داده‌های وابسته را بی‌ترتیب نشان دهد. این وضعیت هم در follower ناهم‌زمانِ یک دیتابیس رابطه‌ای رخ می‌دهد و هم در سیستم‌های NoSQL؛ باید مشخص کنی خواندن به تضمین قوی‌تری نیاز دارد یا نه.</p>
+</div>
+<div class="en"><p>Eventual consistency promises convergence once writes stop and updates can be delivered and processed. It sets no maximum delay, and while replicas differ a read may be stale or expose dependent data out of order. This happens with asynchronous followers of relational databases as well as NoSQL systems, so decide whether a read needs a stronger guarantee.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۰. read-your-writes را با سه روشِ عملی پیاده کن.</span><span class="en">10. Implement read-your-writes three practical ways.</span></summary>
+<div class="fa"><p>خواندن مرتبط با نوشتن را به leader یا به followerی بفرست که تأییدشده آن نوشتن را دارد. می‌توانی بعد از نوشتن، مدتی کوتاه همهٔ خواندن‌ها را به leader ببری، ولی یک پنجرهٔ زمانی یا sleep ثابت با lag بی‌سقف تضمین نیست. راه دقیق‌تر این است که نشانگر پیشرفت نوشتن (LSN یا version) را همراه داشته باشی و فقط replica رسیده به آن را بپذیری؛ اگر قول شامل چند دستگاه است، این فراداده را بین آن‌ها هم به اشتراک بگذار.</p>
+</div>
+<div class="en"><p>Read from a replica known to include the user's write, with the leader as one routing option. A short leader-routing window can reduce stale reads, but a fixed wait doesn't prove freshness under unbounded lag. A progress token such as an LSN or version ties the read to the accepted write, and account-wide promises must share that metadata across devices.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۱. monotonic reads چیست و ساده‌ترین راه‌حلش؟</span><span class="en">11. What are monotonic reads, and the simplest fix?</span></summary>
+<div class="fa"><p>monotonic reads مانع می‌شود یک session به نسخه‌ای عقب‌تر از چیزی که قبلاً دیده برگردد، ولی تضمین نمی‌کند هر خواندن آخرین نوشتن جهانی را ببیند. چسباندن کاربر به یک replica با hash شناسه کمک می‌کند، اما اگر آن replica بیفتد یا مسیر عوض شود، جایگزین باید حداقل پیشرفت مشاهده‌شده را داشته باشد. پس routing به‌تنهایی کافی نیست و به قاعدهٔ بازیابی نیاز دارد.</p>
+</div>
+<div class="en"><p>Monotonic reads keep a session from moving behind a version it has already observed, though they don't promise every read sees the latest global update. Sticky routing by user ID helps, but a replacement replica after failure or rerouting must meet the session's minimum observed progress. Routing alone therefore needs a recovery rule.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۲. consistent prefix reads چیست و چرا در پایگاه‌های داده shardشده مشکل‌ساز است؟</span><span class="en">12. What are consistent prefix reads, and why are they painful in sharded databases?</span></summary>
+<div class="fa"><p>consistent-prefix reads ترتیب نوشتن‌های مرتبط را حفظ می‌کند: خواننده نباید پاسخ را پیش از پرسشی که به آن وابسته است ببیند. لاگ‌های مستقل shardها این رابطه را به‌طور خودکار در سراسر shardها حفظ نمی‌کنند. نوشتن‌های مرتبط را در یک مسیر مرتب نگه دار یا وابستگی علّی آن‌ها را ردیابی کن؛ ترتیب محلی هر shard تضمین ترتیب علّی جهانی نیست.</p>
+</div>
+<div class="en"><p>Consistent-prefix reads preserve the relevant write order: a reader shouldn't see a reply without the question it depends on. Independent shard logs don't automatically preserve that relationship across shards. Keep related writes on one ordered path or track their causal dependencies; a local order per shard isn't a global causal guarantee.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۳. multi-leader چه زمانی واقعاً ارزشش را دارد؟</span><span class="en">13. When is multi-leader truly worth it?</span></summary>
+<div class="fa"><p>multi-leader وقتی ارزش دارد که نوشتن محلی در چند region یا ویرایش آفلاین واقعاً لازم است و می‌خواهی هر ناحیه هنگام قطعی لینک به‌کار ادامه دهد. هزینه‌اش حل تعارض و هماهنگی قیدهای سراسری مثل یکتایی نام کاربری یا موجودی نامنفی است. در یک region، این هزینه را با مسیر نوشتن ساده‌تر مقایسه کن؛ افزودن نقطهٔ نوشتن به‌تنهایی مالکیت و قواعد ادغام را حذف نمی‌کند.</p>
+</div>
+<div class="en"><p>Multi-leader is worth it when local writes across regions or offline editing are genuine requirements and each location must keep working through a link outage. The costs are conflict resolution and coordination for global rules such as unique usernames or non-negative balances. Within one region, compare those costs with a simpler write path; more writers don't remove the need to define ownership and merge semantics.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۴. توپولوژی‌های تکثیرِ چندرهبر و مشکلِ هرکدام؟</span><span class="en">14. Multi-leader replication topologies and each one's problem?</span></summary>
+<div class="fa"><p>در توپولوژی حلقه یا star، تغییر از طریق nodeهای دیگر عبور می‌کند و خرابی یک واسطه مسیر را قطع می‌کند. all-to-all مسیرهای جایگزین می‌دهد، ولی ترتیب رسیدن تغییرها متفاوت می‌شود و ممکن است به‌روزرسانی پیش از درج برسد. شناسهٔ رویداد یا node از حلقه و اعمال دوباره جلوگیری می‌کند و فرادادهٔ علّی مثل version vector به پروتکل کمک می‌کند وابستگی‌ها را رعایت کند.</p>
+</div>
+<div class="en"><p>In circular or star topologies, changes relay through other nodes, so a failed relay can interrupt a route. All-to-all provides alternatives, but delivery order can differ and an update can arrive before its insert. Event or node identities prevent loops and duplicate application, while causal metadata such as version vectors tells the protocol which dependencies to respect.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۵. LWW چرا گمراه‌کننده است و چه خطری با ساعت دارد؟</span><span class="en">15. Why is LWW misleading, and what clock danger does it carry?</span></summary>
+<div class="fa"><p>LWW بزرگ‌ترین timestamp را با یک قاعدهٔ tie-break انتخاب می‌کند، پس یک برندهٔ قطعی دارد، نه اثبات آخرین نوشتنِ واقعی یا موردنظر. با clock skew ممکن است تغییر واقعاً جدیدتر ببازد و انتخاب عملاً تصادفی شود. LWW را فقط وقتی به‌کار ببر که اپلیکیشن همین قاعده و حذف گزینه‌های دیگر را می‌پذیرد.</p>
+</div>
+<div class="en"><p>LWW picks the greatest timestamp with a tie-break rule, giving a deterministic winner rather than proof of the last real-world or intended update. Clock skew can make a genuinely later change lose, so the winner can be effectively arbitrary. Use LWW only when the application accepts that rule and the discarded alternatives.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۶. siblings چیست و ادغامِ دستی چه تله‌هایی دارد؟</span><span class="en">16. What are siblings, and what traps does manual merging hold?</span></summary>
+<div class="fa"><p>siblings نسخه‌های هم‌زمانی هستند که تا حل‌شدن توسط اپلیکیشن نگه داشته می‌شوند، بنابراین یک خواندن ممکن است چند مقدار برگرداند. حل آن‌ها به قواعد دامنه نیاز دارد: union ساده می‌تواند آیتم حذف‌شده را برگرداند و دو حل مستقل می‌توانند دوباره تعارض بسازند. نگه‌داشتن اطلاعات مفید است، ولی باید مشخص کنی هر مقدار چه معنایی دارد.</p>
+</div>
+<div class="en"><p>Siblings are concurrent versions retained until the application resolves them, so a read may return several values. Resolution needs domain rules: set union can restore a removed item, and two independent resolutions can conflict again. Keeping the information is useful, but deciding what it means is still necessary.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۷. CRDT و OT چطور دو ویرایشِ هم‌زمانِ «ice» به «nice» و «ice!» را ادغام می‌کنند؟</span><span class="en">17. How do CRDT and OT merge two concurrent edits of “ice” into “nice” and “ice!”?</span></summary>
+<div class="fa"><p>با «ice»، یک ویرایش «n» را در ایندکس ۰ درج می‌کند و دیگری «!» را در ایندکس ۳؛ OT جایگاه دوم را پس از درج اول به ۴ تبدیل می‌کند تا «nice!» بسازد، نه «nic!e». CRDT متن می‌تواند به کاراکترها شناسهٔ ثابت بدهد و ترتیب قطعی درج‌های هم‌زمان را تعیین کند. این دو الگوریتم به یک نتیجهٔ همگرا می‌رسند، ولی هیچ‌کدام دستور عمومی union یا الحاق دلخواه رشته‌ها نیست.</p>
+</div>
+<div class="en"><p>Starting with “ice”, one edit inserts “n” at index 0 and another inserts “!” at the original index 3; OT shifts the second position to 4, producing “nice!” rather than “nic!e”. A text CRDT can give characters stable IDs and a deterministic order for concurrent insertions. Both converge through different routes, and neither is a generic instruction to union or concatenate arbitrary strings.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۸. quorum چیست و شرطِ <code>w + r > n</code> چه می‌دهد؟</span><span class="en">18. What is a quorum, and what does <code>w + r &gt; n</code> buy?</span></summary>
+<div class="fa"><p>با n نسخهٔ ثابت، w تأیید نوشتن و r پاسخ خواندن، شرط w + r > n مجموعه‌ها را مجبور به هم‌پوشانی می‌کند. در این حالت برای نوشتن کامل، حداقل یک replica از مجموعهٔ ack در خواندن دیده می‌شود و majority با تحمل ⌊(n−1)/2⌋ خرابی یکی از انتخاب‌های رایج است. با w + r ≤ n خواندن می‌تواند همهٔ دارنده‌های نوشتن را از دست بدهد، و هم‌پوشانی به‌تنهایی linearizability نمی‌سازد؛ به version، membership و پروتکل درست هم نیاز داری.</p>
+</div>
+<div class="en"><p>With n fixed replicas, w write acknowledgments and r read responses, w + r > n forces the sets to overlap. Under those assumptions a completed write is seen by at least one queried replica, and majorities with ⌊(n−1)/2⌋ tolerance are a common choice. With w + r ≤ n a read can miss every holder of the write, and overlap alone doesn't establish linearizability: version handling, membership and the read/write protocol matter too.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۱۹. read repair، hinted handoff و anti-entropy هرکدام چه می‌کنند؟</span><span class="en">19. What do read repair, hinted handoff and anti-entropy each do?</span></summary>
+<div class="fa"><p>read repair نسخه‌های کهنه‌ای را که هنگام خواندن دیده می‌شوند تازه می‌کند. hinted handoff تغییرهای نگه‌داشته‌شده برای replica غایب را بعداً تحویل می‌دهد. anti-entropy در پس‌زمینه تفاوت‌های replicaها را پیدا و همگام می‌کند و کلیدهای کم‌خوانده را هم پوشش می‌دهد؛ اگر فقط read repair داشته باشی، کلیدی که کسی نمی‌خواند می‌تواند مدت زیادی کهنه بماند.</p>
+</div>
+<div class="en"><p>Read repair fixes stale copies encountered during a read. Hinted handoff later delivers changes retained for an unavailable replica. Anti-entropy compares and synchronizes replicas in the background, including rarely read keys, so read repair alone can leave an unread key stale for a long time.</p>
+</div>
+</details>
+
+<details><summary><span class="fa">۲۰. version vector چیست و چه تفاوتی با vector clock دارد؟</span><span class="en">20. What is a version vector, and how does it differ from a vector clock?</span></summary>
+<div class="fa"><p>version vector برای هر کلید شمارندهٔ هر replica را نگه می‌دارد و فرادادهٔ علّی را با مقدار برمی‌گرداند تا نوشتن بعدی نشان دهد کدام نسخه‌ها را دیده است. اگر یک بردار مؤلفه‌به‌مؤلفه بردار دیگر را بپوشاند، تاریخچهٔ دست‌کم آن را دارد؛ اگر هیچ‌کدام دیگری را نپوشاند، دو نسخه concurrent هستند. Riak از dotted version vector استفاده می‌کند و vector clock مفهوم مرتبطی برای ترتیب رویدادهاست؛ برای مقایسهٔ درست باید بدانی شمارنده‌ها چه چیزی را می‌شمارند.</p>
+</div>
+<div class="en"><p>A version vector tracks per-replica counters for a key's history and returns its causal context with the value so a later write can show which versions it observed. If one vector covers another component by component, it represents at least that history; if neither covers the other, the versions are concurrent. Riak uses dotted version vectors, and vector clocks are a related event-ordering concept; explain what the counters mean before comparing them.</p>
+</div>
+</details>
+
+</section>
+
+<section id="s6-3">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۶.۳</span><span class="en">6.3</span></span> <span class="fa">اشتباهات رایج در جواب‌های مصاحبه</span><span class="en">Common interview mistakes</span></h2>
+
+<div class="fa"><ul>
+    <li>گفتن اینکه تکثیر فقط یک کپی است و جا انداختن تغییرهای پیوسته و هم‌زمانی.</li>
+    <li>یکی دانستن replicaهای زنده با بکاپ؛ delete اشتباهی هم روی همهٔ کپی‌ها تکرار می‌شود.</li>
+    <li>فرض اینکه eventual consistency یک مهلت چندثانیه‌ای می‌دهد.</li>
+    <li>ادعای اینکه read scaling فقط با async به‌صرفه است؛ سیاست ack و تازگی را مشخص کن.</li>
+    <li>توضیح failover بدون نوشته‌های گم‌شده، split brain، fencing و رفتار timeout.</li>
+    <li>خواندن برندهٔ LWW به‌عنوان آخرین نوشتن واقعی؛ قاعدهٔ timestamp و اطلاعات حذف‌شده را بگو.</li>
+    <li>فرض حفظ ترتیب یا جلوگیری از تکرار در مسیرهای جایگزین تکثیر.</li>
+    <li>تعریف هم‌زمانی به‌عنوان یک لحظهٔ ساعت مشترک، به‌جای نبود ترتیب علّی.</li>
+    <li>یکی دانستن هر quorum با majority؛ همپوشانی مجموعهٔ ثابت read/write با w + r > n را توضیح بده.</li>
+    <li>فرض اینکه همپوشانی به‌تنهایی rebalancing، نوشتن ناقص و خواندن‌های هم‌زمان با نوشتن را حل می‌کند.</li>
+    <li>انتظار اینکه CRDT هر قید کسب‌وکاری مثل «حداکثر ۵ آیتم» را بدون پروتکل مناسب اجرا کند.</li>
+    <li>ادغام سبدها با union مجموعه‌ها و دور ریختن اطلاعات حذف.</li>
+    <li>برگرداندن جهت dominance بردار، یا نفرستادن context علّی همراه نوشتن بعدی.</li>
+    <li>انتخاب multi-leader بدون حساب کردن conflict resolution و قیدهای سراسری.</li>
+  </ul></div>
+<div class="en"><ul>
+<li>Describing replication as a one-time copy and missing continuing changes and concurrency.</li>
+<li>Treating live replicas as backups for accidental deletion.</li>
+<li>Assuming eventual consistency gives a deadline of a few seconds.</li>
+<li>Claiming read scaling requires every follower to be asynchronous. Explain the actual acknowledgment and freshness policies.</li>
+<li>Explaining promotion without missing writes, split brain, fencing and timeout behavior.</li>
+<li>Calling an LWW winner the last real-world update. State its timestamp rule and what information is discarded.</li>
+<li>Assuming alternate replication routes preserve message order or prevent duplicates.</li>
+<li>Defining concurrency as the same clock time rather than lack of a causal order.</li>
+<li>Equating every quorum with a majority. Explain fixed-set read/write overlap, w + r &gt; n.</li>
+<li>Assuming that overlap alone handles rebalancing, partial writes and reads racing writes.</li>
+<li>Expecting a CRDT to enforce every business constraint, such as at most 5 items, without an appropriate protocol.</li>
+<li>Merging carts with set union while discarding deletion information.</li>
+<li>Reversing vector dominance, or omitting causal context from the next write.</li>
+<li>Choosing multi-leader without accounting for conflict resolution and global constraints.</li>
+</ul></div>
+
+<h3 id="s6-4"><span class="fa">۶.۴ چک‌لیست مرور ۵ دقیقه‌ای قبل از مصاحبه</span><span class="en">6.4 Five-minute checklist before the interview</span></h3>
+
+<div class="fa"><ol>
+    <li>در ۳۰ ثانیه، سه خانوادهٔ تکثیر را با یک مزیت و یک بها مقایسه کن.</li>
+    <li>فرق sync / semisync / async را بگو و مشخص کن ack در هر حالت چه چیزی را تضمین می‌کند.</li>
+    <li>قصه failover رو تو سه گام و سه خطر تعریف کن — split brain و fencing رو حتماً بگو، وگرنه قاطی می‌کنی.</li>
+    <li>سه ناهنجاری lag رو با تضمین روبه‌روش و یه راه عملی برای هر کدوم ردیف کن.</li>
+    <li>چهار راه حل تعارض رو بلد باش: avoidance / LWW / manual / automatic — به‌علاوه تله سبد خرید.</li>
+    <li>تعریف happens-before و concurrent رو بگو + نقش version vector تو سوا کردن overwrite از تعارض.</li>
+    <li>ریاضی quorum (n و w و r با w + r > n) و سه مکانیزم repair رو روان بگو: read repair و hinted handoff و anti-entropy.</li>
+    <li>دو سه جمله درباره sloppy quorum و request hedging و gray failure بگو — نشون می‌ده عملیات رو می‌فهمی.</li>
+  </ol></div>
+<div class="en"><ol>
+<li>Compare the three replication families, with one benefit and one cost for each.</li>
+<li>Explain sync, semisync and async, including exactly what an acknowledgment promises.</li>
+<li>Trace failover through detection, selection and reconfiguration; include write loss, split brain and fencing.</li>
+<li>Match each lag anomaly to its read guarantee and one implementation approach.</li>
+<li>Compare avoidance, LWW, siblings and automatic merging, including the cart-deletion problem.</li>
+<li>Define happens-before and concurrency, then compare version vectors in the correct direction.</li>
+<li>Explain n, w, r, fixed-set overlap and the three repair paths: read repair, hinted handoff and anti-entropy.</li>
+<li>Explain sloppy quorum, request hedging and gray failure, including the availability and work costs.</li>
+</ol></div>
+
+</section>
+
+<section id="s7">
+
+<h2 class="reveal"><span class="secnum"><span class="fa">۷</span><span class="en">7</span></span> <span class="fa">تمرین‌های مصاحبه و آزمایشگاه</span><span class="en">Interview exercises and hands-on labs</span></h2>
+<p class="exercise-section-note"><span class="fa">این تمرین‌ها برای مسیر Backend / Distributed Systems در ۱۴ اکتبر ۲۰۲۶ بازبینی شدند. سطح مربوط به نسخهٔ مصاحبه‌ای است؛ زمان آزمایشگاه جداست.</span><span class="en">Reviewed on 14 October 2026 for Backend / Distributed Systems. Level refers to the interview brief; full-lab time is separate.</span> <a href="../exercise-audit.html"><span class="fa">روش ارزیابی و مسیر مطالعه</span><span class="en">Method and study path</span></a></p>
+
+<article class="exercise-block" id="exercise-1" data-reviewed-exercise="1">
+<h3><span class="fa">تمرین ۱ — lag را به دام بینداز</span><span class="en">Exercise 1 — trap the lag</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label priority-core"><span class="fa">اولویت اصلی</span><span class="en">Core priority</span></span><span class="exercise-label"><span class="fa">40 دقیقه بحث</span><span class="en">40 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">replica lag و consistency مستقیم به تجربهٔ کاربر وصلن. نصب replica رو می‌فرستیم توی آزمایشگاه تا دستت درد بگیره.</span><span class="en">Here&#x27;s the thing — replica lag and consistency hit the user experience directly. Replica setup itself belongs in the lab, where you&#x27;ll feel the pain hands-on.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">فرض کن کاربر پروفایلش رو ویرایش می‌کنه ولی read replica هنوز مقدار قدیمی می‌ده. با یه history کوتاه نشون بده read-your-writes و monotonic reads و causal consistency چطور می‌شکنن. routing به primary و session stickiness و version یا LSN barrier رو مقایسه کن و برای lag بی‌حد هم fallback بذار.</span><span class="en">Picture this, friend — a user edits their profile but a read replica still serves the old value. With a short history, show how read-your-writes, monotonic reads, and causal consistency break. Compare routing to the primary, session stickiness, and version/LSN barriers, and define a fallback for unbounded lag.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">sleep ثابت رو تضمین consistency حساب نمی‌کنی</span><span class="en">You never treat a fixed sleep as a consistency guarantee</span></li><li><span class="fa">دو تا replica رو با version دنبال می‌کنی</span><span class="en">You track two replicas by version</span></li><li><span class="fa">قیمت تازگی رو با latency و availability می‌سنجی</span><span class="en">You price freshness in latency and availability</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">اگه primary بعد از ACK بترکه، read-your-writes چقدر به durability replication وصله؟</span><span class="en">If the primary crashes right after ACK, how much does read-your-writes depend on replication durability?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳–۶ ساعت</span><span class="en">Extended hands-on laboratory · estimated 3–6 hours</span></summary><div class="fa"><p>یه اسکریپت ساده بنویس که روی پایگاه تک‌رهبر ناهمزمان (مثلاً PostgreSQL با یه read replica) می‌نویسه و فوری از follower می‌خونه. lag رو اندازه بگیر و بعد هر سه ناهنجاری رو عمداً بازتولید کن: خوندن نوشتهٔ خودت، عقب رفتن زمان (دو خوندن از دو replica) و به‌هم خوردن ترتیب علّی. برای هرکدوم یه راه‌حل عملی پیاده کن و نشون بده ناهنجاری رفع شده.</p></div><div class="en"><p>Write a small script against an async single-leader database (say PostgreSQL with one read replica): write, then immediately read from the follower. Measure the lag, then deliberately reproduce all three anomalies — reading your own writes, time moving backward (two reads from two replicas), and swapped causal order. Ship one practical fix per anomaly and show it gone.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch6-ex1"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-1"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://www.amazon.jobs/content/en/how-we-hire/sde-iii-interview-prep" target="_blank" rel="noopener">Amazon · SDE III interview preparation</a> · <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering" target="_blank" rel="noopener">Atlassian · engineering interview handbook</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch6-ex1"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+
+<article class="exercise-block" id="exercise-2" data-reviewed-exercise="2">
+<h3><span class="fa">تمرین ۲ — سبد خریدِ هم‌زمان</span><span class="en">Exercise 2 — the concurrent shopping cart</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label priority-role"><span class="fa">وابسته به نقش</span><span class="en">Role-specific</span></span><span class="exercise-label"><span class="fa">35 دقیقه بحث</span><span class="en">35 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">هر دو دستگاه اول milk:t1 و bread:t2 رو دیدن و فاز اول هیچ add تازه‌ای نداره. حذف tag دیده‌شده با حذف یه add هم‌زمان فرق داره.</span><span class="en">Think of it this way — both devices first observed milk:t1 and bread:t2, and phase one has no fresh adds. Removing an observed tag is a different beast from removing a concurrent new add.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">تصور کن دو تا دستگاه سبد مشترک دارن: هر دو اول milk:t1 و bread:t2 رو دیدن. بعد آفلاین می‌شن و هرکدوم یه آیتم شناخته‌شده رو حذف می‌کنه، بدون هیچ add تازه‌ای. حالا LWW و union سادهٔ siblings و OR-Set با tag و tombstone رو مقایسه کن. بعد add هم‌زمان با remove رو اضافه کن و semantics دلخواه محصول رو انتخاب کن.</span><span class="en">Think of it, friend — two devices share a cart and both first observed milk:t1 and bread:t2. They go offline, each removes a different known item, with no fresh adds at all. Compare LWW, a plain sibling union, and an OR-Set with tags and tombstones. Then add a concurrent add racing a remove, and pick the product semantics you actually want.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">LWW رو با clock skew و lost update تحلیل می‌کنی</span><span class="en">You analyze LWW through clock skew and lost updates</span></li><li><span class="fa">حذف دیده‌شده رو با add تازهٔ هم‌زمان قاطی نمی‌کنی</span><span class="en">You keep observed removals apart from fresh concurrent adds</span></li><li><span class="fa">GC کردن tombstone رو به causal stability وصل می‌کنی</span><span class="en">You tie tombstone collection to causal stability</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">یه دستگاه یه سال آفلاین بوده. tombstone رو کی می‌شه پاک کرد؟</span><span class="en">A device has been offline for a year. When is it safe to collect tombstones?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۲–۴ ساعت</span><span class="en">Extended hands-on laboratory · estimated 2–4 hours</span></summary><div class="fa"><p>دو دستگاه سبد <span class="ltr">{milk:t1, bread:t2}</span> رو دیدن و آفلاین می‌شن: A شیر و B نون رو حذف می‌کنه و هیچ add جدیدی نداریم. LWW کل سبد و نگه‌داشتن sibling با سیاست union صریح و OR-Set با tag یکتای هر add و حذف tagهای دیده‌شده رو مقایسه کن. نتیجه رو توی هر ترتیب ادغام و با پیام تکراری چک کن. بعد <span class="ltr">milk:t3</span> رو هم‌زمان با حذف دستگاه دیگه اضافه کن و برای add-wins و remove-wins قرارداد جدا بنویس. برای GC خون tombstone یا causal stability یا محدودیت معتبر عضویت و آفلاین بودن رو مشخص کن و برگشتن replica قدیمی رو هم بیازما؛ صرف انقضای تایمر دلیل امنی برای GC نیست.</p></div><div class="en"><p>Both devices observe <span class="ltr">{milk:t1, bread:t2}</span>, then go offline: A removes milk and B removes bread, with no new adds. Compare whole-cart LWW, siblings with an explicit union policy, and an OR-Set with unique add tags plus observed-tag removals. Check every merge order and duplicate delivery. Then add <span class="ltr">milk:t3</span> concurrently with the other device's remove, and write separate add-wins and remove-wins contracts. Justify tombstone GC with causal stability or an enforced membership/offline bound, and test an old replica rejoining — a bare timer never proves safe GC.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch6-ex2"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-2"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://arxiv.org/abs/1805.06358" target="_blank" rel="noopener">Preguiça, Baquero, Shapiro · CRDTs · 2018</a> · <a href="https://www.atlassian.com/company/careers/resources/interviewing/engineering" target="_blank" rel="noopener">Atlassian · engineering interview handbook</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch6-ex2"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+
+<article class="exercise-block" id="exercise-3" data-reviewed-exercise="3">
+<h3><span class="fa">تمرین ۳ — مرز تضمین‌های quorum</span><span class="en">Exercise 3 — quorum guarantee boundaries</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-staff"><span class="fa">L3 · Staff / Principal</span><span class="en">L3 · Staff / Principal</span></span><span class="exercise-label priority-role"><span class="fa">وابسته به نقش</span><span class="en">Role-specific</span></span><span class="exercise-label"><span class="fa">45 دقیقه بحث</span><span class="en">45 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">با membership ثابت، هر write quorum سه‌عضوی با هر read quorum سه‌عضوی از پنج عضو اشتراک داره. ولی تازگی به نسخه‌ها و دوام و عضویت هم وصله.</span><span class="en">Here&#x27;s the thing — with fixed membership, every three-node write quorum meets every three-node read quorum out of five nodes. But freshness still hangs on versions, durability, and membership.</span></p>
+<details class="interview-brief" open><summary><span class="fa">نسخهٔ بازبینی‌شده برای مصاحبه</span><span class="en">Reviewed interview brief</span></summary><p><span class="fa">قضیه اینه که n=5 و w=3 و r=3 داری. با شمارش مجموعه‌ها نشون بده از تقاطع quorumها چی گیرت میاد و چی گیرت نمیاد. نوشتن نصفه و ACK گمشده و جایگزینی stale و عوض شدن membership رو تحلیل کن. مانیتور staleness رو با version و probe و divergence طراحی کن. failure رو هم با rollback قاطی نکن.</span><span class="en">Here&#x27;s the thing, friend — with n=5, w=3, r=3, show by counting sets what quorum intersection gives you and what it doesn&#x27;t. Analyze partial writes, lost ACKs, stale replacement, and membership changes. Design staleness monitoring with versions, probes, and divergence, and don&#x27;t confuse failure with rollback.</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">membership و ACK بادوام رو از نامساوی جدا می‌کنی</span><span class="en">You separate membership and durable ACKs from the inequality</span></li><li><span class="fa">می‌فهمی نوشتن ناموفق هم می‌تونه دیده بشه</span><span class="en">You accept that a failed write can still become visible</span></li><li><span class="fa">بدون ترتیب log واحد سنجش تازگی رو تعریف می‌کنی</span><span class="en">You define a freshness measure without assuming log order</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">وسط rebalancing هم‌زمان، quorum قدیم و جدید چطور باید هم‌پوشانی داشته باشن؟</span><span class="en">During concurrent rebalancing, how should old and new quorums overlap?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۳–۶ ساعت</span><span class="en">Extended hands-on laboratory · estimated 3–6 hours</span></summary><div class="fa"><p>پنج replica با w=3 و r=3 و نسخهٔ مرتب توی همین مدل آموزشی بساز. اول با شمردن مجموعه‌ها ثابت کن <span class="ltr">w+r&gt;n</span> اشتراک می‌ده. پاسخ گمشده رو از ذخیره‌نشدن جدا ثبت کن؛ ACK باید به نوشتن بادوام وصل باشه. بعد بازسازی ناقص replica و تغییر membership بدون انتقال امن و نوشتن جزئیِ اعلام‌شده به‌عنوان ناموفق رو تزریق کن. برای هر history زمان ارسال و دوام و ACK و مقدار read رو نشون بده و بگو کدوم فرض نقض شده؛ خود نامساوی سر جاشه. مانیتور version divergence و probe خوندن بعد از نوشتن طراحی کن. فاصلهٔ عدد نسخه فقط توی مدل شمارنده معنا داره؛ اندازه‌گیری زمانی هم timestamp و ساعت مرجع و عدم‌قطعیت مشخص می‌خواد.</p></div><div class="en"><p>Simulate five replicas with w=3, r=3, and ordered versions in this teaching model. First prove <span class="ltr">w+r&gt;n</span> gives intersection by enumerating sets. Log a lost response separately from missing storage — ACKs must mean durable writes. Then inject stale replica restoration, an unsafe membership change, and a partially applied write reported as failed. For each history, show send time, durability, ACK, and read value, and name the premise that broke while the inequality itself holds. Design version-divergence monitoring plus read-after-write probes. Numeric version distance only means something for a counter model; time-based staleness needs a timestamp, a reference clock, and stated uncertainty.</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="../exercise-audit.html#ch6-ex3"><span class="fa">ارزیابی، سطح و شواهد این تمرین</span><span class="en">Assessment, level and evidence</span></a> · <a href="solutions.html#sol-3"><span class="fa">حل آموزشی این تمرین</span><span class="en">Worked solution</span></a> · <a href="https://groups.csail.mit.edu/tds/papers/Attiya/JACM95.pdf" target="_blank" rel="noopener">Attiya, Bar-Noy, Dolev · atomic registers · 1995</a> · <a href="https://jepsen.io/consistency/models" target="_blank" rel="noopener">Jepsen · consistency models</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?exercise=ch6-ex3"><span class="en">Open this exercise in the studio</span><span class="fa">این تمرین را در استودیو باز کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+
+<article class="exercise-block" id="exercise-4">
+<h3><span class="fa">تمرین ۴ — مهاجرت وسط طوفان</span><span class="en">Exercise 4 — migrate mid-storm</span></h3>
+<div class="exercise-labels"><span class="exercise-label level-senior"><span class="fa">L2 · Senior</span><span class="en">L2 · Senior</span></span><span class="exercise-label"><span class="fa">۴۵ دقیقه بحث</span><span class="en">45 min discussion</span></span></div>
+<p class="exercise-verdict"><span class="fa">اوایل ۲۰۲۲ است: فروشگاه پیام روی ۱۷۷ نود داد می‌زند، پیجر آتیش گرفته و رشد هم صبر نمی‌کند — این یکی را حفظ نکن، نقشه‌اش را بکش.</span><span class="en">It's early 2022: the message store is screaming at 177 nodes, the pager is on fire, and growth won't wait — don't memorize this one, plan it.</span></p>
+<details class="interview-brief" open><summary><span class="fa">صورت تمرین (حل‌نشده)</span><span class="en">The brief (unsolved)</span></summary><p><span class="fa">داستان از این قراره: سال ۲۰۱۷ با ۱۲ نود و میلیاردها پیام شروع کردی — کلید channel + time bucket، سه کپی، quorum. حالا تریلیون‌ها پیام روی ۱۷۷ نود خوابیده و پارتیشن‌های داغ دومینووار می‌ریزند: compaction عقب‌مانده، GC pause، خواندن‌هایی که باید memtable و چند SST را با هم شخم بزنند. نقشه مهاجرت به فروشگاه تازه را بکش: داده را چطور سریع منتقل می‌کنی، از کجا مطمئن می‌شوی مسیر تازه درست جواب می‌دهد، و cutover را کی و چطور می‌زنی.</span><span class="en">Here's the story: in 2017 you ran 12 nodes holding billions of messages — channel + time-bucket keys, three copies, quorum reads and writes. Now trillions of messages sit on 177 nodes and hot partitions fall like dominoes: compaction backlogs, GC pauses, reads that must dig through the memtable plus a pile of SSTs. Sketch the migration to a fresh store: how do you move the data fast, how do you trust the new path, and when and how do you cut over?</span></p><h4><span class="fa">معیار پاسخ خوب</span><span class="en">What a good answer demonstrates</span></h4><ul><li><span class="fa">رشد را با عدد می‌خواند: ۱۲ نودِ میلیاردها پیام کجا، ۱۷۷ نودِ تریلیون‌ها پیام کجا</span><span class="en">Reads growth in numbers: 12 nodes with billions versus 177 with trillions</span></li><li><span class="fa">اعتبارسنجی سایه (dual-read) را از تصمیم cutover جدا می‌کند و معیارش را می‌گوید</span><span class="en">Separates shadow (dual-read) validation from the cutover call and names the bar</span></li><li><span class="fa">قیمت سرعت را حساب می‌کند: برآورد چندماهه در برابر mover چندروزه، به‌علاوه سپر خواندنِ coalescing</span><span class="en">Prices the speed: a months-long estimate versus a days-long mover, plus the coalescing read shield</span></li></ul><p><b><span class="fa">پیگیری مصاحبه:</span><span class="en">Interview follow-up:</span></b> <span class="fa">اگه cutover وسط پیک ترافیک بلرزد، rollback داری یا فقط راه جلو بازه؟ معیارت برای «برگرد» چیه؟</span><span class="en">If the cutover wobbles mid-peak, do you have a rollback or only a way forward? What's your call-it-back bar?</span></p></details>
+<details class="lab-brief"><summary><span class="fa">آزمایشگاه تکمیلی · زمان تقریبی ۲–۴ ساعت</span><span class="en">Extended hands-on laboratory · estimated 2–4 hours</span></summary><div class="fa"><p>یه comparator اسباب‌بازی بنویس که هر خواندن را به دو فروشگاه (قدیم و تازه) می‌فرستد و اختلاف نتیجه را لاگ می‌کند؛ بعد روی ردیف‌های داغ coalescing را شبیه‌سازی کن — صد خواندن هم‌زمانِ یک ردیف فقط یک خواندن واقعی از دیسک بخواهد. آخرش معیار cutover خودت را بنویس: دیدن چه عددی یعنی دکمه را بزن؟</p></div><div class="en"><p>Build a toy comparator that sends every read to two stores (old and new) and logs mismatches; then simulate coalescing over hot rows — a hundred concurrent reads of one row should cost a single real disk read. Finish by writing your own cutover bar: what number makes you push the button?</p></div><p class="small"><span class="fa">برای یادگیریِ عمیق است؛ انجام کاملش در زمان بحثِ مصاحبه انتظار نمی‌رود.</span><span class="en">The full laboratory is optional depth work and is not expected within the discussion time.</span></p></details>
+<p class="exercise-evidence"><a href="diagrams/discord-migration-timeline.html"><span class="fa">نمودار کیس صنعتی</span><span class="en">Industry case diagram</span></a> · <a href="https://discord.com/blog/how-discord-stores-trillions-of-messages" target="_blank" rel="noopener">Discord · How Discord Stores Trillions of Messages · 2023</a></p>
+
+
+
+<!-- exercise-studio:start -->
+<a class="exercise-studio-link" href="../studio/index.html?chapter=6"><span class="en">Explore this chapter in the studio</span><span class="fa">این فصل را در استودیو آزمایش کن</span><span aria-hidden="true"> →</span></a>
+<!-- exercise-studio:end -->
+</article>
+
+<div class="doc-nav">
+  <a href="../ch5-encoding-evolution/index.html"><span class="fa">→ فصل ۵: کدگذاری و تکامل</span><span class="en">→ Chapter 5: Encoding and evolution</span></a>
+  <a href="../ch7-sharding/index.html"><span class="fa">فصل ۷: تقسیم ←</span><span class="en">Chapter 7: Sharding →</span></a>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<footer class="footer">
+  <div class="giant">DDIA<em>·</em>06</div>
+  <p class="small">
+    <span class="fa">بر پایه «Designing Data-Intensive Applications، ویرایش ۲» · فصل ۶ · نمودارها با Archify</span><span class="en">Based on “Designing Data-Intensive Applications, 2nd Edition” · Chapter 6 · Diagrams with Archify</span>
+  </p>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="../assets/concept-labs.js" defer></script>
+<script src="../assets/glossary-data.js"></script>
+<script src="../assets/glossary.js" defer></script>
+</body>
+</html>

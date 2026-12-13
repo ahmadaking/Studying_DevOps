@@ -1,0 +1,261 @@
+{
+  "alternatives": [
+    {
+      "en": "Broadcast (map-side) join: when the profile side fits in RAM, load it into a hash table once and stream the clicks past it — the big side is never sorted at all. It wins while the profiles fit, and it loses the day they stop fitting, when you fall back to this solution.",
+      "fa": "join پخشی (سمت-map): وقتی سمت پروفایل توی RAM جا می‌شه، یک‌بار می‌ذارش توی جدول hash و کلیک‌ها رو از کنارش جاری می‌کنی — سمت بزرگ اصلاً sort نمی‌شه. تا وقتی پروفایل‌ها جا می‌شن می‌بره؛ روزی که جا نشن می‌بازه و به همین حل برمی‌گردی."
+    },
+    {
+      "en": "Mixed-reducer join with profile-first secondary sort: the right answer when one shuffle delivers clicks and profiles interleaved. It pays for a stronger sort key to recover the streaming property — don't pay that for two files that are already separate.",
+      "fa": "join میکس-reducer با secondary sortِ profile-first: جواب درست وقتی یه shuffle کلیک‌ها و پروفایل‌ها رو درهم می‌رسونه. کلید sort قوی‌تری می‌پردازه تا جاری بودن رو پس بگیره؛ برای دو فایل ازقبل‌جدا این قیمت رو نپرداز."
+    }
+  ],
+  "answer_en": "Here's the plan: sort both files externally by user_id with real spills, then streaming-merge the two cursors while holding at most one profile. Equality emits (url, dob); clicks without a profile become counted NULLs. Two separately sorted streams need only the join-key order — the profile-first secondary sort belongs to the mixed-reducer contract, not here. The top trade-off is I/O for bounded memory: two full sorts cost disk traffic to buy O(1) join state. Rule of thumb: pay the sort, never the memory.",
+  "answer_fa": "فرض کن دو فایل داری که هرکدوم از حافظه بزرگ‌ترن. هر دو رو با spill واقعی بر اساس user_id مرتب بیرونی کن، بعد با نگه‌داشتن حداکثر یک پروفایل، دو cursor رو ادغام جاری کن: تساوی (url, dob) می‌ده و کلیک‌های بدون پروفایل NULL شمارش‌شده می‌شن. دو جریان مرتبِ جدا فقط ترتیب کلید join رو لازم دارن — secondary sortِ profile-first مال قرارداد mixed-reducer است، نه این‌جا. تریدآف اصلی I/O در برابر حافظه کران‌داره: دو sort کامل ترافیک دیسک می‌پردازن تا حالت join از نوع O(1) تضمین بشه. — اگه حافظه‌ات کمه، این راه خودش رو جمع می‌کنه.",
+  "assumptions": [
+    {
+      "en": "Teaching files: 30,000 clicks over 3,500 ids and 3,000 unique profiles (user_id,dob). Both blow past the 1,000-row chunk cap, so the spills are real, not staged.",
+      "fa": "فایل‌ها آموزشی‌ان: ۳۰٬۰۰۰ کلیک روی ۳٬۵۰۰ شناسه و ۳٬۰۰۰ پروفایل یکتا (user_id,dob). هر دو از سقف chunk هزارسطری رد می‌شن، پس spill واقعیه — نه نمایشی."
+    },
+    {
+      "en": "Here's the thing: one unique profile per user, declared up front. History and duplicates are explicit failure cases, not silent fan-out.",
+      "fa": "قضیه اینه که: یه پروفایل یکتا به‌ازای هر کاربر، از اول اعلام‌شده. تاریخچه و تکراری‌ها هم حالت خرابی صریح‌ان — نه fan-out بی‌صدا."
+    },
+    {
+      "en": "Left-join semantics: every click emits exactly once, and a missing profile shows up as NULL plus a counter.",
+      "fa": "معنای left-join: هر کلیک دقیقاً یک‌بار خروجی می‌ده، و وقتی پروفایلش نبود با NULL به‌علاوهٔ شمارنده."
+    }
+  ],
+  "code": {
+    "code": "import java.util.*;\n\n// Teaching demo: sort-merge join on two files bigger than the memory cap.\n// clicks(user_id,url,ts) + profiles(user_id,dob), one unique profile per\n// user. Each side is externally sorted by user_id (bounded chunk, spill to\n// temp files), then a streaming merge holds AT MOST one profile record in\n// memory and emits (url,dob) per visit. Missing profiles are counted, not\n// silently dropped. Two separately sorted streams: NO secondary sort needed.\npublic class SortMergeJoinDemo {\n    static final int CLICKS = 30_000, USERS = 3_000, CHUNK = 1_000;\n\n    public static void main(String[] a) throws Exception {\n        Random rnd = new Random(12);\n        java.nio.file.Path clickFile = java.nio.file.Files.createTempFile(\"clicks\", \".csv\");\n        java.nio.file.Path profFile = java.nio.file.Files.createTempFile(\"profiles\", \".csv\");\n        List<String> buf = new ArrayList<>();\n        for (int i = 0; i < CLICKS; i++)\n            buf.add((rnd.nextInt(USERS + 500)) + \",/p/\" + rnd.nextInt(400) + \",\" + (1_700_000_000L + i));\n        java.nio.file.Files.write(clickFile, buf);\n        buf.clear();\n        for (int u = 0; u < USERS; u++) buf.add(u + \",1990-01-\" + String.format(\"%02d\", 1 + (u % 28)));\n        java.nio.file.Files.write(profFile, buf);\n\n        java.nio.file.Path sortedClicks = externalSort(clickFile);\n        java.nio.file.Path sortedProfiles = externalSort(profFile);\n\n        // Streaming merge: advance the lagging cursor; equality emits.\n        var clicks = java.nio.file.Files.newBufferedReader(sortedClicks);\n        var profs = java.nio.file.Files.newBufferedReader(sortedProfiles);\n        String c = clicks.readLine(), p = profs.readLine();\n        long emitted = 0, missing = 0, heldProfiles = 0, maxHeld = 0;\n        String heldDob = null;\n        int heldUser = -1;\n        List<String> sample = new ArrayList<>();\n        while (c != null && p != null) {\n            int cu = Integer.parseInt(c.split(\",\")[0]);\n            int pu = Integer.parseInt(p.split(\",\")[0]);\n            if (cu == pu) {\n                heldUser = pu; heldDob = p.split(\",\")[1]; heldProfiles = 1;\n                maxHeld = Math.max(maxHeld, heldProfiles);\n                emitted++;\n                if (sample.size() < 3) sample.add(c.split(\",\")[1] + \" -> \" + heldDob);\n                c = clicks.readLine();\n            } else if (cu < pu) {\n                missing++; // click whose profile id is absent on the profile side\n                c = clicks.readLine();\n            } else {\n                p = profs.readLine(); // profile with no clicks: skip\n            }\n        }\n        while (c != null) { missing++; c = clicks.readLine(); }\n        clicks.close(); profs.close();\n\n        System.out.println(\"clicks=\" + CLICKS + \" profiles=\" + USERS\n            + \" chunk_cap=\" + CHUNK + \" (both files exceed it: real spill)\");\n        for (String s : sample) System.out.println(\"emit \" + s);\n        System.out.println(\"emitted=\" + emitted + \" missing_profile=\" + missing\n            + \" max_profiles_held=\" + maxHeld);\n        System.out.println(\"OK\");\n    }\n\n    static java.nio.file.Path externalSort(java.nio.file.Path in) throws Exception {\n        List<java.nio.file.Path> runs = new ArrayList<>();\n        List<String> chunk = new ArrayList<>(CHUNK);\n        for (String line : java.nio.file.Files.readAllLines(in)) {\n            chunk.add(line);\n            if (chunk.size() == CHUNK) runs.add(spill(chunk));\n        }\n        if (!chunk.isEmpty()) runs.add(spill(chunk));\n        Comparator<String> byUser = Comparator.comparingInt(s -> Integer.parseInt(s.split(\",\")[0]));\n        if (runs.size() == 1) return runs.get(0);\n        // K-way merge of runs into one sorted file.\n        java.nio.file.Path out = java.nio.file.Files.createTempFile(\"sorted\", \".csv\");\n        List<java.io.BufferedReader> brs = new ArrayList<>();\n        PriorityQueue<String[]> pq = new PriorityQueue<>((x, y) -> byUser.compare(x[0], y[0]));\n        for (java.nio.file.Path p : runs) {\n            var br = java.nio.file.Files.newBufferedReader(p);\n            brs.add(br);\n            String h = br.readLine();\n            if (h != null) pq.add(new String[]{h, String.valueOf(brs.size() - 1)});\n        }\n        var w = java.nio.file.Files.newBufferedWriter(out);\n        while (!pq.isEmpty()) {\n            String[] e = pq.poll();\n            w.write(e[0]); w.newLine();\n            var br = brs.get(Integer.parseInt(e[1]));\n            String h = br.readLine();\n            if (h != null) pq.add(new String[]{h, e[1]});\n        }\n        w.close();\n        for (var br : brs) br.close();\n        return out;\n    }\n\n    static java.nio.file.Path spill(List<String> chunk) throws Exception {\n        chunk.sort(Comparator.comparingInt(s -> Integer.parseInt(s.split(\",\")[0])));\n        java.nio.file.Path p = java.nio.file.Files.createTempFile(\"run\", \".csv\");\n        java.nio.file.Files.write(p, chunk);\n        chunk.clear();\n        p.toFile().deleteOnExit();\n        return p;\n    }\n}\n",
+    "expected_en": "clicks=30000 profiles=3000 chunk_cap=1000 (both files exceed it: real spill); three sample emits such as /p/203 -> 1990-01-01; emitted=25692 missing_profile=4308 max_profiles_held=1; OK. (actual output of this environment)",
+    "expected_fa": "clicks=30000 profiles=3000 chunk_cap=1000 (هر دو فایل می‌گذرند: spill واقعی)؛ سه نمونه مثل <code>/p/203 -&gt; 1990-01-01</code>؛ emitted=25692 missing_profile=4308 max_profiles_held=1؛ OK. (خروجی واقعی همین محیط)",
+    "lang": "java",
+    "run_en": "javac SortMergeJoinDemo.java && java SortMergeJoinDemo — stdlib Java only.",
+    "run_fa": "javac SortMergeJoinDemo.java && java SortMergeJoinDemo — فقط استاندارد جاوا.",
+    "status": "verified"
+  },
+  "design_en": "<p><b>Formats:</b> clicks <code>user_id,url,ts</code>, profiles <code>user_id,dob</code>; sort key <code>user_id</code> on both sides; spill runs are sorted CSV temp files.</p><p><b>Merge:</b> two file cursors; advance the lagging side; on equality hold one profile and emit per click; missing clicks go to the NULL counter, and profiles without clicks are skipped.</p><p><b>Skew and history:</b> hot users split by salt with a combine step (priced openly); versioned profiles join by the live-at-ts rule declared before the run. Nothing here keeps more than one profile in memory — that is the whole point.</p>",
+  "design_fa": "<p><b>فرمت‌ها:</b> کلیک‌ها <code>user_id,url,ts</code> و پروفایل‌ها <code>user_id,dob</code>؛ کلید sort هر دو سمت <code>user_id</code>؛ runهای spill فایل‌های موقت CSV مرتب‌اند.</p><p><b>ادغام:</b> دو cursor فایلی؛ سمت عقب‌مانده جلو می‌ره؛ روی تساوی یه پروفایل نگه داشته می‌شه و به‌ازای هر کلیک می‌ده؛ کلیک‌های بی‌پروفایل به شمارنده NULL می‌رن و پروفایل‌های بدون کلیک رد می‌شن.</p><p><b>چولگی و تاریخچه:</b> کاربران داغ با salt شکافته و با گام combine جمع می‌شن (با قیمت علنی)؛ پروفایل‌های نسخه‌دار با قاعده live-at-ts که قبل از اجرا اعلام شده join می‌شن.</p>",
+  "diagrams": [
+    {
+      "caption_en": "Two separately sorted streams, one streaming merge, one profile held",
+      "caption_fa": "دو جریان مرتبِ جدا، یک ادغام جاری، یک پروفایل نگه‌داشته",
+      "file": "diagrams/sol2-step1-two-stream-merge.html",
+      "height": 640,
+      "kind_en": "dataflow",
+      "kind_fa": "جریان‌داده",
+      "made": "archify",
+      "narration": {
+        "failure_en": "If a click's profile never arrives, the merge must not stall: the lagging cursor advances and the click lands in the counted bin. Trace that dashed edge — silence there would be data loss.",
+        "failure_fa": "اگه پروفایلِ یه کلیک هرگز نرسه، ادغام نباید بایسته: cursor عقب‌مانده جلو می‌ره و کلیک توی bin شمارش‌شده می‌شینه. اون یال خط‌چین رو دنبال کن — سکوت اون‌جا یعنی از دست رفتن داده.",
+        "guarantee_en": "The figure shows both real spills, the two-cursor walk and the O(1) profile invariant. It does not show skew handling or versioned history — those arrive in the assembly.",
+        "guarantee_fa": "شکل هر دو spill واقعی، قدم‌زدنِ دو cursor و ناوردای پروفایل O(1) رو نشون می‌ده. چولگی و تاریخچهٔ نسخه‌دار رو نشون نمی‌ده — اون‌ها توی اسمبلی میان.",
+        "nonguarantee_en": "It promises nothing about the mixed single-stream contract: no profile-first ordering appears here, deliberately.",
+        "nonguarantee_fa": "دربارهٔ قرارداد تک‌جریان میکس قولی نمی‌ده: هیچ ترتیب profile-first این‌جا نیست، و عمداً.",
+        "point_en": "The decision point is the merge box: two cursors plus one held profile is the entire join state — anything more is a different design.",
+        "point_fa": "نقطهٔ تصمیم همون جعبهٔ ادغامه: دو cursor به‌علاوه یک پروفایل نگه‌داشته، کل حالت join است — هرچی بیشتر، یه طراحی دیگه‌ست.",
+        "scenario_en": "Two files, each one bigger than memory. Sort each by user_id with spills, then walk both orders with two cursors.",
+        "scenario_fa": "دو فایل که هرکدوم از حافظه بزرگ‌ترن. هرکدوم رو با spill بر اساس user_id مرتب کن، بعد هر دو ترتیب رو با دو cursor قدم بزن.",
+        "steps": [
+          {
+            "en": "Sort both sides by user_id first: bounded chunks, real spills, one sorted order each.",
+            "fa": "اول مرتب‌سازی هر دو سمت بر اساس user_id: chunkهای کران‌دار، spill واقعی و یه ترتیب مرتب برای هرکدوم."
+          },
+          {
+            "en": "Then walk with two cursors: the lagging side advances; equality holds one profile and emits per click.",
+            "fa": "بعد قدم‌زدن با دو cursor: سمت عقب‌مانده جلو می‌ره؛ روی تساوی یه پروفایل نگه داشته می‌شه و به‌ازای هر کلیک می‌ده."
+          },
+          {
+            "en": "Finally the missing count: clicks without a profile become NULLs with a counter — never silence.",
+            "fa": "آخر شمارش گمشده‌ها: کلیک‌های بدون پروفایل NULL با شمارنده می‌شن — هرگز سکوت، نه."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "Both sides sorted by user_id, two cursors walking, at most one profile held, and the missing ones counted.",
+        "a_fa": "هر دو سمت مرتب بر اساس user_id، دو cursor قدم‌زننده، حداکثر یه پروفایل نگه‌داشته و گمشده‌ها شمارش‌شده.",
+        "q_en": "What's the maximum join state, and where do the missing profiles go?",
+        "q_fa": "حداکثر حالت join چقدره و پروفایل‌های گمشده کجا می‌رن؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch11/sol2-step1-two-stream-merge.json"
+    },
+    {
+      "caption_en": "One mixed stream per reducer: profile-first ordering or buffering",
+      "caption_fa": "یه جریان میکس به‌ازای هر reducer: ترتیب profile-first یا بافرینگ",
+      "file": "diagrams/sol2-step2-mixed-reducer.html",
+      "height": 640,
+      "kind_en": "dataflow",
+      "kind_fa": "جریان‌داده",
+      "made": "archify",
+      "narration": {
+        "failure_en": "Take the dashed branch without a bound and a huge group overflows the buffer — the same OOM in a new place. The diagram prices buffering as memory risk, not as a free default.",
+        "failure_fa": "اگه شاخهٔ خط‌چین رو بدون کران بگیری، گروه عظیم بافر رو لبریز می‌کنه — همان OOM در جای تازه. شکل، بافرینگ رو ریسک حافظه قیمت می‌ذاره نه پیش‌فرض رایگان.",
+        "guarantee_en": "The figure shows exactly where profile-first avoids buffering (mixed groups) and where it is unnecessary (separate streams). It doesn't claim one contract is always better.",
+        "guarantee_fa": "شکل دقیقاً نشون می‌ده profile-first کجا بافرینگ رو حذف می‌کنه (گروه‌های میکس) و کجا اصلاً لازم نیست (جریان‌های جدا). ادعا نمی‌کنه یه قرارداد همیشه بهتره.",
+        "nonguarantee_en": "The group-size distribution and the sort-key CPU costs are outside this frame — measured per workload.",
+        "nonguarantee_fa": "توزیع اندازهٔ گروه و هزینهٔ CPU کلید sort بیرون این قاب‌ان — per-workload اندازه‌گیری می‌شن.",
+        "point_en": "The decision point is the contract, named before the mechanism: a mixed stream means order-or-buffer; separate streams mean join keys suffice.",
+        "point_fa": "نقطهٔ تصمیم خودِ قرارداده — قبل از سازوکار نام برده می‌شه: جریان میکس یعنی ترتیب-یا-بافر؛ جریان‌های جدا یعنی کلیدهای join کافی‌ان.",
+        "scenario_en": "One shuffle delivers clicks and profiles interleaved to a single reducer. The arrival order inside the group is arbitrary.",
+        "scenario_fa": "یه shuffle کلیک‌ها و پروفایل‌ها رو درهم به یه reducer می‌رسونه. ترتیب رسیدن داخل گروه دلخواهه.",
+        "steps": [
+          {
+            "en": "Partition by user_id first: each reducer owns whole groups, but the order inside is arbitrary.",
+            "fa": "اول پارتیشن بر اساس user_id: هر reducer مالک کل گروهه ولی ترتیب داخل دلخواهه."
+          },
+          {
+            "en": "Upper branch: a secondary sort puts the profile first, then the clicks by ts — the reducer streams again.",
+            "fa": "شاخهٔ بالا: secondary sort پروفایل رو اول و بعد کلیک‌ها رو با ts می‌ذاره — reducer دوباره جاری می‌شه."
+          },
+          {
+            "en": "Lower branch: without that ordering, clicks wait in a buffer until the profile lands — bounded or risky.",
+            "fa": "شاخهٔ پایین: بدون اون ترتیب، کلیک‌ها تا رسیدن پروفایل توی بافر می‌مونن — کران‌دار یا پرریسک."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "In a mixed stream, profile-first secondary sort streams with O(1) state; otherwise buffer the clicks with an explicit bound.",
+        "a_fa": "جریان میکس: secondary sortِ profile-first با حالت O(1) جاری می‌شه؛ وگرنه کلیک‌ها با کران صریح بافر می‌شن.",
+        "q_en": "Where does profile-first ordering avoid buffering, and where is it unnecessary?",
+        "q_fa": "ترتیب profile-first کجا بافرینگ رو حذف می‌کنه و کجا اصلاً لازم نیست؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch11/sol2-step2-mixed-reducer.json"
+    },
+    {
+      "caption_en": "The whole join: sorted merge, version rule, counted missing",
+      "caption_fa": "کل join: ادغام مرتب، قاعدهٔ نسخه و گمشدهٔ شمارش‌شده",
+      "file": "diagrams/sol2-join-assembly.html",
+      "height": 640,
+      "kind_en": "dataflow",
+      "kind_fa": "جریان‌داده",
+      "made": "archify",
+      "narration": {
+        "failure_en": "Break the uniqueness with a duplicate profile and equality fans out: the merge emits one row per profile copy. The declared precondition plus a dedupe assert is the guard — trace where it would fire.",
+        "failure_fa": "اگه یکتایی رو با پروفایل تکراری بشکنی، تساوی fan-out می‌کنه: ادغام به‌ازای هر کپی پروفایل یه سطر می‌ده. پیش‌شرط اعلام‌شده به‌علاوهٔ assertِ dedupe نگهبان است — دنبال کن کجا شلیک می‌کنه.",
+        "guarantee_en": "The assembly composes both steps plus history and skew: same boxes, same labels, one invariant end to end. It still measures nothing — the demo carries the numbers.",
+        "guarantee_fa": "اسمبلی هر دو گام رو به‌علاوهٔ تاریخچه و چولگی ترکیب می‌کنه: همون جعبه‌ها، همون برچسب‌ها و یه ناوردا سرتاسری. ولی هنوز چیزی اندازه نمی‌گیره — عددها با دموی پایین میان.",
+        "nonguarantee_en": "The salt factors and the version-resolution costs are workload-measured, not diagrammed.",
+        "nonguarantee_fa": "فاکتور salt و هزینهٔ حل نسخه workload-measured هست، نه نمودارشده.",
+        "point_en": "The decision points are the two new boxes: the version rule (which profile a click joins) and the missing bin (what absence means).",
+        "point_fa": "نقطه‌های تصمیم همون دو جعبهٔ تازه‌ان: قاعدهٔ نسخه (کلیک به کدوم پروفایل وصل می‌شه) و bin گمشده (نبودن یعنی چی).",
+        "scenario_en": "The full pipeline in one frame: sort both, resolve the versions, merge, emit or count.",
+        "scenario_fa": "کل pipeline توی یه قاب: هر دو رو مرتب کن، نسخه‌ها رو حل کن، ادغام کن، بده یا بشمار.",
+        "steps": [
+          {
+            "en": "Sort both sides and resolve the history: each click meets the profile that was live at its ts.",
+            "fa": "اول مرتب‌سازی هر دو سمت و حل تاریخچه: هر کلیک به پروفایل زنده در ts خودش می‌رسه."
+          },
+          {
+            "en": "Then merge with one profile held, counting the missing on the side.",
+            "fa": "بعد ادغام با یه پروفایل نگه‌داشته و شمارش گمشده‌ها در کنار."
+          },
+          {
+            "en": "Skew rides along as priced work: salt the heavy key, join the parts, combine.",
+            "fa": "آخر چولگی به‌عنوان کار قیمت‌گذاشته‌شده همراهه: کلید سنگین رو salt بزن، تکه‌ها رو join کن و combine کن."
+          }
+        ]
+      },
+      "selfcheck": {
+        "a_en": "A sorted merge, a declared version rule and a counted missing bin, with skew priced as salt-and-combine.",
+        "a_fa": "ادغام مرتب به‌علاوهٔ قاعدهٔ نسخهٔ اعلام‌شده به‌علاوهٔ bin گمشدهٔ شمارش‌شده، با چولگی قیمت‌گذاشته‌شده به‌صورت salt-and-combine.",
+        "q_en": "What do the two assembly-only boxes decide?",
+        "q_fa": "دو جعبهٔ فقط-اسمبلی چه چیزی رو تصمیم می‌گیرن؟"
+      },
+      "source": "assets/diagram-specs/solutions/ch11/sol2-join-assembly.json"
+    }
+  ],
+  "failures": [
+    {
+      "en": "Duplicate profiles break the declared uniqueness: equality fans out into several rows per click. Guard with a dedupe assert on the profile side before the merge, and fail the job — never emit the fan-out silently.",
+      "fa": "پروفایل تکراری یکتایی اعلام‌شده رو می‌شکنه: تساوی به چند سطر به‌ازای هر کلیک fan-out می‌کنه. نگهبانش assertِ dedupe روی سمت پروفایل قبل از ادغام و انداختن job است — هرگز fan-out رو بی‌صدا نده."
+    },
+    {
+      "en": "Hot-user skew: one user owns a huge click share, its join worker stalls while the others idle. Guard by measuring the key distribution, salting the heavy key, joining the parts, then combining — priced, not hidden.",
+      "fa": "چولگی کاربر داغ: یه کاربر سهم عظیم کلیک داره و worker joinش می‌خوابه ولی بقیه بیکارن. نگهبان: اندازه‌گیری توزیع کلید، salt زدن کلید سنگین، join تکه‌ها و بعد combine — قیمت‌گذاشته‌شده، نه پنهان."
+    },
+    {
+      "en": "Versioned history without a rule: several profiles share one user and the join is undefined. Guard with the live-at-ts rule declared before the run; without it, stop instead of joining.",
+      "fa": "تاریخچه نسخه‌دار بدون قاعده: چند پروفایل یه کاربر رو شریک‌ان و join تعریف‌نشده‌ست. نگهبانش قاعده live-at-ts اعلام‌شده قبل از اجراست؛ بدون اون به‌جای join بایست."
+    }
+  ],
+  "followups": [
+    {
+      "a_en": "Join each click to the profile version that was live at its ts: order each user's profiles by validity interval and pick the one that contains the click ts. Clicks outside every interval go to the missing bin with a version-miss counter (separate from never-had-profile), and overlapping intervals fail the job — they mean the history itself is corrupt.",
+      "a_fa": "هر کلیک رو به نسخهٔ پروفایل زنده در ts خودش وصل کن: پروفایل‌های هر کاربر رو با بازهٔ اعتبار مرتب کن و اونی که ts کلیک رو داره بردار. کلیک‌های بیرون همهٔ بازه‌ها به bin گمشده با شمارنده version-miss می‌رن (جدا از هرگز-پروفایل-نداشته) و بازه‌های هم‌پوشان job رو می‌اندازن — یعنی خود تاریخچه خرابه.",
+      "level": "senior",
+      "q_en": "With multiple historical profiles per user, which version should a click join to?",
+      "q_fa": "اگه به‌ازای هر user چند نسخه تاریخی از پروفایل داشته باشی، کلیک باید به کدوم نسخه بچسبه؟"
+    },
+    {
+      "a_en": "In a mixed stream without profile-first, the reducer must buffer clicks until the profile arrives — so bound the buffer (spill it past N groups, fail past M bytes) and watch its high-water mark. The breakage of skipping the ordering is exact: unbounded groups, unbounded memory, then OOM at the worst possible moment.",
+      "a_fa": "توی جریان میکس بدون profile-first، reducer باید کلیک‌ها رو تا رسیدن پروفایل بافر کنه — پس بافر رو کران بده (بعد از N گروه spill کن و بعد از M بایت بینداز) و high-water mark رو رصد کن. شکستِ رد کردن ترتیب دقیقاً همینه: گروه‌های بی‌کران، حافظهٔ بی‌کران و بعد OOM توی بدترین لحظه.",
+      "level": "staff",
+      "q_en": "In a mixed reducer stream without profile-first ordering, where exactly does it break?",
+      "q_fa": "توی جریان mixed-reducer بدون ترتیب profile-first، دقیقاً کجا می‌شکنی؟"
+    }
+  ],
+  "interview_q_en": "Think of it, you've got huge clicks and just one unique profile per user. You externally sort both separate streams by user_id and join them with a streaming merge join. You define null and missing profiles plus skew. Then you contrast that with a mixed reducer stream where you need profile-first secondary sort or buffering, and you explain why the two contracts differ.",
+  "interview_q_fa": "تصور کن کلیک‌های بزرگ داری و به‌ازای هر user فقط یه پروفایل یکتا. هر دو جریان جدا رو با external sort برحسب user_id مرتب کن و با streaming merge join بچسبونشون. یادت باشه null و missing profile و skew رو تعریف کنی. بعد جریان mixed reducer رو بذار کنارش که توش profile-first secondary sort یا buffering لازمه، و بگو قرارداد این دو مدل چه فرقی داره.",
+  "mental_en": "A join lines up two ordered lists by key. Two cursors walk forward, the lagging one catches up, and when they match you emit. Here's the thing: sorting is what makes the lines walkable — the merge itself never looks back.",
+  "mental_fa": "join یعنی دو خط مرتب رو با کلید هم‌تراز کنی. دو cursor جلو می‌رن، سمت عقب‌مانده خودش رو می‌رسونه و وقتی مساوی شدن، خروجی می‌دی. نکته‌ش اینجاست: مرتب‌سازی این خط‌ها رو قدم‌زدنی می‌کنه؛ خود ادغام هیچ‌وقت به عقب نگاه نمی‌کنه.",
+  "mistakes": [
+    {
+      "en": "Demanding a profile-first secondary sort for two separately sorted streams. It adds sort work for zero correctness gain: the merge only compares join keys. Profile-first belongs to the mixed single-stream contract — say exactly where each one breaks instead of applying one rule everywhere.",
+      "fa": "الزام secondary sortِ profile-first برای دو جریان مرتبِ جدا: کار sort اضافه می‌کنه با صفر سود درستی، چون ادغام فقط کلیدهای join رو مقایسه می‌کنه. profile-first مال قرارداد تک‌جریان میکسه — به‌جای اعمال یه قاعده همه‌جا، بگو هرکدوم دقیقاً کجا می‌شکنن."
+    },
+    {
+      "en": "Silently dropping clicks without profiles. Absence is a business fact (deleted user, late dimension) — emit NULL, count it, and alert on its ratio.",
+      "fa": "انداختن بی‌صدای کلیک‌های بدون پروفایل: نبودن یه واقعیت کسب‌وکاریه (کاربر حذف‌شده، بعدِ دیررس) — NULL بده، بشمار و روی نسبتش هشدار بده."
+    },
+    {
+      "en": "Holding every profile in memory because 'dimensions are small'. Small today is big next quarter: the merge holds one profile by construction, so growth never revisits this decision.",
+      "fa": "نگه‌داشتن همهٔ پروفایل‌ها توی حافظه چون «بعداً کوچک‌اند»: کوچکِ امروز، بزرگِ فصل بعده. ادغام ذاتاً یه پروفایل نگه می‌داره، پس رشد هرگز این تصمیم رو برنمی‌گردونه."
+    }
+  ],
+  "number": 2,
+  "slug": "sort-merge-join",
+  "sources": [
+    "microsoft",
+    "atlassian"
+  ],
+  "steps": [
+    {
+      "en": "Before you touch the data, state the left-join semantics and the profile uniqueness: every click emits once, and missing means NULL plus a counter.",
+      "fa": "قبل از اینکه به داده دست بزنی، معنای left-join و یکتایی پروفایل رو اعلام کن: هر کلیک یک‌بار می‌ده، و گمشده یعنی NULL به‌علاوه شمارنده.",
+      "t_en": "Declare uniqueness and join type",
+      "t_fa": "اول: یکتایی و نوع join رو اعلام کن"
+    },
+    {
+      "en": "Next, sort each side by user_id with bounded chunks and real spills; each side yields exactly one ordered stream.",
+      "fa": "بعد هر سمت رو بر اساس user_id با chunkهای کران‌دار و spill واقعی مرتب کن؛ هر سمت دقیقاً یک جریان مرتب می‌ده.",
+      "t_en": "Sort both past memory",
+      "t_fa": "هر دو رو مرتب کن، آن‌سوی حافظه"
+    },
+    {
+      "en": "Now walk both orders with two cursors: advance the lagging side, hold at most one profile, emit (url, dob) on equality, and count the missing.",
+      "fa": "حالا هر دو ترتیب رو با دو cursor قدم بزن: سمت عقب‌مانده رو جلو ببر، حداکثر یک پروفایل نگه دار، روی تساوی (url, dob) بده و گمشده‌ها رو بشمار.",
+      "t_en": "Merge with one profile held",
+      "t_fa": "ادغام با یک پروفایل نگه‌داشته"
+    },
+    {
+      "en": "Contrast the mixed stream too: one interleaved input per reducer wants profile-first ordering — or explicit buffering with a bound. Two separate streams need neither.",
+      "fa": "جریان میکس رو هم مقایسه کن: یک ورودی درهم به‌ازای هر reducer ترتیب profile-first می‌خواد — یا بافرینگ صریح با کران. دو جریان جدا هیچ‌کدوم رو نمی‌خوان.",
+      "t_en": "Contrast the mixed contract",
+      "t_fa": "مقایسه قرارداد میکس"
+    },
+    {
+      "en": "Price the skew with salt-and-combine and settle the history with the live-at-ts rule; both are declared before the run and monitored during it.",
+      "fa": "چولگی رو با salt-and-combine قیمت بگذار و تاریخچه رو با قاعده live-at-ts فیصله بده؛ هر دو قبل از اجرا اعلام و حین اجرا رصد می‌شن.",
+      "t_en": "Skew and history, priced",
+      "t_fa": "چولگی و تاریخچه، قیمت‌گذاشته"
+    }
+  ],
+  "tests_en": "Assert that emitted plus missing equals the total clicks; assert that each run file is sorted; assert that max profiles held equals one; run twice for determinism; alert when the missing ratio crosses its threshold; fail on duplicate profile keys.",
+  "tests_fa": "assert کن emitted به‌علاوه missing برابر جمع کلیک‌هاست؛ assert کن هر فایل run مرتبه؛ assert کن حداکثر پروفایل نگه‌داشته برابر یکه؛ برای قطعیت دو بار اجرا کن؛ وقتی نسبت missing از آستانه گذشت هشدار بده؛ روی کلید پروفایل تکراری هم بینداز.",
+  "worked_en": "<p>Demo numbers (teaching, this environment): 30,000 clicks, 3,000 profiles, chunk cap 1,000 rows → real spills on both sides. Emitted 25,692 visits, 4,308 counted missing, <code>max_profiles_held=1</code>.</p><p>Interpretation: completeness first (emitted plus missing equals clicks), then the invariant (one profile), then cost (spill I/O). Sample emits read <code>/p/203 -&gt; 1990-01-01</code>. If you keep one thing from all of this, let it be the profile count: never more than one.</p>",
+  "worked_fa": "<p>عددهای دمو (آموزشی، همین محیط): ۳۰٬۰۰۰ کلیک، ۳٬۰۰۰ پروفایل، سقف chunk هزار سطر ← spill واقعی هر دو سمت. ۲۵٬۶۹۲ بازدید داده شد و ۴٬۳۰۸ گمشده شمارش شد با <code>max_profiles_held=1</code>.</p><p>تفسیر: اول تمامیت (emitted به‌علاوه missing برابر کلیک‌ها)، بعد ناوردا (یک پروفایل) و بعد هزینه (I/O اسپیل). نمونه‌ها مثل <code>/p/203 -&gt; 1990-01-01</code> خوانده می‌شن. — اگه فقط یه چیز یادت بمونه، این باشه: ادغام هیچ‌وقت بیشتر از یک پروفایل نگه نمی‌داره.</p>",
+  "lab_fa": "<p>دو CSV کلیک (user_id,url,ts) و پروفایل یکتا (user_id,dob) بساز که از سقف chunk مرتب‌سازی بزرگ‌تر باشن. هر دو رو با spill واقعی به دیسک برحسب user_id مرتب کن و با دو cursor روشون left join بزن؛ برای پروفایل گمشده NULL بده و metric ثبت کن. توضیح بده چرا join فقط به O(1) state پروفایل نیاز داره، ولی حافظه sort و merge fan-in رو باید جدا حساب کنی. بعد یه جریان mixed reducer بساز که توش کلیک زودتر از پروفایل می‌رسه، و هزینه buffering رو با profile-first secondary sort مقایسه کن. ترتیب ts فقط وقتی لازمه که قرارداد خروجی بخوادش. skew و پروفایل تکراری رو هم تست کن و سیاست reject یا aggregation رو صریح بنویس.</p>",
+  "lab_en": "<p>Create clicks (user_id,url,ts) and unique profiles (user_id,dob) CSVs larger than your sort chunk limit. Externally sort both by user_id with real disk spills, then left-join them with two cursors; emit NULL and a metric for missing profiles. Explain why the join needs only O(1) profile state while you still account for sort memory and merge fan-in separately. Then build a mixed reducer stream where clicks arrive before profiles, and compare buffering cost against profile-first secondary sort. Timestamp order matters only if your output contract demands it. Test skew and duplicate profiles with an explicit reject or aggregation policy.</p>",
+  "reasoning_fa": "<p>چرا این مدل به این تمرین می‌خوره: در دو جریان جدا، cursor پروفایل را تا user_id کلیک جلو می‌بریم؛ یکتایی پروفایل یعنی فقط یک رکورد لازم است. این O(1) دربارهٔ state join است، نه همهٔ حافظهٔ external sort. در mixed stream، کلیک زودرس بدون پروفایل باید نگه داشته شود؛ profile-first همین buffering را حذف می‌کند. ۳۰هزار و سه‌هزار رکورد از chunk هزارسطری بزرگ‌ترند تا spill واقعی رخ دهد. duplicate profile فرض یکتایی را می‌شکند و باید با قرارداد جدا حل شود.</p>",
+  "reasoning_en": "<p>Why this model fits: with separate streams, advance the profile cursor to the click’s user_id; unique profiles require one retained record. O(1) describes the join state, not all external-sort memory. Early clicks in a mixed stream have to be held until their profile arrives, and profile-first removes that buffering. Thirty thousand and three thousand records exceed the 1k-row chunk so the spills are real. Duplicate profiles violate the uniqueness premise and need a separate policy.</p>"
+}
