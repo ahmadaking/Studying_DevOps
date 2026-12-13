@@ -53,7 +53,6 @@ It covers IAM fundamentals, identities, policies, authorization, STS, cross-acco
 | 04  | IAM Permissions Boundaries          | In progress |
 Each lab will include its Terraform configuration, implementation notes, deployment instructions, validation commands, and cleanup instructions.
 
->
 
 ## Technical Stack
 
