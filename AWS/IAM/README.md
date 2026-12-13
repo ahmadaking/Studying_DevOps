@@ -43,19 +43,18 @@ The complete study guide is maintained separately:
 [AWS IAM — Complete Study Guide](../My_Study/1.IAM.md)
 
 It covers IAM fundamentals, identities, policies, authorization, STS, cross-account access, federation, security, Terraform, troubleshooting, and architecture considerations.
-
 ## Terraform Hands-on Labs
 
-|   |   |   |
-| - | - | - |
-|   |   |   |
-|   |   |   |
-|   |   |   |
-|   |   |   |
+![](Attachments/image-01.png)
 
+| Lab | Topic                               | Status      |
+| --- | ----------------------------------- | ----------- |
+| 01  | IAM Users and Groups                | In progress |
+| 02  | Customer-Managed IAM Policies       | In progress |
+| 03  | EC2 IAM Roles and Instance Profiles | In progress |
+| 04  | IAM Permissions Boundaries          | In progress |
 Each lab will include its Terraform configuration, implementation notes, deployment instructions, validation commands, and cleanup instructions.
 
->
 
 ## Technical Stack
 
