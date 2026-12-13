@@ -45,7 +45,7 @@ The complete study guide is maintained separately:
 It covers IAM fundamentals, identities, policies, authorization, STS, cross-account access, federation, security, Terraform, troubleshooting, and architecture considerations.
 ## Terraform Hands-on Labs
 
-![](Attachments/Screenshot%202026-12-13%20at%205.32.02%20PM.png)
+![](Attachments/image-01.png)
 
 | Lab | Topic                               | Status      |
 | --- | ----------------------------------- | ----------- |
