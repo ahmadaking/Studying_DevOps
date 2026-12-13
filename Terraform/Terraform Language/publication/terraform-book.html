@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Terraform Language — Complete Syntax Guide</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="terraform-book.css" />
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Terraform Language — Complete Syntax Guide</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#terraform-language--complete-syntax-guide"><span
+class="toc-section-number">1</span> Terraform Language — Complete Syntax
+Guide</a>
+<ul>
+<li><a href="#introduction-to-terraform-and-hcl"><span
+class="toc-section-number">1.1</span> Introduction to Terraform and
+HCL</a>
+<ul>
+<li><a href="#basic-terraform-file-structure"><span
+class="toc-section-number">1.1.1</span> Basic Terraform File
+Structure</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#basic-hcl-syntax"><span
+class="toc-section-number">2</span> Basic HCL Syntax</a>
+<ul>
+<li><a href="#blocks"><span class="toc-section-number">2.1</span>
+Blocks</a></li>
+<li><a href="#arguments"><span class="toc-section-number">2.2</span>
+Arguments</a></li>
+<li><a href="#nested-blocks"><span class="toc-section-number">2.3</span>
+Nested Blocks</a></li>
+<li><a href="#comments"><span class="toc-section-number">2.4</span>
+Comments</a></li>
+</ul></li>
+<li><a href="#terraform-data-types"><span
+class="toc-section-number">3</span> Terraform Data Types</a>
+<ul>
+<li><a href="#string"><span class="toc-section-number">3.1</span>
+String</a></li>
+<li><a href="#number"><span class="toc-section-number">3.2</span>
+Number</a></li>
+<li><a href="#bool"><span class="toc-section-number">3.3</span>
+Bool</a></li>
+<li><a href="#list"><span class="toc-section-number">3.4</span>
+List</a></li>
+<li><a href="#set"><span class="toc-section-number">3.5</span>
+Set</a></li>
+<li><a href="#map"><span class="toc-section-number">3.6</span>
+Map</a></li>
+<li><a href="#tuple"><span class="toc-section-number">3.7</span>
+Tuple</a></li>
+<li><a href="#object"><span class="toc-section-number">3.8</span>
+Object</a></li>
+<li><a href="#dynamic-type-any"><span
+class="toc-section-number">3.9</span> Dynamic Type: any</a></li>
+<li><a href="#null"><span class="toc-section-number">3.10</span>
+Null</a></li>
+</ul></li>
+<li><a href="#variables"><span class="toc-section-number">4</span>
+Variables</a>
+<ul>
+<li><a href="#variable-declaration"><span
+class="toc-section-number">4.1</span> Variable Declaration</a></li>
+<li><a href="#variable-types"><span
+class="toc-section-number">4.2</span> Variable Types</a></li>
+<li><a href="#required-variables"><span
+class="toc-section-number">4.3</span> Required Variables</a></li>
+<li><a href="#default-values"><span
+class="toc-section-number">4.4</span> Default Values</a></li>
+<li><a href="#sensitive-variables"><span
+class="toc-section-number">4.5</span> Sensitive Variables</a></li>
+<li><a href="#validation-rules"><span
+class="toc-section-number">4.6</span> Validation Rules</a></li>
+<li><a href="#variable-files"><span
+class="toc-section-number">4.7</span> Variable Files</a></li>
+</ul></li>
+<li><a href="#references-and-expressions"><span
+class="toc-section-number">5</span> References and Expressions</a>
+<ul>
+<li><a href="#input-variable-reference"><span
+class="toc-section-number">5.1</span> Input Variable Reference</a></li>
+<li><a href="#local-value-reference"><span
+class="toc-section-number">5.2</span> Local Value Reference</a></li>
+<li><a href="#resource-attribute-reference"><span
+class="toc-section-number">5.3</span> Resource Attribute
+Reference</a></li>
+<li><a href="#data-source-reference"><span
+class="toc-section-number">5.4</span> Data Source Reference</a></li>
+<li><a href="#module-output-reference"><span
+class="toc-section-number">5.5</span> Module Output Reference</a></li>
+<li><a href="#indexing"><span class="toc-section-number">5.6</span>
+Indexing</a></li>
+<li><a href="#splat-expressions"><span
+class="toc-section-number">5.7</span> Splat Expressions</a></li>
+</ul></li>
+<li><a href="#string-interpolation-and-templates"><span
+class="toc-section-number">6</span> String Interpolation and
+Templates</a>
+<ul>
+<li><a href="#basic-string"><span class="toc-section-number">6.1</span>
+Basic String</a></li>
+<li><a href="#string-interpolation"><span
+class="toc-section-number">6.2</span> String Interpolation</a></li>
+<li><a href="#interpolation-with-variables"><span
+class="toc-section-number">6.3</span> Interpolation with
+Variables</a></li>
+<li><a href="#interpolation-with-countindex"><span
+class="toc-section-number">6.4</span> Interpolation with
+count.index</a></li>
+<li><a href="#heredoc-strings"><span
+class="toc-section-number">6.5</span> Heredoc Strings</a></li>
+<li><a href="#template-directives"><span
+class="toc-section-number">6.6</span> Template Directives</a></li>
+</ul></li>
+<li><a href="#operators"><span class="toc-section-number">7</span>
+Operators</a>
+<ul>
+<li><a href="#arithmetic-operators"><span
+class="toc-section-number">7.1</span> Arithmetic Operators</a></li>
+<li><a href="#comparison-operators"><span
+class="toc-section-number">7.2</span> Comparison Operators</a></li>
+<li><a href="#logical-operators"><span
+class="toc-section-number">7.3</span> Logical Operators</a></li>
+</ul></li>
+<li><a href="#conditional-expressions"><span
+class="toc-section-number">8</span> Conditional Expressions</a>
+<ul>
+<li><a href="#basic-example"><span class="toc-section-number">8.1</span>
+Basic Example</a></li>
+<li><a href="#numeric-example"><span
+class="toc-section-number">8.2</span> Numeric Example</a></li>
+<li><a href="#multiple-conditions"><span
+class="toc-section-number">8.3</span> Multiple Conditions</a></li>
+<li><a href="#conditional-resource-creation"><span
+class="toc-section-number">8.4</span> Conditional Resource
+Creation</a></li>
+</ul></li>
+<li><a href="#functions"><span class="toc-section-number">9</span>
+Functions</a>
+<ul>
+<li><a href="#string-functions"><span
+class="toc-section-number">9.1</span> String Functions</a>
+<ul>
+<li><a href="#upper"><span class="toc-section-number">9.1.1</span>
+upper()</a></li>
+<li><a href="#lower"><span class="toc-section-number">9.1.2</span>
+lower()</a></li>
+<li><a href="#title"><span class="toc-section-number">9.1.3</span>
+title()</a></li>
+<li><a href="#replace"><span class="toc-section-number">9.1.4</span>
+replace()</a></li>
+<li><a href="#substr"><span class="toc-section-number">9.1.5</span>
+substr()</a></li>
+<li><a href="#format"><span class="toc-section-number">9.1.6</span>
+format()</a></li>
+<li><a href="#join"><span class="toc-section-number">9.1.7</span>
+join()</a></li>
+<li><a href="#split"><span class="toc-section-number">9.1.8</span>
+split()</a></li>
+</ul></li>
+<li><a href="#numeric-functions"><span
+class="toc-section-number">9.2</span> Numeric Functions</a>
+<ul>
+<li><a href="#max"><span class="toc-section-number">9.2.1</span>
+max()</a></li>
+<li><a href="#min"><span class="toc-section-number">9.2.2</span>
+min()</a></li>
+<li><a href="#ceil"><span class="toc-section-number">9.2.3</span>
+ceil()</a></li>
+<li><a href="#floor"><span class="toc-section-number">9.2.4</span>
+floor()</a></li>
+<li><a href="#abs"><span class="toc-section-number">9.2.5</span>
+abs()</a></li>
+</ul></li>
+<li><a href="#collection-functions"><span
+class="toc-section-number">9.3</span> Collection Functions</a>
+<ul>
+<li><a href="#length"><span class="toc-section-number">9.3.1</span>
+length()</a></li>
+<li><a href="#merge"><span class="toc-section-number">9.3.2</span>
+merge()</a></li>
+<li><a href="#concat"><span class="toc-section-number">9.3.3</span>
+concat()</a></li>
+<li><a href="#flatten"><span class="toc-section-number">9.3.4</span>
+flatten()</a></li>
+<li><a href="#distinct"><span class="toc-section-number">9.3.5</span>
+distinct()</a></li>
+<li><a href="#sort"><span class="toc-section-number">9.3.6</span>
+sort()</a></li>
+<li><a href="#reverse"><span class="toc-section-number">9.3.7</span>
+reverse()</a></li>
+<li><a href="#contains"><span class="toc-section-number">9.3.8</span>
+contains()</a></li>
+<li><a href="#keys"><span class="toc-section-number">9.3.9</span>
+keys()</a></li>
+<li><a href="#values"><span class="toc-section-number">9.3.10</span>
+values()</a></li>
+<li><a href="#lookup"><span class="toc-section-number">9.3.11</span>
+lookup()</a></li>
+<li><a href="#zipmap"><span class="toc-section-number">9.3.12</span>
+zipmap()</a></li>
+<li><a href="#tolist-toset-tomap"><span
+class="toc-section-number">9.3.13</span> tolist(), toset(),
+tomap()</a></li>
+<li><a href="#one"><span class="toc-section-number">9.3.14</span>
+one()</a></li>
+</ul></li>
+<li><a href="#type-conversion-functions"><span
+class="toc-section-number">9.4</span> Type Conversion Functions</a></li>
+<li><a href="#encoding-functions"><span
+class="toc-section-number">9.5</span> Encoding Functions</a>
+<ul>
+<li><a href="#jsonencode"><span class="toc-section-number">9.5.1</span>
+jsonencode()</a></li>
+<li><a href="#jsondecode"><span class="toc-section-number">9.5.2</span>
+jsondecode()</a></li>
+<li><a href="#base64encode"><span
+class="toc-section-number">9.5.3</span> base64encode()</a></li>
+<li><a href="#base64decode"><span
+class="toc-section-number">9.5.4</span> base64decode()</a></li>
+</ul></li>
+<li><a href="#file-functions"><span
+class="toc-section-number">9.6</span> File Functions</a>
+<ul>
+<li><a href="#file"><span class="toc-section-number">9.6.1</span>
+file()</a></li>
+<li><a href="#fileexists"><span class="toc-section-number">9.6.2</span>
+fileexists()</a></li>
+<li><a href="#templatefile"><span
+class="toc-section-number">9.6.3</span> templatefile()</a></li>
+</ul></li>
+<li><a href="#useful-general-functions"><span
+class="toc-section-number">9.7</span> Useful General Functions</a>
+<ul>
+<li><a href="#coalesce"><span class="toc-section-number">9.7.1</span>
+coalesce()</a></li>
+<li><a href="#try"><span class="toc-section-number">9.7.2</span>
+try()</a></li>
+<li><a href="#can"><span class="toc-section-number">9.7.3</span>
+can()</a></li>
+<li><a href="#lookup-versus-try"><span
+class="toc-section-number">9.7.4</span> lookup() versus try()</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#local-values"><span class="toc-section-number">10</span>
+Local Values</a></li>
+<li><a href="#meta-arguments"><span class="toc-section-number">11</span>
+Meta-Arguments</a>
+<ul>
+<li><a href="#count"><span class="toc-section-number">11.1</span>
+count</a></li>
+<li><a href="#for_each"><span class="toc-section-number">11.2</span>
+for_each</a></li>
+<li><a href="#count-versus-for_each"><span
+class="toc-section-number">11.3</span> count versus for_each</a></li>
+<li><a href="#provider"><span class="toc-section-number">11.4</span>
+provider</a></li>
+<li><a href="#depends_on"><span class="toc-section-number">11.5</span>
+depends_on</a></li>
+<li><a href="#lifecycle"><span class="toc-section-number">11.6</span>
+lifecycle</a>
+<ul>
+<li><a href="#create_before_destroy"><span
+class="toc-section-number">11.6.1</span> create_before_destroy</a></li>
+<li><a href="#prevent_destroy"><span
+class="toc-section-number">11.6.2</span> prevent_destroy</a></li>
+<li><a href="#ignore_changes"><span
+class="toc-section-number">11.6.3</span> ignore_changes</a></li>
+<li><a href="#replace_triggered_by"><span
+class="toc-section-number">11.6.4</span> replace_triggered_by</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#for-expressions"><span
+class="toc-section-number">12</span> for Expressions</a>
+<ul>
+<li><a href="#list-transformation"><span
+class="toc-section-number">12.1</span> List Transformation</a></li>
+<li><a href="#map-transformation"><span
+class="toc-section-number">12.2</span> Map Transformation</a></li>
+<li><a href="#filtering-with-for"><span
+class="toc-section-number">12.3</span> Filtering with for</a></li>
+<li><a href="#key-and-value-iteration"><span
+class="toc-section-number">12.4</span> Key and Value Iteration</a></li>
+<li><a href="#object-construction"><span
+class="toc-section-number">12.5</span> Object Construction</a></li>
+<li><a href="#grouping-mode"><span
+class="toc-section-number">12.6</span> Grouping Mode</a></li>
+</ul></li>
+<li><a href="#dynamic-blocks"><span class="toc-section-number">13</span>
+Dynamic Blocks</a></li>
+<li><a href="#data-sources"><span class="toc-section-number">14</span>
+Data Sources</a></li>
+<li><a href="#modules"><span class="toc-section-number">15</span>
+Modules</a>
+<ul>
+<li><a href="#calling-a-module"><span
+class="toc-section-number">15.1</span> Calling a Module</a></li>
+<li><a href="#module-inputs"><span
+class="toc-section-number">15.2</span> Module Inputs</a></li>
+<li><a href="#module-outputs"><span
+class="toc-section-number">15.3</span> Module Outputs</a></li>
+<li><a href="#reading-module-outputs"><span
+class="toc-section-number">15.4</span> Reading Module Outputs</a></li>
+<li><a href="#module-sources"><span
+class="toc-section-number">15.5</span> Module Sources</a></li>
+</ul></li>
+<li><a href="#outputs"><span class="toc-section-number">16</span>
+Outputs</a></li>
+<li><a href="#terraform-and-provider-version-constraints"><span
+class="toc-section-number">17</span> Terraform and Provider Version
+Constraints</a>
+<ul>
+<li><a href="#terraform-version"><span
+class="toc-section-number">17.1</span> Terraform Version</a></li>
+<li><a href="#required-providers"><span
+class="toc-section-number">17.2</span> Required Providers</a></li>
+<li><a href="#version-constraint-operators"><span
+class="toc-section-number">17.3</span> Version Constraint
+Operators</a></li>
+<li><a href="#provider-configuration"><span
+class="toc-section-number">17.4</span> Provider Configuration</a></li>
+</ul></li>
+<li><a href="#backend-configuration"><span
+class="toc-section-number">18</span> Backend Configuration</a></li>
+<li><a href="#provisioners"><span class="toc-section-number">19</span>
+Provisioners</a></li>
+<li><a href="#import-moved-removed-and-check-blocks"><span
+class="toc-section-number">20</span> Import, Moved, Removed, and Check
+Blocks</a>
+<ul>
+<li><a href="#import-block"><span class="toc-section-number">20.1</span>
+Import Block</a></li>
+<li><a href="#moved-block"><span class="toc-section-number">20.2</span>
+Moved Block</a></li>
+<li><a href="#removed-block"><span
+class="toc-section-number">20.3</span> Removed Block</a></li>
+<li><a href="#check-block"><span class="toc-section-number">20.4</span>
+Check Block</a></li>
+</ul></li>
+<li><a href="#terraform-built-in-paths"><span
+class="toc-section-number">21</span> Terraform Built-in Paths</a></li>
+<li><a href="#workspaces"><span class="toc-section-number">22</span>
+Workspaces</a></li>
+<li><a href="#terraform-cli-commands"><span
+class="toc-section-number">23</span> Terraform CLI Commands</a>
+<ul>
+<li><a href="#initialize"><span class="toc-section-number">23.1</span>
+Initialize</a></li>
+<li><a href="#format-1"><span class="toc-section-number">23.2</span>
+Format</a></li>
+<li><a href="#validate"><span class="toc-section-number">23.3</span>
+Validate</a></li>
+<li><a href="#plan"><span class="toc-section-number">23.4</span>
+Plan</a></li>
+<li><a href="#apply"><span class="toc-section-number">23.5</span>
+Apply</a></li>
+<li><a href="#destroy"><span class="toc-section-number">23.6</span>
+Destroy</a></li>
+<li><a href="#show-state"><span class="toc-section-number">23.7</span>
+Show State</a></li>
+<li><a href="#providers"><span class="toc-section-number">23.8</span>
+Providers</a></li>
+<li><a href="#graph"><span class="toc-section-number">23.9</span>
+Graph</a></li>
+</ul></li>
+<li><a href="#common-terraform-patterns"><span
+class="toc-section-number">24</span> Common Terraform Patterns</a>
+<ul>
+<li><a href="#common-tags"><span class="toc-section-number">24.1</span>
+Common Tags</a></li>
+<li><a href="#unique-names-with-count"><span
+class="toc-section-number">24.2</span> Unique Names with count</a></li>
+<li><a href="#environment-based-configuration"><span
+class="toc-section-number">24.3</span> Environment-Based
+Configuration</a></li>
+<li><a href="#optional-configuration"><span
+class="toc-section-number">24.4</span> Optional Configuration</a></li>
+<li><a href="#creating-a-resource-only-when-enabled"><span
+class="toc-section-number">24.5</span> Creating a Resource Only When
+Enabled</a></li>
+<li><a href="#distribute-instances-across-subnets"><span
+class="toc-section-number">24.6</span> Distribute Instances Across
+Subnets</a></li>
+</ul></li>
+<li><a href="#important-terraform-best-practices"><span
+class="toc-section-number">25</span> Important Terraform Best
+Practices</a></li>
+<li><a href="#recommended-learning-order"><span
+class="toc-section-number">26</span> Recommended Learning Order</a>
+<ul>
+<li><a href="#official-documentation"><span
+class="toc-section-number">26.1</span> Official Documentation</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 data-number="1" id="terraform-language--complete-syntax-guide"><span
+class="header-section-number">1</span> Terraform Language — Complete
+Syntax Guide</h1>
+<h2 data-number="1.1" id="introduction-to-terraform-and-hcl"><span
+class="header-section-number">1.1</span> Introduction to Terraform and
+HCL</h2>
+<p>Terraform is an Infrastructure as Code (IaC) tool used to provision
+and manage infrastructure through declarative configuration files.</p>
+<p>Terraform configuration files typically use the <code>.tf</code>
+extension and are written using HashiCorp Configuration Language
+(HCL).</p>
+<h3 data-number="1.1.1" id="basic-terraform-file-structure"><span
+class="header-section-number">1.1.1</span> Basic Terraform File
+Structure</h3>
+<p>A Terraform project can contain:</p>
+<pre><code>terraform-project/
+├── main.tf
+├── variables.tf
+├── locals.tf
+├── outputs.tf
+├── providers.tf
+├── versions.tf
+├── terraform.tfvars
+└── modules/</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>main.tf</code></td>
+<td>Main infrastructure resources</td>
+</tr>
+<tr class="even">
+<td><code>variables.tf</code></td>
+<td>Input variable declarations</td>
+</tr>
+<tr class="odd">
+<td><code>locals.tf</code></td>
+<td>Local values and expressions</td>
+</tr>
+<tr class="even">
+<td><code>outputs.tf</code></td>
+<td>Output values</td>
+</tr>
+<tr class="odd">
+<td><code>providers.tf</code></td>
+<td>Provider configuration</td>
+</tr>
+<tr class="even">
+<td><code>versions.tf</code></td>
+<td>Terraform and provider version requirements</td>
+</tr>
+<tr class="odd">
+<td><code>terraform.tfvars</code></td>
+<td>Input variable values</td>
+</tr>
+<tr class="even">
+<td><code>modules/</code></td>
+<td>Reusable Terraform configurations</td>
+</tr>
+</tbody>
+</table>
+<p>Terraform loads all <code>.tf</code> files in the same directory as
+one configuration.</p>
+<p>The file names are organizational conventions, not mandatory language
+rules.</p>
+<hr />
+<h1 data-number="2" id="basic-hcl-syntax"><span
+class="header-section-number">2</span> Basic HCL Syntax</h1>
+<h2 data-number="2.1" id="blocks"><span
+class="header-section-number">2.1</span> Blocks</h2>
+<p>A block is a fundamental building unit in Terraform.</p>
+<p>General syntax:</p>
+<pre><code>block_type &quot;label_1&quot; &quot;label_2&quot; {
+  argument = value
+}</code></pre>
+<p>Example:</p>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  ami           = var.ami_id
+  instance_type = var.instance_type
+}</code></pre>
+<p>Breakdown:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>resource</code></td>
+<td>Block type</td>
+</tr>
+<tr class="even">
+<td><code>aws_instance</code></td>
+<td>Resource type</td>
+</tr>
+<tr class="odd">
+<td><code>web_server</code></td>
+<td>Local resource name</td>
+</tr>
+<tr class="even">
+<td><code>{ }</code></td>
+<td>Block body</td>
+</tr>
+<tr class="odd">
+<td><code>ami</code></td>
+<td>Argument</td>
+</tr>
+<tr class="even">
+<td><code>var.ami_id</code></td>
+<td>Argument value</td>
+</tr>
+</tbody>
+</table>
+<p>Not every block has the same number of labels.</p>
+<p>Examples:</p>
+<pre><code>terraform {
+}
+
+provider &quot;aws&quot; {
+}
+
+resource &quot;aws_instance&quot; &quot;web_server&quot; {
+}
+
+variable &quot;instance_type&quot; {
+}
+
+output &quot;instance_id&quot; {
+}
+
+locals {
+}</code></pre>
+<h2 data-number="2.2" id="arguments"><span
+class="header-section-number">2.2</span> Arguments</h2>
+<p>Arguments assign values to configuration properties.</p>
+<p>Syntax:</p>
+<pre><code>argument_name = value</code></pre>
+<p>Examples:</p>
+<pre><code>instance_type = &quot;t3.micro&quot;
+monitoring    = true
+instance_count = 3</code></pre>
+<h2 data-number="2.3" id="nested-blocks"><span
+class="header-section-number">2.3</span> Nested Blocks</h2>
+<p>Some Terraform resources contain nested blocks.</p>
+<p>Example:</p>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  ami           = var.ami_id
+  instance_type = &quot;t3.micro&quot;
+
+  root_block_device {
+    volume_size = 20
+    volume_type = &quot;gp3&quot;
+  }
+}</code></pre>
+<p>Here, <code>root_block_device</code> is a nested block, not an
+ordinary map argument.</p>
+<h2 data-number="2.4" id="comments"><span
+class="header-section-number">2.4</span> Comments</h2>
+<p>Terraform supports three common comment styles:</p>
+<pre><code># Single-line comment
+
+// Single-line comment
+
+/*
+Multi-line
+comment
+*/</code></pre>
+<p>Recommended style:</p>
+<pre><code># Configure the EC2 instance
+resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  ami = var.ami_id
+}</code></pre>
+<hr />
+<h1 data-number="3" id="terraform-data-types"><span
+class="header-section-number">3</span> Terraform Data Types</h1>
+<p>Terraform supports several fundamental data types.</p>
+<h2 data-number="3.1" id="string"><span
+class="header-section-number">3.1</span> String</h2>
+<p>A string represents text.</p>
+<pre><code>variable &quot;environment&quot; {
+  type    = string
+  default = &quot;dev&quot;
+}</code></pre>
+<p>Usage:</p>
+<pre><code>environment = &quot;production&quot;</code></pre>
+<h2 data-number="3.2" id="number"><span
+class="header-section-number">3.2</span> Number</h2>
+<p>A number represents numeric values.</p>
+<pre><code>variable &quot;instance_count&quot; {
+  type    = number
+  default = 3
+}</code></pre>
+<p>Numbers can be integers or decimals:</p>
+<pre><code>instance_count = 3
+volume_size    = 20
+threshold      = 75.5</code></pre>
+<h2 data-number="3.3" id="bool"><span
+class="header-section-number">3.3</span> Bool</h2>
+<p>A Boolean represents <code>true</code> or <code>false</code>.</p>
+<pre><code>variable &quot;enable_monitoring&quot; {
+  type    = bool
+  default = false
+}</code></pre>
+<p>Usage:</p>
+<pre><code>monitoring = var.enable_monitoring</code></pre>
+<h2 data-number="3.4" id="list"><span
+class="header-section-number">3.4</span> List</h2>
+<p>A list is an ordered collection of values of the same element
+type.</p>
+<pre><code>variable &quot;availability_zones&quot; {
+  type = list(string)
+
+  default = [
+    &quot;eu-central-1a&quot;,
+    &quot;eu-central-1b&quot;,
+    &quot;eu-central-1c&quot;
+  ]
+}</code></pre>
+<p>Access an element:</p>
+<pre><code>var.availability_zones[0]</code></pre>
+<p>Result:</p>
+<pre><code>eu-central-1a</code></pre>
+<p>List indexes start at zero.</p>
+<h2 data-number="3.5" id="set"><span
+class="header-section-number">3.5</span> Set</h2>
+<p>A set is a collection of unique values without a guaranteed
+order.</p>
+<pre><code>variable &quot;allowed_ports&quot; {
+  type = set(number)
+
+  default = [
+    80,
+    443,
+    8080
+  ]
+}</code></pre>
+<p>A set does not preserve duplicate values.</p>
+<p>For example:</p>
+<pre><code>toset([80, 443, 80])</code></pre>
+<p>Produces a set containing:</p>
+<pre><code>80
+443</code></pre>
+<p>Do not rely on set element ordering.</p>
+<h2 data-number="3.6" id="map"><span
+class="header-section-number">3.6</span> Map</h2>
+<p>A map stores key-value pairs.</p>
+<pre><code>variable &quot;common_tags&quot; {
+  type = map(string)
+
+  default = {
+    Environment = &quot;dev&quot;
+    Project     = &quot;terraform-lab&quot;
+    Team        = &quot;devops&quot;
+  }
+}</code></pre>
+<p>Access values using keys:</p>
+<pre><code>var.common_tags[&quot;Environment&quot;]</code></pre>
+<p>Result:</p>
+<pre><code>dev</code></pre>
+<p>Another valid form:</p>
+<pre><code>var.common_tags.Environment</code></pre>
+<p>Bracket notation is particularly useful when keys contain special
+characters or are dynamically selected.</p>
+<h2 data-number="3.7" id="tuple"><span
+class="header-section-number">3.7</span> Tuple</h2>
+<p>A tuple is an ordered collection whose elements can have different
+types.</p>
+<pre><code>variable &quot;server_configuration&quot; {
+  type = tuple([
+    string,
+    number,
+    bool
+  ])
+
+  default = [
+    &quot;t3.micro&quot;,
+    20,
+    true
+  ]
+}</code></pre>
+<p>Access:</p>
+<pre><code>var.server_configuration[0]</code></pre>
+<p>Result:</p>
+<pre><code>t3.micro</code></pre>
+<h2 data-number="3.8" id="object"><span
+class="header-section-number">3.8</span> Object</h2>
+<p>An object contains named attributes with specified types.</p>
+<pre><code>variable &quot;server_config&quot; {
+  type = object({
+    instance_type = string
+    volume_size   = number
+    monitoring    = bool
+  })
+
+  default = {
+    instance_type = &quot;t3.micro&quot;
+    volume_size   = 20
+    monitoring    = false
+  }
+}</code></pre>
+<p>Access:</p>
+<pre><code>var.server_config.instance_type
+var.server_config.volume_size
+var.server_config.monitoring</code></pre>
+<h2 data-number="3.9" id="dynamic-type-any"><span
+class="header-section-number">3.9</span> Dynamic Type: any</h2>
+<p>The <code>any</code> type is a special type constraint that allows
+Terraform to infer a suitable type from the supplied value.</p>
+<pre><code>variable &quot;configuration&quot; {
+  type = any
+}</code></pre>
+<p>Use it only when a specific type constraint is not practical.</p>
+<p>Prefer explicit types such as <code>string</code>,
+<code>number</code>, <code>list(string)</code>, or
+<code>object({...})</code> whenever possible.</p>
+<h2 data-number="3.10" id="null"><span
+class="header-section-number">3.10</span> Null</h2>
+<p><code>null</code> represents the absence of a value.</p>
+<pre><code>variable &quot;public_ip&quot; {
+  type    = string
+  default = null
+}</code></pre>
+<p>A resource argument may interpret <code>null</code> as omitted,
+depending on that argument's schema.</p>
+<hr />
+<h1 data-number="4" id="variables"><span
+class="header-section-number">4</span> Variables</h1>
+<p>Variables allow users to provide input values to Terraform
+configurations.</p>
+<h2 data-number="4.1" id="variable-declaration"><span
+class="header-section-number">4.1</span> Variable Declaration</h2>
+<p>Syntax:</p>
+<pre><code>variable &quot;variable_name&quot; {
+  description = &quot;Description&quot;
+  type        = string
+  default     = &quot;value&quot;
+}</code></pre>
+<p>Example:</p>
+<pre><code>variable &quot;instance_type&quot; {
+  description = &quot;EC2 instance type&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}</code></pre>
+<h2 data-number="4.2" id="variable-types"><span
+class="header-section-number">4.2</span> Variable Types</h2>
+<p>Examples:</p>
+<pre><code>variable &quot;instance_count&quot; {
+  type = number
+}
+
+variable &quot;instance_type&quot; {
+  type = string
+}
+
+variable &quot;enable_monitoring&quot; {
+  type = bool
+}
+
+variable &quot;availability_zones&quot; {
+  type = list(string)
+}
+
+variable &quot;common_tags&quot; {
+  type = map(string)
+}</code></pre>
+<h2 data-number="4.3" id="required-variables"><span
+class="header-section-number">4.3</span> Required Variables</h2>
+<p>A variable without a default is required unless a value is supplied
+through another supported input mechanism.</p>
+<pre><code>variable &quot;ami_id&quot; {
+  description = &quot;AMI ID used by EC2&quot;
+  type        = string
+}</code></pre>
+<h2 data-number="4.4" id="default-values"><span
+class="header-section-number">4.4</span> Default Values</h2>
+<pre><code>variable &quot;instance_count&quot; {
+  type    = number
+  default = 1
+}</code></pre>
+<h2 data-number="4.5" id="sensitive-variables"><span
+class="header-section-number">4.5</span> Sensitive Variables</h2>
+<p>Use <code>sensitive = true</code> to mark values as sensitive in
+Terraform's normal CLI output.</p>
+<pre><code>variable &quot;database_password&quot; {
+  type      = string
+  sensitive = true
+}</code></pre>
+<p>Important: marking a value sensitive does not encrypt it in the
+Terraform state file. Protect the state and use secure secret-management
+practices.</p>
+<h2 data-number="4.6" id="validation-rules"><span
+class="header-section-number">4.6</span> Validation Rules</h2>
+<p>Use <code>validation</code> to restrict accepted input values.</p>
+<pre><code>variable &quot;environment&quot; {
+  type        = string
+  description = &quot;Deployment environment&quot;
+
+  validation {
+    condition = contains(
+      [&quot;dev&quot;, &quot;staging&quot;, &quot;prod&quot;],
+      var.environment
+    )
+
+    error_message = &quot;Environment must be dev, staging, or prod.&quot;
+  }
+}</code></pre>
+<p>The <code>condition</code> must evaluate to true for a valid
+input.</p>
+<h2 data-number="4.7" id="variable-files"><span
+class="header-section-number">4.7</span> Variable Files</h2>
+<p><code>terraform.tfvars</code>:</p>
+<pre><code>instance_count = 3
+instance_type  = &quot;t3.micro&quot;
+ami_id         = &quot;ami-example&quot;</code></pre>
+<p>Terraform automatically loads files named:</p>
+<ul>
+<li><p><code>terraform.tfvars</code></p></li>
+<li><p><code>terraform.tfvars.json</code></p></li>
+<li><p><code>*.auto.tfvars</code></p></li>
+<li><p><code>*.auto.tfvars.json</code></p></li>
+</ul>
+<p>Other variable files can be supplied explicitly:</p>
+<pre><code>terraform plan -var-file=&quot;dev.tfvars&quot;</code></pre>
+<p>You can also provide a variable directly:</p>
+<pre><code>terraform plan -var=&quot;instance_count=3&quot;</code></pre>
+<p>Environment variables can use the <code>TF_VAR_</code> prefix:</p>
+<pre><code>export TF_VAR_instance_count=3</code></pre>
+<hr />
+<h1 data-number="5" id="references-and-expressions"><span
+class="header-section-number">5</span> References and Expressions</h1>
+<p>References allow Terraform configurations to use values from other
+objects.</p>
+<h2 data-number="5.1" id="input-variable-reference"><span
+class="header-section-number">5.1</span> Input Variable Reference</h2>
+<p>Syntax:</p>
+<pre><code>var.variable_name</code></pre>
+<p>Example:</p>
+<pre><code>instance_type = var.instance_type</code></pre>
+<h2 data-number="5.2" id="local-value-reference"><span
+class="header-section-number">5.2</span> Local Value Reference</h2>
+<p>Syntax:</p>
+<pre><code>local.local_name</code></pre>
+<p>Example:</p>
+<pre><code>locals {
+  environment_name = &quot;dev&quot;
+}
+
+resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  tags = {
+    Environment = local.environment_name
+  }
+}</code></pre>
+<h2 data-number="5.3" id="resource-attribute-reference"><span
+class="header-section-number">5.3</span> Resource Attribute
+Reference</h2>
+<p>Syntax:</p>
+<pre><code>resource_type.resource_name.attribute</code></pre>
+<p>Example:</p>
+<pre><code>resource &quot;aws_vpc&quot; &quot;main&quot; {
+  cidr_block = &quot;10.0.0.0/16&quot;
+}
+
+output &quot;vpc_id&quot; {
+  value = aws_vpc.main.id
+}</code></pre>
+<p>The reference creates an implicit dependency when Terraform can
+identify one.</p>
+<h2 data-number="5.4" id="data-source-reference"><span
+class="header-section-number">5.4</span> Data Source Reference</h2>
+<p>Syntax:</p>
+<pre><code>data.data_source_type.data_source_name.attribute</code></pre>
+<p>Example:</p>
+<pre><code>data &quot;aws_vpc&quot; &quot;existing&quot; {
+  id = var.vpc_id
+}
+
+output &quot;vpc_cidr&quot; {
+  value = data.aws_vpc.existing.cidr_block
+}</code></pre>
+<p>A Data Source reads information about an existing object rather than
+declaring a new managed resource.</p>
+<h2 data-number="5.5" id="module-output-reference"><span
+class="header-section-number">5.5</span> Module Output Reference</h2>
+<p>Syntax:</p>
+<pre><code>module.module_name.output_name</code></pre>
+<p>Example:</p>
+<pre><code>output &quot;network_id&quot; {
+  value = module.network.vpc_id
+}</code></pre>
+<h2 data-number="5.6" id="indexing"><span
+class="header-section-number">5.6</span> Indexing</h2>
+<p>Access a list or tuple element:</p>
+<pre><code>var.availability_zones[0]</code></pre>
+<p>Access a map value:</p>
+<pre><code>var.common_tags[&quot;Environment&quot;]</code></pre>
+<p>Access a resource created using <code>count</code>:</p>
+<pre><code>aws_instance.web_server[0].id</code></pre>
+<h2 data-number="5.7" id="splat-expressions"><span
+class="header-section-number">5.7</span> Splat Expressions</h2>
+<p>Splat expressions retrieve an attribute from every element of a
+collection.</p>
+<p>Syntax:</p>
+<pre><code>resource_type.resource_name[*].attribute</code></pre>
+<p>Example:</p>
+<pre><code>output &quot;instance_ids&quot; {
+  value = aws_instance.web_server[*].id
+}</code></pre>
+<p>Another example:</p>
+<pre><code>output &quot;private_ips&quot; {
+  value = aws_instance.web_server[*].private_ip
+}</code></pre>
+<p>Splat expressions are commonly used with resources created using
+<code>count</code>.</p>
+<hr />
+<h1 data-number="6" id="string-interpolation-and-templates"><span
+class="header-section-number">6</span> String Interpolation and
+Templates</h1>
+<h2 data-number="6.1" id="basic-string"><span
+class="header-section-number">6.1</span> Basic String</h2>
+<pre><code>name = &quot;web-server&quot;</code></pre>
+<h2 data-number="6.2" id="string-interpolation"><span
+class="header-section-number">6.2</span> String Interpolation</h2>
+<p>Syntax:</p>
+<pre><code>&quot;${expression}&quot;</code></pre>
+<p>Example:</p>
+<pre><code>locals {
+  environment = &quot;dev&quot;
+  application = &quot;web-server&quot;
+
+  resource_name = &quot;${local.environment}-${local.application}&quot;
+}</code></pre>
+<p>Result:</p>
+<pre><code>dev-web-server</code></pre>
+<h2 data-number="6.3" id="interpolation-with-variables"><span
+class="header-section-number">6.3</span> Interpolation with
+Variables</h2>
+<pre><code>locals {
+  instance_name = &quot;${var.environment}-${var.application_name}&quot;
+}</code></pre>
+<h2 data-number="6.4" id="interpolation-with-countindex"><span
+class="header-section-number">6.4</span> Interpolation with
+count.index</h2>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  count = 3
+
+  tags = {
+    Name = &quot;web-server-${count.index + 1}&quot;
+  }
+}</code></pre>
+<p>Results:</p>
+<pre><code>web-server-1
+web-server-2
+web-server-3</code></pre>
+<p>When the entire value is a single reference, prefer the reference
+directly:</p>
+<pre><code>name = local.instance_name</code></pre>
+<h2 data-number="6.5" id="heredoc-strings"><span
+class="header-section-number">6.5</span> Heredoc Strings</h2>
+<p>Heredocs are useful for multi-line text.</p>
+<pre><code>locals {
+  startup_script = &lt;&lt;-EOF
+    #!/bin/bash
+    apt-get update
+    apt-get install -y nginx
+    systemctl enable nginx
+    systemctl start nginx
+  EOF
+}</code></pre>
+<p>The <code>-</code> allows Terraform to remove common indentation from
+the content.</p>
+<h2 data-number="6.6" id="template-directives"><span
+class="header-section-number">6.6</span> Template Directives</h2>
+<p>Templates can contain conditional and iteration directives.</p>
+<p>Conditional:</p>
+<pre><code>locals {
+  startup_script = &lt;&lt;-EOF
+    #!/bin/bash
+    %{ if var.environment == &quot;prod&quot; ~}
+    echo &quot;Production server&quot;
+    %{ else ~}
+    echo &quot;Non-production server&quot;
+    %{ endif ~}
+  EOF
+}</code></pre>
+<p>Iteration:</p>
+<pre><code>locals {
+  server_list = &lt;&lt;-EOF
+    %{ for server in var.server_names ~}
+    Server: ${server}
+    %{ endfor ~}
+  EOF
+}</code></pre>
+<hr />
+<h1 data-number="7" id="operators"><span
+class="header-section-number">7</span> Operators</h1>
+<p>Operators perform calculations, comparisons, and logical
+operations.</p>
+<h2 data-number="7.1" id="arithmetic-operators"><span
+class="header-section-number">7.1</span> Arithmetic Operators</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>Addition</td>
+<td><code>5 + 2</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td>Subtraction</td>
+<td><code>5 - 2</code></td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td>Multiplication</td>
+<td><code>5 * 2</code></td>
+</tr>
+<tr class="even">
+<td><code>/</code></td>
+<td>Division</td>
+<td><code>10 / 2</code></td>
+</tr>
+<tr class="odd">
+<td><code>%</code></td>
+<td>Modulo</td>
+<td><code>5 % 2</code></td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code>locals {
+  total_storage = var.volume_size * var.instance_count
+}</code></pre>
+<h2 data-number="7.2" id="comparison-operators"><span
+class="header-section-number">7.2</span> Comparison Operators</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>==</code></td>
+<td>Equal</td>
+</tr>
+<tr class="even">
+<td><code>!=</code></td>
+<td>Not equal</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;</code></td>
+<td>Greater than</td>
+</tr>
+<tr class="even">
+<td><code>&lt;</code></td>
+<td>Less than</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;=</code></td>
+<td>Greater than or equal</td>
+</tr>
+<tr class="even">
+<td><code>&lt;=</code></td>
+<td>Less than or equal</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code>var.instance_count &gt; 1</code></pre>
+<p>Returns a Boolean.</p>
+<h2 data-number="7.3" id="logical-operators"><span
+class="header-section-number">7.3</span> Logical Operators</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&amp;&amp;</code></td>
+<td>Logical AND</td>
+</tr>
+<tr class="even">
+<td>||</td>
+<td>Logical OR</td>
+</tr>
+<tr class="odd">
+<td><code>!</code></td>
+<td>Logical NOT</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code>var.environment == &quot;prod&quot; &amp;&amp; var.enable_monitoring</code></pre>
+<p>Both conditions must be true.</p>
+<p>Example:</p>
+<pre><code>var.environment == &quot;dev&quot; || var.environment == &quot;staging&quot;</code></pre>
+<p>At least one condition must be true.</p>
+<p>Example:</p>
+<pre><code>!var.enable_monitoring</code></pre>
+<p>Returns the opposite Boolean value.</p>
+<hr />
+<h1 data-number="8" id="conditional-expressions"><span
+class="header-section-number">8</span> Conditional Expressions</h1>
+<p>Conditional expressions choose between values based on a
+condition.</p>
+<p>Syntax:</p>
+<pre><code>condition ? true_value : false_value</code></pre>
+<h2 data-number="8.1" id="basic-example"><span
+class="header-section-number">8.1</span> Basic Example</h2>
+<pre><code>locals {
+  instance_size = var.environment == &quot;prod&quot; ? &quot;t3.large&quot; : &quot;t3.micro&quot;
+}</code></pre>
+<p>If the environment is <code>prod</code>, the result is:</p>
+<pre><code>t3.large</code></pre>
+<p>Otherwise:</p>
+<pre><code>t3.micro</code></pre>
+<h2 data-number="8.2" id="numeric-example"><span
+class="header-section-number">8.2</span> Numeric Example</h2>
+<pre><code>locals {
+  storage_size = var.environment == &quot;prod&quot; ? 50 : 10
+}</code></pre>
+<h2 data-number="8.3" id="multiple-conditions"><span
+class="header-section-number">8.3</span> Multiple Conditions</h2>
+<p>Nested conditional expressions:</p>
+<pre><code>locals {
+  environment_storage_size = (
+    var.environment == &quot;prod&quot; ? 50 :
+    var.environment == &quot;staging&quot; ? 20 :
+    10
+  )
+}</code></pre>
+<p>Results:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Environment</th>
+<th>Storage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dev</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>staging</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>prod</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>Read it as:</p>
+<ol type="1">
+<li>If environment is prod, return 50.</li>
+<li>Otherwise, if environment is staging, return 20.</li>
+<li>Otherwise, return 10.</li>
+</ol>
+<h2 data-number="8.4" id="conditional-resource-creation"><span
+class="header-section-number">8.4</span> Conditional Resource
+Creation</h2>
+<pre><code>resource &quot;aws_instance&quot; &quot;monitoring_server&quot; {
+  count = var.enable_monitoring ? 1 : 0
+
+  ami           = var.ami_id
+  instance_type = &quot;t3.micro&quot;
+}</code></pre>
+<p>When monitoring is enabled, one instance is created.</p>
+<p>When disabled, zero instances are created.</p>
+<p>Important: changing a resource's <code>count</code> can change its
+resource addresses and may result in resource changes or
+destruction.</p>
+<hr />
+<h1 data-number="9" id="functions"><span
+class="header-section-number">9</span> Functions</h1>
+<p>Terraform provides built-in functions for manipulating strings,
+numbers, collections, and values.</p>
+<h2 data-number="9.1" id="string-functions"><span
+class="header-section-number">9.1</span> String Functions</h2>
+<h3 data-number="9.1.1" id="upper"><span
+class="header-section-number">9.1.1</span> upper()</h3>
+<p>Converts text to uppercase.</p>
+<pre><code>upper(&quot;terraform&quot;)</code></pre>
+<p>Result:</p>
+<pre><code>TERRAFORM</code></pre>
+<h3 data-number="9.1.2" id="lower"><span
+class="header-section-number">9.1.2</span> lower()</h3>
+<pre><code>lower(&quot;DEVOPS&quot;)</code></pre>
+<p>Result:</p>
+<pre><code>devops</code></pre>
+<h3 data-number="9.1.3" id="title"><span
+class="header-section-number">9.1.3</span> title()</h3>
+<pre><code>title(&quot;web server&quot;)</code></pre>
+<p>Result:</p>
+<pre><code>Web Server</code></pre>
+<h3 data-number="9.1.4" id="replace"><span
+class="header-section-number">9.1.4</span> replace()</h3>
+<pre><code>replace(&quot;web-server&quot;, &quot;-&quot;, &quot;_&quot;)</code></pre>
+<p>Result:</p>
+<pre><code>web_server</code></pre>
+<h3 data-number="9.1.5" id="substr"><span
+class="header-section-number">9.1.5</span> substr()</h3>
+<pre><code>substr(&quot;terraform&quot;, 0, 4)</code></pre>
+<p>Result:</p>
+<pre><code>terr</code></pre>
+<h3 data-number="9.1.6" id="format"><span
+class="header-section-number">9.1.6</span> format()</h3>
+<p>Formats a string.</p>
+<pre><code>format(&quot;web-server-%d&quot;, 1)</code></pre>
+<p>Result:</p>
+<pre><code>web-server-1</code></pre>
+<h3 data-number="9.1.7" id="join"><span
+class="header-section-number">9.1.7</span> join()</h3>
+<p>Joins a list of strings.</p>
+<pre><code>join(&quot;-&quot;, [&quot;dev&quot;, &quot;web&quot;, &quot;server&quot;])</code></pre>
+<p>Result:</p>
+<pre><code>dev-web-server</code></pre>
+<h3 data-number="9.1.8" id="split"><span
+class="header-section-number">9.1.8</span> split()</h3>
+<p>Splits a string into a list.</p>
+<pre><code>split(&quot;-&quot;, &quot;dev-web-server&quot;)</code></pre>
+<p>Result:</p>
+<pre><code>[
+  &quot;dev&quot;,
+  &quot;web&quot;,
+  &quot;server&quot;
+]</code></pre>
+<h2 data-number="9.2" id="numeric-functions"><span
+class="header-section-number">9.2</span> Numeric Functions</h2>
+<h3 data-number="9.2.1" id="max"><span
+class="header-section-number">9.2.1</span> max()</h3>
+<pre><code>max(10, 20, 30)</code></pre>
+<p>Result: <code>30</code></p>
+<h3 data-number="9.2.2" id="min"><span
+class="header-section-number">9.2.2</span> min()</h3>
+<pre><code>min(10, 20, 30)</code></pre>
+<p>Result: <code>10</code></p>
+<h3 data-number="9.2.3" id="ceil"><span
+class="header-section-number">9.2.3</span> ceil()</h3>
+<p>Rounds up.</p>
+<pre><code>ceil(10.2)</code></pre>
+<p>Result: <code>11</code></p>
+<h3 data-number="9.2.4" id="floor"><span
+class="header-section-number">9.2.4</span> floor()</h3>
+<p>Rounds down.</p>
+<pre><code>floor(10.8)</code></pre>
+<p>Result: <code>10</code></p>
+<h3 data-number="9.2.5" id="abs"><span
+class="header-section-number">9.2.5</span> abs()</h3>
+<p>Returns the absolute value.</p>
+<pre><code>abs(-10)</code></pre>
+<p>Result: <code>10</code></p>
+<h2 data-number="9.3" id="collection-functions"><span
+class="header-section-number">9.3</span> Collection Functions</h2>
+<h3 data-number="9.3.1" id="length"><span
+class="header-section-number">9.3.1</span> length()</h3>
+<p>Returns the number of elements.</p>
+<pre><code>length([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])</code></pre>
+<p>Result: <code>3</code></p>
+<h3 data-number="9.3.2" id="merge"><span
+class="header-section-number">9.3.2</span> merge()</h3>
+<p>Combines maps or objects.</p>
+<pre><code>merge(
+  {
+    Environment = &quot;dev&quot;
+    Team        = &quot;devops&quot;
+  },
+  {
+    Environment = &quot;prod&quot;
+    ManagedBy   = &quot;Terraform&quot;
+  }
+)</code></pre>
+<p>Result:</p>
+<pre><code>{
+  Environment = &quot;prod&quot;
+  Team        = &quot;devops&quot;
+  ManagedBy   = &quot;Terraform&quot;
+}</code></pre>
+<p>When keys are duplicated, the value from the later argument wins.</p>
+<h3 data-number="9.3.3" id="concat"><span
+class="header-section-number">9.3.3</span> concat()</h3>
+<p>Combines lists.</p>
+<pre><code>concat(
+  [&quot;a&quot;, &quot;b&quot;],
+  [&quot;c&quot;, &quot;d&quot;]
+)</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;]</code></pre>
+<h3 data-number="9.3.4" id="flatten"><span
+class="header-section-number">9.3.4</span> flatten()</h3>
+<p>Flattens nested lists.</p>
+<pre><code>flatten([
+  [&quot;a&quot;, &quot;b&quot;],
+  [&quot;c&quot;, &quot;d&quot;]
+])</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;]</code></pre>
+<h3 data-number="9.3.5" id="distinct"><span
+class="header-section-number">9.3.5</span> distinct()</h3>
+<p>Removes duplicate elements.</p>
+<pre><code>distinct([&quot;a&quot;, &quot;b&quot;, &quot;a&quot;])</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;a&quot;, &quot;b&quot;]</code></pre>
+<h3 data-number="9.3.6" id="sort"><span
+class="header-section-number">9.3.6</span> sort()</h3>
+<p>Sorts a list of strings.</p>
+<pre><code>sort([&quot;c&quot;, &quot;a&quot;, &quot;b&quot;])</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]</code></pre>
+<h3 data-number="9.3.7" id="reverse"><span
+class="header-section-number">9.3.7</span> reverse()</h3>
+<p>Reverses a list.</p>
+<pre><code>reverse([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;c&quot;, &quot;b&quot;, &quot;a&quot;]</code></pre>
+<h3 data-number="9.3.8" id="contains"><span
+class="header-section-number">9.3.8</span> contains()</h3>
+<p>Checks whether a collection contains a value.</p>
+<pre><code>contains([&quot;dev&quot;, &quot;staging&quot;, &quot;prod&quot;], &quot;prod&quot;)</code></pre>
+<p>Result: <code>true</code></p>
+<h3 data-number="9.3.9" id="keys"><span
+class="header-section-number">9.3.9</span> keys()</h3>
+<p>Returns map keys.</p>
+<pre><code>keys({
+  Environment = &quot;dev&quot;
+  Team        = &quot;devops&quot;
+})</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;Environment&quot;, &quot;Team&quot;]</code></pre>
+<h3 data-number="9.3.10" id="values"><span
+class="header-section-number">9.3.10</span> values()</h3>
+<p>Returns map values.</p>
+<pre><code>values({
+  Environment = &quot;dev&quot;
+  Team        = &quot;devops&quot;
+})</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;dev&quot;, &quot;devops&quot;]</code></pre>
+<h3 data-number="9.3.11" id="lookup"><span
+class="header-section-number">9.3.11</span> lookup()</h3>
+<p>Looks up a value in a map and optionally returns a fallback.</p>
+<pre><code>lookup(
+  var.common_tags,
+  &quot;Environment&quot;,
+  &quot;unknown&quot;
+)</code></pre>
+<p>If the key exists, its value is returned. Otherwise,
+<code>unknown</code> is returned.</p>
+<h3 data-number="9.3.12" id="zipmap"><span
+class="header-section-number">9.3.12</span> zipmap()</h3>
+<p>Creates a map from two lists.</p>
+<pre><code>zipmap(
+  [&quot;Environment&quot;, &quot;Team&quot;],
+  [&quot;dev&quot;, &quot;devops&quot;]
+)</code></pre>
+<p>Result:</p>
+<pre><code>{
+  Environment = &quot;dev&quot;
+  Team        = &quot;devops&quot;
+}</code></pre>
+<h3 data-number="9.3.13" id="tolist-toset-tomap"><span
+class="header-section-number">9.3.13</span> tolist(), toset(),
+tomap()</h3>
+<p>Convert values to collection types:</p>
+<pre><code>tolist([&quot;a&quot;, &quot;b&quot;])
+toset([&quot;a&quot;, &quot;b&quot;, &quot;a&quot;])
+tomap({ Environment = &quot;dev&quot; })</code></pre>
+<h3 data-number="9.3.14" id="one"><span
+class="header-section-number">9.3.14</span> one()</h3>
+<p>Returns the only element in a collection, or null if the collection
+is empty. It errors if there is more than one element.</p>
+<pre><code>one([&quot;subnet-123&quot;])</code></pre>
+<p>Result:</p>
+<pre><code>subnet-123</code></pre>
+<h2 data-number="9.4" id="type-conversion-functions"><span
+class="header-section-number">9.4</span> Type Conversion Functions</h2>
+<pre><code>tostring(100)
+tonumber(&quot;100&quot;)
+tobool(&quot;true&quot;)
+tolist([&quot;a&quot;, &quot;b&quot;])
+toset([&quot;a&quot;, &quot;b&quot;])
+tomap({ Environment = &quot;dev&quot; })</code></pre>
+<p>Use explicit conversions when a value must be converted to a specific
+type.</p>
+<h2 data-number="9.5" id="encoding-functions"><span
+class="header-section-number">9.5</span> Encoding Functions</h2>
+<h3 data-number="9.5.1" id="jsonencode"><span
+class="header-section-number">9.5.1</span> jsonencode()</h3>
+<p>Converts a Terraform value to JSON.</p>
+<pre><code>jsonencode({
+  environment = &quot;dev&quot;
+  enabled     = true
+})</code></pre>
+<h3 data-number="9.5.2" id="jsondecode"><span
+class="header-section-number">9.5.2</span> jsondecode()</h3>
+<p>Converts JSON text into a Terraform value.</p>
+<pre><code>jsondecode(&quot;{\&quot;environment\&quot;:\&quot;dev\&quot;}&quot;)</code></pre>
+<h3 data-number="9.5.3" id="base64encode"><span
+class="header-section-number">9.5.3</span> base64encode()</h3>
+<p>Encodes text using Base64.</p>
+<pre><code>base64encode(&quot;hello&quot;)</code></pre>
+<h3 data-number="9.5.4" id="base64decode"><span
+class="header-section-number">9.5.4</span> base64decode()</h3>
+<p>Decodes Base64 text.</p>
+<pre><code>base64decode(&quot;aGVsbG8=&quot;)</code></pre>
+<h2 data-number="9.6" id="file-functions"><span
+class="header-section-number">9.6</span> File Functions</h2>
+<h3 data-number="9.6.1" id="file"><span
+class="header-section-number">9.6.1</span> file()</h3>
+<p>Reads an existing file as text.</p>
+<pre><code>file(&quot;${path.module}/user_data.sh&quot;)</code></pre>
+<h3 data-number="9.6.2" id="fileexists"><span
+class="header-section-number">9.6.2</span> fileexists()</h3>
+<p>Checks whether a file exists.</p>
+<pre><code>fileexists(&quot;${path.module}/user_data.sh&quot;)</code></pre>
+<h3 data-number="9.6.3" id="templatefile"><span
+class="header-section-number">9.6.3</span> templatefile()</h3>
+<p>Renders a template file using supplied variables.</p>
+<pre><code>templatefile(
+  &quot;${path.module}/user_data.tpl&quot;,
+  {
+    environment = var.environment
+  }
+)</code></pre>
+<p>Terraform functions that read files generally operate on files that
+exist before Terraform performs the operation; they are not a mechanism
+for reading files created later during the same apply.</p>
+<h2 data-number="9.7" id="useful-general-functions"><span
+class="header-section-number">9.7</span> Useful General Functions</h2>
+<h3 data-number="9.7.1" id="coalesce"><span
+class="header-section-number">9.7.1</span> coalesce()</h3>
+<p>Returns the first non-null, non-empty string argument.</p>
+<pre><code>coalesce(null, &quot;&quot;, &quot;dev&quot;)</code></pre>
+<p>Result:</p>
+<pre><code>dev</code></pre>
+<h3 data-number="9.7.2" id="try"><span
+class="header-section-number">9.7.2</span> try()</h3>
+<p>Returns the first expression that does not produce an error.</p>
+<pre><code>try(var.server_config.instance_type, &quot;t3.micro&quot;)</code></pre>
+<h3 data-number="9.7.3" id="can"><span
+class="header-section-number">9.7.3</span> can()</h3>
+<p>Returns whether an expression can be evaluated without an error.</p>
+<pre><code>can(regex(&quot;^ami-&quot;, var.ami_id))</code></pre>
+<h3 data-number="9.7.4" id="lookup-versus-try"><span
+class="header-section-number">9.7.4</span> lookup() versus try()</h3>
+<p>Use <code>lookup()</code> for map-key fallback.</p>
+<p>Use <code>try()</code> when accessing an expression that may fail,
+such as an optional nested attribute.</p>
+<hr />
+<h1 data-number="10" id="local-values"><span
+class="header-section-number">10</span> Local Values</h1>
+<p>Locals define reusable expressions within a module.</p>
+<p>Syntax:</p>
+<pre><code>locals {
+  local_name = expression
+}</code></pre>
+<p>Example:</p>
+<pre><code>locals {
+  instance_name_prefix = &quot;${var.environment}-${var.application_name}&quot;
+
+  all_resource_tags = merge(
+    var.common_tags,
+    {
+      Environment = var.environment
+      ManagedBy   = &quot;Terraform&quot;
+      Team        = var.team_name
+    }
+  )
+}</code></pre>
+<p>Reference:</p>
+<pre><code>local.instance_name_prefix
+local.all_resource_tags</code></pre>
+<p>Multiple local values can be declared inside one <code>locals</code>
+block.</p>
+<p>You can also declare more than one <code>locals</code> block in a
+module, although grouping related locals is usually easier to
+maintain.</p>
+<p>Locals are not input variables and cannot be overridden directly
+using <code>-var</code>.</p>
+<hr />
+<h1 data-number="11" id="meta-arguments"><span
+class="header-section-number">11</span> Meta-Arguments</h1>
+<p>Meta-arguments control how Terraform manages resources and
+modules.</p>
+<h2 data-number="11.1" id="count"><span
+class="header-section-number">11.1</span> count</h2>
+<p>Creates multiple instances of a resource or module.</p>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  count = var.instance_count
+
+  ami           = var.ami_id
+  instance_type = var.instance_type
+}</code></pre>
+<p>Access:</p>
+<pre><code>aws_instance.web_server[0].id</code></pre>
+<p>All IDs:</p>
+<pre><code>aws_instance.web_server[*].id</code></pre>
+<p>The <code>count.index</code> value identifies the current instance,
+starting from zero.</p>
+<pre><code>tags = {
+  Name = &quot;web-server-${count.index + 1}&quot;
+}</code></pre>
+<h2 data-number="11.2" id="for_each"><span
+class="header-section-number">11.2</span> for_each</h2>
+<p>Creates instances from a map or set of strings.</p>
+<p>Example using a map:</p>
+<pre><code>variable &quot;servers&quot; {
+  type = map(string)
+
+  default = {
+    web = &quot;t3.micro&quot;
+    app = &quot;t3.small&quot;
+    db  = &quot;t3.medium&quot;
+  }
+}
+
+resource &quot;aws_instance&quot; &quot;servers&quot; {
+  for_each = var.servers
+
+  ami           = var.ami_id
+  instance_type = each.value
+
+  tags = {
+    Name = each.key
+  }
+}</code></pre>
+<p>References:</p>
+<pre><code>aws_instance.servers[&quot;web&quot;].id
+aws_instance.servers[&quot;app&quot;].id</code></pre>
+<p><code>each.key</code> represents the map key.</p>
+<p><code>each.value</code> represents the corresponding value.</p>
+<h2 data-number="11.3" id="count-versus-for_each"><span
+class="header-section-number">11.3</span> count versus for_each</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>count</th>
+<th>for_each</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>Number</td>
+<td>Map or set</td>
+</tr>
+<tr class="even">
+<td>Instance address</td>
+<td>Numeric index</td>
+<td>Key</td>
+</tr>
+<tr class="odd">
+<td>Access</td>
+<td><code>[0]</code></td>
+<td><code>["web"]</code></td>
+</tr>
+<tr class="even">
+<td>Best use</td>
+<td>Similar repeated resources</td>
+<td>Distinct named resources</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>for_each</code> when instances have stable identities.</p>
+<p>Use <code>count</code> when the requirement is simply to create a
+number of similar resources.</p>
+<h2 data-number="11.4" id="provider"><span
+class="header-section-number">11.4</span> provider</h2>
+<p>Selects a provider configuration.</p>
+<pre><code>provider &quot;aws&quot; {
+  region = &quot;eu-central-1&quot;
+}</code></pre>
+<p>For multiple provider configurations:</p>
+<pre><code>provider &quot;aws&quot; {
+  region = &quot;eu-central-1&quot;
+}
+
+provider &quot;aws&quot; {
+  alias  = &quot;secondary&quot;
+  region = &quot;us-east-1&quot;
+}</code></pre>
+<p>A resource can select the aliased provider:</p>
+<pre><code>resource &quot;aws_s3_bucket&quot; &quot;secondary&quot; {
+  provider = aws.secondary
+
+  bucket = &quot;example-secondary-bucket&quot;
+}</code></pre>
+<h2 data-number="11.5" id="depends_on"><span
+class="header-section-number">11.5</span> depends_on</h2>
+<p>Creates an explicit dependency.</p>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  depends_on = [
+    aws_security_group.web
+  ]
+}</code></pre>
+<p>Prefer implicit dependencies through resource references whenever
+possible.</p>
+<p>Use <code>depends_on</code> when a real dependency exists but
+Terraform cannot infer it from an expression.</p>
+<h2 data-number="11.6" id="lifecycle"><span
+class="header-section-number">11.6</span> lifecycle</h2>
+<p>Controls resource lifecycle behavior.</p>
+<h3 data-number="11.6.1" id="create_before_destroy"><span
+class="header-section-number">11.6.1</span> create_before_destroy</h3>
+<pre><code>lifecycle {
+  create_before_destroy = true
+}</code></pre>
+<p>Terraform attempts to create a replacement before destroying the
+existing resource.</p>
+<p>This is useful when downtime must be minimized, provided the provider
+and infrastructure constraints allow it.</p>
+<h3 data-number="11.6.2" id="prevent_destroy"><span
+class="header-section-number">11.6.2</span> prevent_destroy</h3>
+<pre><code>lifecycle {
+  prevent_destroy = true
+}</code></pre>
+<p>Prevents Terraform from planning destruction while the lifecycle rule
+remains in the configuration.</p>
+<p>It is not a substitute for backups or state protection.</p>
+<h3 data-number="11.6.3" id="ignore_changes"><span
+class="header-section-number">11.6.3</span> ignore_changes</h3>
+<pre><code>lifecycle {
+  ignore_changes = [
+    tags[&quot;LastUpdated&quot;]
+  ]
+}</code></pre>
+<p>Ignores changes to selected attributes during normal planning.</p>
+<p>Use it carefully because Terraform will no longer reconcile those
+selected changes.</p>
+<h3 data-number="11.6.4" id="replace_triggered_by"><span
+class="header-section-number">11.6.4</span> replace_triggered_by</h3>
+<pre><code>lifecycle {
+  replace_triggered_by = [
+    aws_security_group.web
+  ]
+}</code></pre>
+<p>Requests replacement when the referenced managed resource or resource
+instance changes.</p>
+<hr />
+<h1 data-number="12" id="for-expressions"><span
+class="header-section-number">12</span> for Expressions</h1>
+<p>For expressions transform collections into new collections.</p>
+<h2 data-number="12.1" id="list-transformation"><span
+class="header-section-number">12.1</span> List Transformation</h2>
+<p>Syntax:</p>
+<pre><code>[for item in collection : expression]</code></pre>
+<p>Example:</p>
+<pre><code>locals {
+  upper_names = [
+    for name in [&quot;web&quot;, &quot;app&quot;, &quot;db&quot;] :
+    upper(name)
+  ]
+}</code></pre>
+<p>Result:</p>
+<pre><code>[&quot;WEB&quot;, &quot;APP&quot;, &quot;DB&quot;]</code></pre>
+<h2 data-number="12.2" id="map-transformation"><span
+class="header-section-number">12.2</span> Map Transformation</h2>
+<p>Syntax:</p>
+<pre><code>{
+  for key, value in map :
+  new_key =&gt; new_value
+}</code></pre>
+<p>Example:</p>
+<pre><code>locals {
+  upper_tags = {
+    for key, value in var.common_tags :
+    key =&gt; upper(value)
+  }
+}</code></pre>
+<h2 data-number="12.3" id="filtering-with-for"><span
+class="header-section-number">12.3</span> Filtering with for</h2>
+<p>Use <code>if</code> to filter elements.</p>
+<pre><code>locals {
+  production_servers = [
+    for server in var.server_names :
+    server
+    if startswith(server, &quot;prod-&quot;)
+  ]
+}</code></pre>
+<p>Only matching elements are returned.</p>
+<h2 data-number="12.4" id="key-and-value-iteration"><span
+class="header-section-number">12.4</span> Key and Value Iteration</h2>
+<pre><code>locals {
+  tag_descriptions = [
+    for key, value in var.common_tags :
+    &quot;${key}=${value}&quot;
+  ]
+}</code></pre>
+<h2 data-number="12.5" id="object-construction"><span
+class="header-section-number">12.5</span> Object Construction</h2>
+<pre><code>locals {
+  server_metadata = {
+    for name in [&quot;web&quot;, &quot;app&quot;, &quot;db&quot;] :
+    name =&gt; {
+      instance_name = name
+      environment   = var.environment
+    }
+  }
+}</code></pre>
+<h2 data-number="12.6" id="grouping-mode"><span
+class="header-section-number">12.6</span> Grouping Mode</h2>
+<p>A <code>for</code> expression can group values that produce duplicate
+keys by using <code>...</code>.</p>
+<pre><code>locals {
+  grouped_servers = {
+    for server in var.server_names :
+    split(&quot;-&quot;, server)[0] =&gt; server...
+  }
+}</code></pre>
+<p>This groups names by their first segment.</p>
+<hr />
+<h1 data-number="13" id="dynamic-blocks"><span
+class="header-section-number">13</span> Dynamic Blocks</h1>
+<p>Dynamic blocks generate repeated nested blocks.</p>
+<p>Use them when a resource has repeatable nested blocks and the number
+of blocks depends on input data.</p>
+<p>Example:</p>
+<pre><code>variable &quot;ingress_rules&quot; {
+  type = list(object({
+    port        = number
+    protocol    = string
+    cidr_blocks = list(string)
+  }))
+}
+
+resource &quot;aws_security_group&quot; &quot;web&quot; {
+  name = &quot;web-security-group&quot;
+
+  dynamic &quot;ingress&quot; {
+    for_each = var.ingress_rules
+
+    content {
+      from_port   = ingress.value.port
+      to_port     = ingress.value.port
+      protocol    = ingress.value.protocol
+      cidr_blocks = ingress.value.cidr_blocks
+    }
+  }
+}</code></pre>
+<p>The dynamic block contains:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dynamic "ingress"</code></td>
+<td>Name of generated nested block</td>
+</tr>
+<tr class="even">
+<td><code>for_each</code></td>
+<td>Collection to iterate over</td>
+</tr>
+<tr class="odd">
+<td><code>content</code></td>
+<td>Contents of each generated block</td>
+</tr>
+<tr class="even">
+<td><code>ingress.value</code></td>
+<td>Current collection element</td>
+</tr>
+</tbody>
+</table>
+<p>You can also define an iterator name explicitly:</p>
+<pre><code>dynamic &quot;ingress&quot; {
+  for_each = var.ingress_rules
+  iterator = rule
+
+  content {
+    from_port = rule.value.port
+    to_port   = rule.value.port
+    protocol  = rule.value.protocol
+  }
+}</code></pre>
+<p>Dynamic blocks generate nested configuration blocks; they do not
+create standalone Terraform resources.</p>
+<hr />
+<h1 data-number="14" id="data-sources"><span
+class="header-section-number">14</span> Data Sources</h1>
+<p>Data sources retrieve information about existing infrastructure.</p>
+<p>Syntax:</p>
+<pre><code>data &quot;data_source_type&quot; &quot;local_name&quot; {
+  argument = value
+}</code></pre>
+<p>Example: retrieve an existing VPC.</p>
+<pre><code>data &quot;aws_vpc&quot; &quot;main&quot; {
+  id = var.vpc_id
+}</code></pre>
+<p>Access its attributes:</p>
+<pre><code>data.aws_vpc.main.id
+data.aws_vpc.main.cidr_block
+data.aws_vpc.main.tags</code></pre>
+<p>Example: retrieve subnets in a VPC.</p>
+<pre><code>data &quot;aws_subnets&quot; &quot;available&quot; {
+  filter {
+    name   = &quot;vpc-id&quot;
+    values = [data.aws_vpc.main.id]
+  }
+}</code></pre>
+<p><code>aws_subnets</code> returns subnet IDs.</p>
+<p>To retrieve detailed metadata for each subnet, use the
+<code>aws_subnet</code> data source.</p>
+<pre><code>data &quot;aws_subnet&quot; &quot;details&quot; {
+  for_each = toset(data.aws_subnets.available.ids)
+
+  id = each.value
+}</code></pre>
+<p>Access:</p>
+<pre><code>data.aws_subnet.details[&quot;subnet-example&quot;].cidr_block</code></pre>
+<p>Data sources are read-only from Terraform's perspective.</p>
+<hr />
+<h1 data-number="15" id="modules"><span
+class="header-section-number">15</span> Modules</h1>
+<p>Modules package reusable Terraform configurations.</p>
+<p>The root configuration is itself a module.</p>
+<h2 data-number="15.1" id="calling-a-module"><span
+class="header-section-number">15.1</span> Calling a Module</h2>
+<pre><code>module &quot;web_server&quot; {
+  source = &quot;./modules/ec2&quot;
+
+  ami_id        = var.ami_id
+  instance_type = var.instance_type
+}</code></pre>
+<h2 data-number="15.2" id="module-inputs"><span
+class="header-section-number">15.2</span> Module Inputs</h2>
+<p>Inside <code>modules/ec2/variables.tf</code>:</p>
+<pre><code>variable &quot;ami_id&quot; {
+  type = string
+}
+
+variable &quot;instance_type&quot; {
+  type = string
+}</code></pre>
+<h2 data-number="15.3" id="module-outputs"><span
+class="header-section-number">15.3</span> Module Outputs</h2>
+<p>Inside <code>modules/ec2/outputs.tf</code>:</p>
+<pre><code>output &quot;instance_id&quot; {
+  value = aws_instance.web_server.id
+}</code></pre>
+<h2 data-number="15.4" id="reading-module-outputs"><span
+class="header-section-number">15.4</span> Reading Module Outputs</h2>
+<p>In the root module:</p>
+<pre><code>output &quot;web_server_id&quot; {
+  value = module.web_server.instance_id
+}</code></pre>
+<h2 data-number="15.5" id="module-sources"><span
+class="header-section-number">15.5</span> Module Sources</h2>
+<p>Local module:</p>
+<pre><code>source = &quot;./modules/ec2&quot;</code></pre>
+<p>Registry module:</p>
+<pre><code>source  = &quot;terraform-aws-modules/vpc/aws&quot;
+version = &quot;x.y.z&quot;</code></pre>
+<p>Git module:</p>
+<pre><code>source = &quot;git::https://github.com/example/terraform-modules.git//modules/ec2&quot;</code></pre>
+<p>Always review external modules and pin versions appropriately.</p>
+<hr />
+<h1 data-number="16" id="outputs"><span
+class="header-section-number">16</span> Outputs</h1>
+<p>Outputs expose values from a module.</p>
+<p>Syntax:</p>
+<pre><code>output &quot;output_name&quot; {
+  description = &quot;Description&quot;
+  value       = expression
+}</code></pre>
+<p>Example:</p>
+<pre><code>output &quot;instance_ids&quot; {
+  description = &quot;IDs of all EC2 instances&quot;
+  value       = aws_instance.web_server[*].id
+}</code></pre>
+<p>Private IP addresses:</p>
+<pre><code>output &quot;private_ips&quot; {
+  description = &quot;Private IP addresses&quot;
+  value       = aws_instance.web_server[*].private_ip
+}</code></pre>
+<p>Sensitive output:</p>
+<pre><code>output &quot;database_password&quot; {
+  value     = var.database_password
+  sensitive = true
+}</code></pre>
+<p>Show outputs:</p>
+<pre><code>terraform output</code></pre>
+<p>Show one output:</p>
+<pre><code>terraform output instance_ids</code></pre>
+<p>Show JSON:</p>
+<pre><code>terraform output -json</code></pre>
+<p>Sensitive values can still be present in state.</p>
+<hr />
+<h1 data-number="17"
+id="terraform-and-provider-version-constraints"><span
+class="header-section-number">17</span> Terraform and Provider Version
+Constraints</h1>
+<h2 data-number="17.1" id="terraform-version"><span
+class="header-section-number">17.1</span> Terraform Version</h2>
+<pre><code>terraform {
+  required_version = &quot;&gt;= 1.10.0&quot;
+}</code></pre>
+<p>This defines compatible Terraform CLI versions.</p>
+<h2 data-number="17.2" id="required-providers"><span
+class="header-section-number">17.2</span> Required Providers</h2>
+<pre><code>terraform {
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}</code></pre>
+<h2 data-number="17.3" id="version-constraint-operators"><span
+class="header-section-number">17.3</span> Version Constraint
+Operators</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>=</code></td>
+<td>Exact version</td>
+</tr>
+<tr class="even">
+<td><code>!=</code></td>
+<td>Exclude version</td>
+</tr>
+<tr class="odd">
+<td><code>&gt;</code></td>
+<td>Greater than</td>
+</tr>
+<tr class="even">
+<td><code>&gt;=</code></td>
+<td>Greater than or equal</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;</code></td>
+<td>Less than</td>
+</tr>
+<tr class="even">
+<td><code>&lt;=</code></td>
+<td>Less than or equal</td>
+</tr>
+<tr class="odd">
+<td><code>~&gt;</code></td>
+<td>Pessimistic constraint</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<pre><code>version = &quot;= 6.75.0&quot;
+version = &quot;&gt;= 6.0.0&quot;
+version = &quot;~&gt; 6.0&quot;
+version = &quot;~&gt; 6.75.0&quot;</code></pre>
+<p>The <code>~&gt;</code> operator allows compatible updates according
+to the specified version precision.</p>
+<h2 data-number="17.4" id="provider-configuration"><span
+class="header-section-number">17.4</span> Provider Configuration</h2>
+<pre><code>provider &quot;aws&quot; {
+  region = &quot;eu-central-1&quot;
+}</code></pre>
+<p>Provider configuration controls where and how the provider
+operates.</p>
+<p>The AWS <code>region</code> belongs in the provider configuration,
+not as a normal argument inside <code>aws_instance</code>.</p>
+<hr />
+<h1 data-number="18" id="backend-configuration"><span
+class="header-section-number">18</span> Backend Configuration</h1>
+<p>Backends determine where Terraform stores its state.</p>
+<p>Example:</p>
+<pre><code>terraform {
+  backend &quot;s3&quot; {
+    bucket       = &quot;example-terraform-state&quot;
+    key          = &quot;dev/terraform.tfstate&quot;
+    region       = &quot;eu-central-1&quot;
+    encrypt      = true
+    use_lockfile = true
+  }
+}</code></pre>
+<p>Backend configuration is special:</p>
+<ul>
+<li><p>It cannot reference normal Terraform input variables.</p></li>
+<li><p>It cannot reference local values.</p></li>
+<li><p>It is initialized through <code>terraform init</code>.</p></li>
+<li><p>Backend changes may require migration or
+reconfiguration.</p></li>
+</ul>
+<p>Useful commands:</p>
+<pre><code>terraform init
+terraform init -reconfigure
+terraform init -migrate-state</code></pre>
+<p>Use <code>-migrate-state</code> only when you intentionally want to
+migrate an existing state.</p>
+<hr />
+<h1 data-number="19" id="provisioners"><span
+class="header-section-number">19</span> Provisioners</h1>
+<p>Provisioners execute commands or scripts during resource creation or
+destruction.</p>
+<p>Example:</p>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  provisioner &quot;local-exec&quot; {
+    command = &quot;echo Instance created&quot;
+  }
+}</code></pre>
+<p>Remote execution example:</p>
+<pre><code>provisioner &quot;remote-exec&quot; {
+  inline = [
+    &quot;sudo apt-get update&quot;,
+    &quot;sudo apt-get install -y nginx&quot;
+  ]
+}</code></pre>
+<p>Provisioners are generally a last resort.</p>
+<p>Prefer:</p>
+<ul>
+<li><p>Cloud-init or EC2 user data.</p></li>
+<li><p>Configuration management tools.</p></li>
+<li><p>Image building.</p></li>
+<li><p>Dedicated deployment pipelines.</p></li>
+</ul>
+<p>Provisioners can make infrastructure behavior less predictable and
+harder to recover.</p>
+<hr />
+<h1 data-number="20" id="import-moved-removed-and-check-blocks"><span
+class="header-section-number">20</span> Import, Moved, Removed, and
+Check Blocks</h1>
+<p>These constructs help manage resources and state transitions.</p>
+<h2 data-number="20.1" id="import-block"><span
+class="header-section-number">20.1</span> Import Block</h2>
+<p>Import an existing AWS resource into Terraform management.</p>
+<pre><code>import {
+  to = aws_s3_bucket.example
+  id = &quot;existing-bucket-name&quot;
+}</code></pre>
+<p>The resource configuration must also exist.</p>
+<p>Example:</p>
+<pre><code>resource &quot;aws_s3_bucket&quot; &quot;example&quot; {
+  bucket = &quot;existing-bucket-name&quot;
+}</code></pre>
+<h2 data-number="20.2" id="moved-block"><span
+class="header-section-number">20.2</span> Moved Block</h2>
+<p>Rename or move a resource address without treating it as an unrelated
+new object.</p>
+<pre><code>moved {
+  from = aws_instance.old_name
+  to   = aws_instance.new_name
+}</code></pre>
+<p>This is particularly useful during refactoring.</p>
+<h2 data-number="20.3" id="removed-block"><span
+class="header-section-number">20.3</span> Removed Block</h2>
+<p>A removed block can remove an object from Terraform management
+without destroying the real infrastructure, depending on the
+configuration.</p>
+<pre><code>removed {
+  from = aws_instance.old_server
+
+  lifecycle {
+    destroy = false
+  }
+}</code></pre>
+<p>Use it carefully when intentionally relinquishing Terraform
+management.</p>
+<h2 data-number="20.4" id="check-block"><span
+class="header-section-number">20.4</span> Check Block</h2>
+<p>A check block declares an assertion that Terraform evaluates.</p>
+<pre><code>check &quot;instance_count_valid&quot; {
+  assert {
+    condition     = var.instance_count &gt; 0
+    error_message = &quot;At least one instance is required.&quot;
+  }
+}</code></pre>
+<p>For mandatory input restrictions, variable validation is often more
+appropriate.</p>
+<hr />
+<h1 data-number="21" id="terraform-built-in-paths"><span
+class="header-section-number">21</span> Terraform Built-in Paths</h1>
+<p>Terraform provides special path references.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reference</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>path.module</code></td>
+<td>Current module directory</td>
+</tr>
+<tr class="even">
+<td><code>path.root</code></td>
+<td>Root module directory</td>
+</tr>
+<tr class="odd">
+<td><code>path.cwd</code></td>
+<td>Current working directory</td>
+</tr>
+<tr class="even">
+<td><code>terraform.workspace</code></td>
+<td>Current workspace name</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code>locals {
+  startup_script_path = &quot;${path.module}/user_data.sh&quot;
+}</code></pre>
+<p>Read the file:</p>
+<pre><code>user_data = file(local.startup_script_path)</code></pre>
+<hr />
+<h1 data-number="22" id="workspaces"><span
+class="header-section-number">22</span> Workspaces</h1>
+<p>Workspaces allow multiple state instances for the same
+configuration.</p>
+<p>Commands:</p>
+<pre><code>terraform workspace list
+terraform workspace show
+terraform workspace new dev
+terraform workspace select dev
+terraform workspace delete dev</code></pre>
+<p>Reference the active workspace:</p>
+<pre><code>locals {
+  environment = terraform.workspace
+}</code></pre>
+<p>Workspaces are useful for some environment-separation workflows, but
+they are not a replacement for proper isolation of production
+infrastructure and state.</p>
+<hr />
+<h1 data-number="23" id="terraform-cli-commands"><span
+class="header-section-number">23</span> Terraform CLI Commands</h1>
+<h2 data-number="23.1" id="initialize"><span
+class="header-section-number">23.1</span> Initialize</h2>
+<pre><code>terraform init</code></pre>
+<p>Initializes the working directory and downloads required providers
+and modules.</p>
+<h2 data-number="23.2" id="format-1"><span
+class="header-section-number">23.2</span> Format</h2>
+<pre><code>terraform fmt
+terraform fmt -recursive</code></pre>
+<p>Formats Terraform files.</p>
+<h2 data-number="23.3" id="validate"><span
+class="header-section-number">23.3</span> Validate</h2>
+<pre><code>terraform validate</code></pre>
+<p>Checks configuration syntax and internal consistency.</p>
+<h2 data-number="23.4" id="plan"><span
+class="header-section-number">23.4</span> Plan</h2>
+<pre><code>terraform plan</code></pre>
+<p>Shows proposed infrastructure changes.</p>
+<p>Save a plan:</p>
+<pre><code>terraform plan -out=terraform.tfplan</code></pre>
+<p>Create a readable copy:</p>
+<pre><code>terraform show -no-color terraform.tfplan &gt; terraform-plan.txt</code></pre>
+<p>Treat saved binary plans as potentially sensitive.</p>
+<h2 data-number="23.5" id="apply"><span
+class="header-section-number">23.5</span> Apply</h2>
+<pre><code>terraform apply</code></pre>
+<p>Applies the proposed infrastructure changes.</p>
+<p>Apply a previously saved plan:</p>
+<pre><code>terraform apply terraform.tfplan</code></pre>
+<h2 data-number="23.6" id="destroy"><span
+class="header-section-number">23.6</span> Destroy</h2>
+<pre><code>terraform destroy</code></pre>
+<p>Destroys managed resources.</p>
+<p>Do not run this unless destruction is explicitly intended and the
+plan has been reviewed.</p>
+<h2 data-number="23.7" id="show-state"><span
+class="header-section-number">23.7</span> Show State</h2>
+<pre><code>terraform state list
+terraform state show aws_instance.web_server
+terraform show</code></pre>
+<h2 data-number="23.8" id="providers"><span
+class="header-section-number">23.8</span> Providers</h2>
+<pre><code>terraform providers</code></pre>
+<p>Displays provider requirements and configurations.</p>
+<h2 data-number="23.9" id="graph"><span
+class="header-section-number">23.9</span> Graph</h2>
+<pre><code>terraform graph</code></pre>
+<p>Generates a dependency graph in DOT format.</p>
+<hr />
+<h1 data-number="24" id="common-terraform-patterns"><span
+class="header-section-number">24</span> Common Terraform Patterns</h1>
+<h2 data-number="24.1" id="common-tags"><span
+class="header-section-number">24.1</span> Common Tags</h2>
+<pre><code>variable &quot;common_tags&quot; {
+  type = map(string)
+
+  default = {
+    Project = &quot;terraform-lab&quot;
+    Team    = &quot;devops&quot;
+  }
+}
+
+variable &quot;environment&quot; {
+  type    = string
+  default = &quot;dev&quot;
+}
+
+variable &quot;managed_by&quot; {
+  type    = string
+  default = &quot;Terraform&quot;
+}
+
+locals {
+  all_resource_tags = merge(
+    var.common_tags,
+    {
+      Environment = var.environment
+      ManagedBy   = var.managed_by
+    }
+  )
+}</code></pre>
+<h2 data-number="24.2" id="unique-names-with-count"><span
+class="header-section-number">24.2</span> Unique Names with count</h2>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  count = var.instance_count
+
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  tags = merge(
+    local.all_resource_tags,
+    {
+      Name = &quot;${var.environment}-web-server-${count.index + 1}&quot;
+    }
+  )
+}</code></pre>
+<h2 data-number="24.3" id="environment-based-configuration"><span
+class="header-section-number">24.3</span> Environment-Based
+Configuration</h2>
+<pre><code>locals {
+  environment_storage_size = (
+    var.environment == &quot;prod&quot; ? 50 :
+    var.environment == &quot;staging&quot; ? 20 :
+    10
+  )
+}</code></pre>
+<p>Use it:</p>
+<pre><code>root_block_device {
+  volume_size = local.environment_storage_size
+  volume_type = &quot;gp3&quot;
+}</code></pre>
+<h2 data-number="24.4" id="optional-configuration"><span
+class="header-section-number">24.4</span> Optional Configuration</h2>
+<pre><code>variable &quot;public_ip_enabled&quot; {
+  type    = bool
+  default = false
+}
+
+resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  ami                         = var.ami_id
+  instance_type               = var.instance_type
+  associate_public_ip_address = var.public_ip_enabled
+}</code></pre>
+<h2 data-number="24.5" id="creating-a-resource-only-when-enabled"><span
+class="header-section-number">24.5</span> Creating a Resource Only When
+Enabled</h2>
+<pre><code>resource &quot;aws_instance&quot; &quot;monitoring&quot; {
+  count = var.enable_monitoring ? 1 : 0
+
+  ami           = var.ami_id
+  instance_type = &quot;t3.micro&quot;
+}</code></pre>
+<h2 data-number="24.6" id="distribute-instances-across-subnets"><span
+class="header-section-number">24.6</span> Distribute Instances Across
+Subnets</h2>
+<pre><code>resource &quot;aws_instance&quot; &quot;web_server&quot; {
+  count = var.instance_count
+
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  subnet_id = data.aws_subnets.available.ids[
+    count.index % length(data.aws_subnets.available.ids)
+  ]
+}</code></pre>
+<p>This is a simple round-robin distribution pattern. In a real
+configuration, ensure the subnet collection is non-empty and filtered to
+the intended subnet class.</p>
+<hr />
+<h1 data-number="25" id="important-terraform-best-practices"><span
+class="header-section-number">25</span> Important Terraform Best
+Practices</h1>
+<ol type="1">
+<li><p>Use meaningful resource and variable names.</p></li>
+<li><p>Prefer <code>snake_case</code> for Terraform
+identifiers.</p></li>
+<li><p>Define explicit variable types.</p></li>
+<li><p>Add descriptions to input variables and outputs.</p></li>
+<li><p>Use <code>locals</code> for reusable computed values.</p></li>
+<li><p>Use <code>for_each</code> when resources have stable
+identities.</p></li>
+<li><p>Use <code>count</code> for simple numeric repetition.</p></li>
+<li><p>Avoid unnecessary <code>depends_on</code>.</p></li>
+<li><p>Avoid provisioners when a declarative alternative
+exists.</p></li>
+<li><p>Pin provider versions appropriately.</p></li>
+<li><p>Protect Terraform state and plan files.</p></li>
+<li><p>Never commit secrets or state files to Git.</p></li>
+<li><p>Run <code>terraform fmt</code> and
+<code>terraform validate</code>.</p></li>
+<li><p>Always inspect <code>terraform plan</code> before
+applying.</p></li>
+<li><p>Avoid using <code>timestamp()</code> in persistent resource tags
+unless you explicitly intend frequent changes.</p></li>
+<li><p>Keep independent environments and labs isolated through
+appropriate state management.</p></li>
+</ol>
+<hr />
+<h1 data-number="26" id="recommended-learning-order"><span
+class="header-section-number">26</span> Recommended Learning Order</h1>
+<p>Do not try to memorize all Terraform syntax at once.</p>
+<p>Study and practice in this order:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Blocks, arguments, comments, data types</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Variables, defaults, type constraints</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>References, indexing, splat expressions</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Locals, interpolation, string templates</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Operators and conditional expressions</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Built-in functions</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Resources, Data Sources, Outputs</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>count and for_each</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>for expressions and dynamic blocks</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Lifecycle and dependencies</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Modules</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Backends, workspaces, state</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Import, moved, removed, and check blocks</td>
+</tr>
+</tbody>
+</table>
+<h2 data-number="26.1" id="official-documentation"><span
+class="header-section-number">26.1</span> Official Documentation</h2>
+<ul>
+<li><p>Terraform Language: <a
+href="https://developer.hashicorp.com/terraform/language"><a
+href="https://developer.hashicorp.com/terraform/language">https://developer.hashicorp.com/terraform/language</a></a></p></li>
+<li><p>Configuration Syntax: <a
+href="https://developer.hashicorp.com/terraform/language/syntax/configuration"><a
+href="https://developer.hashicorp.com/terraform/language/syntax/configuration">https://developer.hashicorp.com/terraform/language/syntax/configuration</a></a></p></li>
+<li><p>Types and Values: <a
+href="https://developer.hashicorp.com/terraform/language/expressions/types"><a
+href="https://developer.hashicorp.com/terraform/language/expressions/types">https://developer.hashicorp.com/terraform/language/expressions/types</a></a></p></li>
+<li><p>Expressions: <a
+href="https://developer.hashicorp.com/terraform/language/expressions"><a
+href="https://developer.hashicorp.com/terraform/language/expressions">https://developer.hashicorp.com/terraform/language/expressions</a></a></p></li>
+<li><p>Functions: <a
+href="https://developer.hashicorp.com/terraform/language/functions"><a
+href="https://developer.hashicorp.com/terraform/language/functions">https://developer.hashicorp.com/terraform/language/functions</a></a></p></li>
+<li><p>Meta-Arguments: <a
+href="https://developer.hashicorp.com/terraform/language/meta-arguments"><a
+href="https://developer.hashicorp.com/terraform/language/meta-arguments">https://developer.hashicorp.com/terraform/language/meta-arguments</a></a></p></li>
+<li><p>Variables: <a
+href="https://developer.hashicorp.com/terraform/language/values/variables"><a
+href="https://developer.hashicorp.com/terraform/language/values/variables">https://developer.hashicorp.com/terraform/language/values/variables</a></a></p></li>
+<li><p>Locals: <a
+href="https://developer.hashicorp.com/terraform/language/values/locals"><a
+href="https://developer.hashicorp.com/terraform/language/values/locals">https://developer.hashicorp.com/terraform/language/values/locals</a></a></p></li>
+<li><p>Resources: <a
+href="https://developer.hashicorp.com/terraform/language/resources"><a
+href="https://developer.hashicorp.com/terraform/language/resources">https://developer.hashicorp.com/terraform/language/resources</a></a></p></li>
+<li><p>Data Sources: <a
+href="https://developer.hashicorp.com/terraform/language/data-sources"><a
+href="https://developer.hashicorp.com/terraform/language/data-sources">https://developer.hashicorp.com/terraform/language/data-sources</a></a></p></li>
+<li><p>Modules: <a
+href="https://developer.hashicorp.com/terraform/language/modules"><a
+href="https://developer.hashicorp.com/terraform/language/modules">https://developer.hashicorp.com/terraform/language/modules</a></a></p></li>
+<li><p>State: <a
+href="https://developer.hashicorp.com/terraform/language/state"><a
+href="https://developer.hashicorp.com/terraform/language/state">https://developer.hashicorp.com/terraform/language/state</a></a></p></li>
+</ul>
+<p><strong>Learning rule:</strong> Understand the syntax, inspect
+examples, modify examples, then write a configuration from a requirement
+without looking at the solution.</p>
+</body>
+</html>
