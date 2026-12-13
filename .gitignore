@@ -13,4 +13,28 @@ Thumbs.db
 .obsidian/cache/
 .trash/
 
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+
+# Sensitive Terraform variable files
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Local override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+
 # تأكد من عدم وجود سطر مثل: attachments/ أو *.png هنا
+*.tfplan.txt

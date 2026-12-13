@@ -1,0 +1,88 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [32m+[0m create[0m
+
+Terraform will perform the following actions:
+
+[1m  # aws_iam_group.developers[0m will be created
+[0m  [32m+[0m[0m resource "aws_iam_group" "developers" {
+      [32m+[0m[0m arn       = (known after apply)
+      [32m+[0m[0m id        = (known after apply)
+      [32m+[0m[0m name      = "developers"
+      [32m+[0m[0m path      = "/"
+      [32m+[0m[0m unique_id = (known after apply)
+    }
+
+[1m  # aws_iam_group_membership.developers[0m will be created
+[0m  [32m+[0m[0m resource "aws_iam_group_membership" "developers" {
+      [32m+[0m[0m group = "developers"
+      [32m+[0m[0m id    = (known after apply)
+      [32m+[0m[0m name  = "developers-membership"
+      [32m+[0m[0m users = [
+          [32m+[0m[0m "developer-ahmad",
+          [32m+[0m[0m "developer-sami",
+        ]
+    }
+
+[1m  # aws_iam_group_policy_attachment.readonly[0m will be created
+[0m  [32m+[0m[0m resource "aws_iam_group_policy_attachment" "readonly" {
+      [32m+[0m[0m group      = "developers"
+      [32m+[0m[0m id         = (known after apply)
+      [32m+[0m[0m policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+    }
+
+[1m  # aws_iam_user.developers["developer-ahmad"][0m will be created
+[0m  [32m+[0m[0m resource "aws_iam_user" "developers" {
+      [32m+[0m[0m arn           = (known after apply)
+      [32m+[0m[0m force_destroy = false
+      [32m+[0m[0m id            = (known after apply)
+      [32m+[0m[0m name          = "developer-ahmad"
+      [32m+[0m[0m path          = "/"
+      [32m+[0m[0m tags          = {
+          [32m+[0m[0m "Environment" = "Development"
+          [32m+[0m[0m "Role"        = "Developer"
+          [32m+[0m[0m "Team"        = "Engineering"
+        }
+      [32m+[0m[0m tags_all      = {
+          [32m+[0m[0m "Environment" = "Development"
+          [32m+[0m[0m "Lab"         = "01-iam-users-groups"
+          [32m+[0m[0m "ManagedBy"   = "Terraform"
+          [32m+[0m[0m "Project"     = "AWS-IAM-Portfolio"
+          [32m+[0m[0m "Role"        = "Developer"
+          [32m+[0m[0m "Team"        = "Engineering"
+        }
+      [32m+[0m[0m unique_id     = (known after apply)
+    }
+
+[1m  # aws_iam_user.developers["developer-sami"][0m will be created
+[0m  [32m+[0m[0m resource "aws_iam_user" "developers" {
+      [32m+[0m[0m arn           = (known after apply)
+      [32m+[0m[0m force_destroy = false
+      [32m+[0m[0m id            = (known after apply)
+      [32m+[0m[0m name          = "developer-sami"
+      [32m+[0m[0m path          = "/"
+      [32m+[0m[0m tags          = {
+          [32m+[0m[0m "Environment" = "Development"
+          [32m+[0m[0m "Role"        = "Developer"
+          [32m+[0m[0m "Team"        = "Engineering"
+        }
+      [32m+[0m[0m tags_all      = {
+          [32m+[0m[0m "Environment" = "Development"
+          [32m+[0m[0m "Lab"         = "01-iam-users-groups"
+          [32m+[0m[0m "ManagedBy"   = "Terraform"
+          [32m+[0m[0m "Project"     = "AWS-IAM-Portfolio"
+          [32m+[0m[0m "Role"        = "Developer"
+          [32m+[0m[0m "Team"        = "Engineering"
+        }
+      [32m+[0m[0m unique_id     = (known after apply)
+    }
+
+[1mPlan:[0m [0m5 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  [32m+[0m[0m developer_usernames   = [
+      [32m+[0m[0m "developer-ahmad",
+      [32m+[0m[0m "developer-sami",
+    ]
+  [32m+[0m[0m developers_group_name = "developers"
