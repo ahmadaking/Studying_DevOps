@@ -1,0 +1,81 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_iam_group.developers will be created
+  + resource "aws_iam_group" "developers" {
+      + arn       = (known after apply)
+      + id        = (known after apply)
+      + name      = "developers"
+      + path      = "/"
+      + unique_id = (known after apply)
+    }
+
+  # aws_iam_group_membership.developers will be created
+  + resource "aws_iam_group_membership" "developers" {
+      + group = "developers"
+      + id    = (known after apply)
+      + name  = "developers-membership"
+      + users = [
+          + "developer-ahmad",
+          + "developer-sami",
+        ]
+    }
+
+  # aws_iam_user.developers["developer-ahmad"] will be created
+  + resource "aws_iam_user" "developers" {
+      + arn           = (known after apply)
+      + force_destroy = false
+      + id            = (known after apply)
+      + name          = "developer-ahmad"
+      + path          = "/"
+      + tags          = {
+          + "Environment" = "Development"
+          + "Role"        = "Developer"
+          + "Team"        = "Engineering"
+        }
+      + tags_all      = {
+          + "Environment" = "Development"
+          + "Lab"         = "01-iam-users-groups"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "AWS-IAM-Portfolio"
+          + "Role"        = "Developer"
+          + "Team"        = "Engineering"
+        }
+      + unique_id     = (known after apply)
+    }
+
+  # aws_iam_user.developers["developer-sami"] will be created
+  + resource "aws_iam_user" "developers" {
+      + arn           = (known after apply)
+      + force_destroy = false
+      + id            = (known after apply)
+      + name          = "developer-sami"
+      + path          = "/"
+      + tags          = {
+          + "Environment" = "Development"
+          + "Role"        = "Developer"
+          + "Team"        = "Engineering"
+        }
+      + tags_all      = {
+          + "Environment" = "Development"
+          + "Lab"         = "01-iam-users-groups"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "AWS-IAM-Portfolio"
+          + "Role"        = "Developer"
+          + "Team"        = "Engineering"
+        }
+      + unique_id     = (known after apply)
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + developer_usernames   = [
+      + "developer-ahmad",
+      + "developer-sami",
+    ]
+  + developers_group_name = "developers"

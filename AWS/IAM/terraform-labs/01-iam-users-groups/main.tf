@@ -29,7 +29,7 @@ resource "aws_iam_group_membership" "developers" {
 }
 
 # Attach the AWS-managed ReadOnlyAccess policy to the group.
-resource "aws_iam_group_policy_attachment" "readonly" {
-  group      = aws_iam_group.developers.name
-  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
-}
+# resource "aws_iam_group_policy_attachment" "readonly" {
+#   group      = aws_iam_group.developers.name
+#   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+# }
