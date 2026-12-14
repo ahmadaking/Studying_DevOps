@@ -1,0 +1,78 @@
+
+flowchart TB
+    subgraph DEV["AWS Development Account - 045337874401"]
+        direction TB
+
+        Admin["Administrator Session<br/>AWS IAM Identity Center"]
+        Terraform["Terraform<br/>AWS CLI Profile: aws-dev"]
+
+        Admin --> Terraform
+
+        subgraph DEPLOY["Terraform-Managed Resources"]
+            Bucket["Dedicated S3 Bucket"]
+            PAB["S3 Public Access Block<br/>All 4 settings enabled"]
+            Policy["Customer-Managed IAM Policy"]
+            Attachment["IAM Group Policy Attachment"]
+        end
+
+        Terraform --> Bucket
+        Terraform --> PAB
+        Terraform --> Policy
+        Terraform --> Attachment
+
+        subgraph IDENTITY["IAM Identity and Permissions"]
+            Developer["IAM User<br/>developer-ahmad"]
+            Group["IAM Group<br/>developers"]
+            Developer -->|"Member of"| Group
+            Group --> Attachment
+            Attachment --> Policy
+        end
+
+        subgraph S3ACCESS["S3 Least-Privilege Access"]
+            List["s3:ListBucket<br/>Condition: s3:prefix"]
+            Get["s3:GetObject<br/>Resource: iam-lab-02/*"]
+            Allowed["Allowed Prefix<br/>iam-lab-02/"]
+            Outside["Outside Prefix<br/>iam-lab-02-outside/"]
+        end
+
+        Policy --> List
+        Policy --> Get
+        List --> Allowed
+        Get --> Allowed
+        Get -.->|"Not authorized"| Outside
+
+        SCP["AWS Organizations SCP<br/>Region Restrictions"]
+        SCP -.->|"Organization-level guardrail"| Policy
+    end
+
+    subgraph VALIDATION["IAM Policy Simulator - Development Account"]
+        Context["Request Context<br/>aws:RequestedRegion = eu-north-1"]
+        TestAllowed["Allowed<br/>GetObject inside prefix"]
+        TestOutside["Implicit Deny<br/>GetObject outside prefix"]
+        TestList["ListBucket<br/>Allowed / Implicit Deny<br/>based on s3:prefix"]
+
+        Context --> TestAllowed
+        Context --> TestOutside
+        Context --> TestList
+    end
+
+    Policy --> Context
+
+    subgraph HISTORICAL["Historical Experiment - Management Account"]
+        Mgmt["Management Account<br/>628779706092"]
+        MgmtTest["IAM Policy Simulator"]
+        MgmtResult["explicitDeny<br/>Root Cause Unresolved"]
+
+        Mgmt --> MgmtTest
+        MgmtTest --> MgmtResult
+    end
+
+    classDef admin fill:#e8f1ff,stroke:#3973ac,color:#172b4d
+    classDef security fill:#fff0db,stroke:#d58b26,color:#603b08
+    classDef resource fill:#e7f5ed,stroke:#39865b,color:#17452d
+    classDef issue fill:#fde8e7,stroke:#c94c4c,color:#6b2020
+
+    class Admin,Terraform admin
+    class Policy,Attachment,Group,SCP,Context security
+    class Bucket,PAB,Developer,List,Get,Allowed,Outside resource
+    class MgmtResult,TestOutside issue
