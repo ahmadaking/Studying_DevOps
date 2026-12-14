@@ -42,3 +42,4 @@ override.tf.json
 
 *.dnconfig*
 *.terraform.lock.hcl
+architecture.dot
