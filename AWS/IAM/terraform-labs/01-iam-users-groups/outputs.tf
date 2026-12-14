@@ -5,7 +5,7 @@ output "developers_group_name" {
 
 output "developer_usernames" {
   description = "IAM usernames created by this lab."
-  value       = sort([
+  value = sort([
     for user in aws_iam_user.developers : user.name
   ])
 }

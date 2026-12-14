@@ -1,0 +1,74 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # aws_iam_group_policy_attachment.developers_s3_read will be created
+  + resource "aws_iam_group_policy_attachment" "developers_s3_read" {
+      + group      = "developers"
+      + id         = (known after apply)
+      + policy_arn = (known after apply)
+    }
+
+  # aws_iam_policy.developers_s3_read will be created
+  + resource "aws_iam_policy" "developers_s3_read" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + description      = "Allow developers to list and read objects only within the iam-lab-02 S3 prefix."
+      + id               = (known after apply)
+      + name             = "developers-s3-iam-lab-02-read-only"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "s3:ListBucket"
+                      + Condition = {
+                          + StringLike = {
+                              + "s3:prefix" = [
+                                  + "iam-lab-02/",
+                                  + "iam-lab-02/*",
+                                ]
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Resource  = "arn:aws:s3:::expert-devops-directive-tf-state-euc1"
+                      + Sid       = "AllowListSpecificPrefix"
+                    },
+                  + {
+                      + Action   = "s3:GetObject"
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:s3:::expert-devops-directive-tf-state-euc1/iam-lab-02/*"
+                      + Sid      = "AllowReadObjectsInSpecificPrefix"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_id        = (known after apply)
+      + tags             = {
+          + "Access"      = "S3-Prefix-ReadOnly"
+          + "Environment" = "Development"
+          + "Team"        = "Engineering"
+        }
+      + tags_all         = {
+          + "Access"      = "S3-Prefix-ReadOnly"
+          + "Environment" = "Development"
+          + "Lab"         = "02-customer-managed-policy"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "AWS-IAM-Portfolio"
+          + "Team"        = "Engineering"
+        }
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + allowed_s3_bucket  = "expert-devops-directive-tf-state-euc1"
+  + allowed_s3_prefix  = "iam-lab-02/"
+  + custom_policy_arn  = (known after apply)
+  + custom_policy_name = "developers-s3-iam-lab-02-read-only"
+  + iam_group_name     = "developers"

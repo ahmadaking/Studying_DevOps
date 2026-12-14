@@ -38,3 +38,6 @@ override.tf.json
 
 # تأكد من عدم وجود سطر مثل: attachments/ أو *.png هنا
 *.tfplan.txt
+
+
+*.dnconfig*

@@ -1,0 +1,53 @@
+
+flowchart LR
+    Admin["Administrator<br/>IAM Identity Center"] --> Profile["AWS CLI Profile<br/>aws-dev"]
+    Profile --> TF["Terraform"]
+
+    subgraph DEV["AWS Development Account - 045337874401"]
+        TF --> S3["Dedicated S3 Bucket"]
+        TF --> Policy["Customer-Managed IAM Policy"]
+
+        Policy --> Group["developers IAM Group"]
+        User["developer-ahmad IAM User"] --> Group
+
+        Group --> Access["Effective IAM Permissions"]
+
+        Access --> List["s3:ListBucket<br/>Prefix: iam-lab-02/"]
+        Access --> Get["s3:GetObject<br/>Objects: iam-lab-02/*"]
+
+        S3 --> Allowed["Allowed Prefix<br/>iam-lab-02/"]
+        S3 --> Restricted["Outside Prefix<br/>iam-lab-02-outside/"]
+        
+        List --> Allowed
+        Get --> Allowed
+        Get -. "No matching Allow" .-> Restricted
+
+        SCP["AWS Organizations SCP<br/>Region Restriction"] -. "Maximum permissions" .-> Access
+    end
+
+    subgraph TEST["Authorization Validation"]
+        Simulator["IAM Policy Simulator"]
+        Context["Request Context<br/>aws:RequestedRegion"]
+        Results["Allowed / Implicit Deny"]
+        
+        Simulator --> Context
+        Context --> Results
+    end
+
+    Access --> Simulator
+
+    subgraph MGMT["Historical Management Account Investigation"]
+        OldTest["Original IAM Simulator Tests"]
+        Unresolved["explicitDeny<br/>Root Cause Unresolved"]
+        OldTest --> Unresolved
+    end
+
+    classDef admin fill:#e8f1ff,stroke:#3973ac,color:#172b4d
+    classDef security fill:#fff0db,stroke:#d58b26,color:#603b08
+    classDef resource fill:#e7f5ed,stroke:#39865b,color:#17452d
+    classDef issue fill:#fde8e7,stroke:#c94c4c,color:#6b2020
+
+    class Admin,Profile,TF admin
+    class Policy,Group,Access,SCP,Simulator,Context security
+    class S3,Allowed,Restricted,List,Get,User resource
+    class Unresolved issue

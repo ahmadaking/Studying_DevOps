@@ -1,115 +1,28 @@
-# Lab 01 — IAM Users and Groups with Terraform
+## Development Lab Rebuild
 
-## Overview
+### Why a Separate Development Environment?
 
-This lab demonstrates how to manage AWS IAM users, groups, and group-level permissions using Terraform.
+The original IAM Users and Groups lab was initially implemented in the AWS Management Account.
 
-The goal is to establish a basic identity management structure for a development team while following Infrastructure as Code (IaC) practices.
+During the development of subsequent IAM labs, a separate AWS Development Account was introduced to provide an isolated environment for hands-on experimentation.
 
-## Architecture
+The IAM Users and Groups lab was subsequently recreated in this account.
 
-The lab provisions the following IAM resources:
+### Environment Details
 
-- Two IAM users representing development team members.
-- An IAM group named `developers`.
-- Group membership managed through Terraform.
-- The AWS-managed `ReadOnlyAccess` policy attached to the group.
+|   |   |
+| - | - |
+|   |   |
+|   |   |
+|   |   |
+|   |   |
+|   |   |
 
-### Access Model
+### Important Notes
 
-Both users inherit the permissions assigned to the `developers` group.
+- The original Management Account implementation is retained as historical lab work.
+- The Development Account implementation is maintained separately under `dev-lab/01-iam-users-groups/`.
+- Subsequent IAM labs use the Development Account implementation where applicable.
+- The two environments have separate Terraform configurations and state files.
 
-```javascript
-developer-ahmad ──┐
-                  ├── developers group ── ReadOnlyAccess
-developer-sami ───┘
-```
-
-## Terraform Concepts Covered
-
-- `aws_iam_user`
-- `aws_iam_group`
-- `aws_iam_group_membership`
-- `aws_iam_group_policy_attachment`
-- `for_each` with a `set(string)` variable
-- Input variable validation
-- Terraform outputs
-- AWS provider configuration and default tags
-
-## Project Structure
-
-```javascript
-01-iam-users-groups/
-├── main.tf
-├── variables.tf
-├── outputs.tf
-├── providers.tf
-├── versions.tf
-├── .terraform.lock.hcl
-└── README.md
-```
-
-## Configuration
-
-The lab uses the following default configuration:
-
-| Setting         | Value                               |
-| --------------- | ----------------------------------- |
-| AWS Region      | `eu-central-1`                      |
-| IAM Group       | `developers`                        |
-| IAM Users       | `developer-ahmad`, `developer-sami` |
-| Attached Policy | `ReadOnlyAccess`                    |
-| IaC Tool        | Terraform                           |
-
-Usernames and the AWS region can be customized through input variables.
-
-## Deployment Workflow
-
-Initialize Terraform:
-
-```javascript
-terraform init
-```
-
-Validate the configuration:
-
-```javascript
-terraform validate
-```
-
-Review the proposed changes:
-
-```javascript
-terraform plan
-```
-
-Apply changes only after reviewing the plan and confirming the target AWS account:
-
-```javascript
-terraform apply
-```
-
-Destroy lab resources when they are no longer required:
-
-```javascript
-terraform destroy
-```
-
-## Security Considerations
-
-- The AWS-managed `ReadOnlyAccess` policy provides broad read-only permissions across AWS services. It is used here for demonstration, not as a least-privilege production policy.
-- IAM users are created without access keys or console passwords.
-- Permissions are assigned at the group level rather than individually.
-- Terraform state files, variable files, and execution plans must not be committed to version control.
-- The `.terraform.lock.hcl` file should be committed to ensure consistent provider dependency selection.
-
-## Outputs
-
-The lab exposes:
-
-- `developers_group_name`
-- `developer_usernames`
-
-## Disclaimer
-
-This lab is intended for educational purposes. Review all planned IAM changes before applying them to an AWS account. Do not use broad permissions in production without evaluating the principle of least privilege.
+This separation helps avoid using the AWS Management Account for routine experimentation and provides a dedicated environment for testing IAM permissions and authorization behavior.

@@ -6,7 +6,7 @@ This lab demonstrates how to design, deploy, and validate a customer-managed AWS
 
 The scenario grants an existing IAM group named `developers` read-only access to a designated Amazon S3 prefix:
 
-```javascript
+```text
 iam-lab-02/
 ```
 
@@ -16,7 +16,7 @@ Beyond the Terraform implementation, this lab explores realistic authorization a
 
 The lab was initially investigated in an AWS Management Account and subsequently rebuilt in a dedicated AWS Development Account to provide a separate environment for hands-on testing.
 
->
+> **Learning approach:** This lab documents both successful configurations and unexpected authorization results. The goal is to understand how AWS evaluates permissions, not simply to make a policy deployment succeed.
 
 ---
 
@@ -45,7 +45,7 @@ By completing this lab, you will learn how to:
 
 The diagram illustrates the Terraform-managed resources, IAM identity relationships, S3 access boundaries, and authorization validation workflow.
 
-
+![AWS IAM Lab 02 Architecture](docs/architecture/lab-02-iam-architecture.png)
 
 **Source:** `docs/architecture/lab-02-iam-architecture.mmd`
 
@@ -67,14 +67,14 @@ This project contains two separate implementations. Their configurations, accoun
 
 ### 1. Original Management Account Experiment
 
-|   |   |
-| - | - |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
+| Property | Value |
+|---|---|
+| Account | AWS Management Account |
+| Account ID | `628779706092` |
+| Region | `eu-central-1` |
+| Terraform Profile | `aws-saa` |
+| IAM Group | `developers` |
+| S3 Bucket | `expert-devops-directive-tf-state-euc1` |
 
 The original experiment used the existing `developers` group and an S3 bucket that also serves as Terraform state storage.
 
@@ -86,15 +86,15 @@ The investigation did not establish a definitive root cause for those results.
 
 ### 2. Dedicated Development Account Rebuild
 
-|   |   |
-| - | - |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
+| Property | Value |
+|---|---|
+| Account | AWS-Dev-Lab |
+| Account ID | `045337874401` |
+| Region | `eu-north-1` |
+| Terraform Profile | `aws-dev` |
+| IAM Group | `developers` |
+| IAM Policy | `developers-s3-iam-lab-02-read-only` |
+| S3 Bucket | `aws-iam-lab-02-dev-045337874401-ff9dcbfbdcd6c2be742c20ca80` |
 
 The lab was rebuilt in the dedicated Development Account to provide an isolated environment for subsequent IAM experimentation.
 
@@ -104,7 +104,7 @@ The Terraform configuration reads the existing IAM group rather than creating an
 
 The Development Account implementation is located at:
 
-```javascript
+```text
 dev-lab/02-customer-managed-policy/
 ```
 
@@ -120,13 +120,13 @@ This is a bucket-level permission.
 
 It uses the bucket ARN:
 
-```javascript
+```text
 arn:aws:s3:::bucket-name
 ```
 
 The policy restricts listing through the `s3:prefix` condition:
 
-```javascript
+```json
 {
   "Effect": "Allow",
   "Action": "s3:ListBucket",
@@ -150,7 +150,7 @@ This is an object-level permission.
 
 It uses an object ARN:
 
-```javascript
+```text
 arn:aws:s3:::bucket-name/iam-lab-02/*
 ```
 
@@ -158,13 +158,13 @@ This grants object retrieval only for objects under the designated prefix.
 
 ### Permission Matrix
 
-|   |   |   |
-| - | - | - |
-|   |   |   |
-|   |   |   |
-|   |   |   |
-|   |   |   |
-|   |   |   |
+| Action | Resource Scope | Expected Result |
+|---|---|---|
+| `s3:ListBucket` | Specific bucket and allowed prefix | Allow |
+| `s3:GetObject` | `iam-lab-02/*` | Allow |
+| `s3:PutObject` | Not granted | Not allowed by this policy |
+| `s3:DeleteObject` | Not granted | Not allowed by this policy |
+| `s3:GetObjectVersion` | Not granted | Not allowed by this policy |
 
 **Note:** "Not granted" means this policy does not provide the permission. Other identity policies or applicable resource policies may affect the final authorization result. Explicit denies and organization-level restrictions can also override an allow.
 
@@ -176,18 +176,18 @@ This grants object retrieval only for objects under the designated prefix.
 
 The Development Account configuration manages the following resources:
 
-|   |   |
-| - | - |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
-|   |   |
+| Terraform Resource | Purpose |
+|---|---|
+| `data.aws_iam_group.developers` | Reads the existing IAM group |
+| `data.aws_iam_policy_document.developers_s3_read` | Builds the IAM policy document |
+| `aws_iam_policy.developers_s3_read` | Creates the customer-managed IAM policy |
+| `aws_iam_group_policy_attachment.developers_s3_read` | Attaches the policy to the existing group |
+| `aws_s3_bucket.iam_lab` | Creates the dedicated lab bucket |
+| `aws_s3_bucket_public_access_block.iam_lab` | Enables S3 public access protections |
 
 ### Directory Structure
 
-```javascript
+```text
 02-customer-managed-policy/
 ├── README.md
 ├── main.tf
@@ -206,7 +206,7 @@ The Development Account configuration manages the following resources:
 
 The dedicated Development Account configuration is maintained separately:
 
-```javascript
+```text
 dev-lab/
 └── 02-customer-managed-policy/
     ├── main.tf
@@ -224,38 +224,38 @@ The following commands apply to the dedicated Development Account implementation
 
 Navigate to its Terraform directory:
 
-```javascript
+```bash
 cd dev-lab/02-customer-managed-policy
 ```
 
 ### 1. Verify the AWS Identity
 
-```javascript
+```bash
 aws sts get-caller-identity --profile aws-dev
 ```
 
 Confirm that the returned account ID is:
 
-```javascript
+```text
 045337874401
 ```
 
 ### 2. Initialize Terraform
 
-```javascript
+```bash
 terraform init
 ```
 
 ### 3. Format and Validate
 
-```javascript
+```bash
 terraform fmt -recursive
 terraform validate
 ```
 
 ### 4. Review the Execution Plan
 
-```javascript
+```bash
 terraform plan
 ```
 
@@ -263,7 +263,7 @@ Review the proposed resource changes before proceeding.
 
 ### 5. Apply the Configuration
 
-```javascript
+```bash
 terraform apply
 ```
 
@@ -271,13 +271,13 @@ Do not apply the configuration without reviewing the plan and confirming the AWS
 
 ### 6. Review Outputs
 
-```javascript
+```bash
 terraform output
 ```
 
 The Development Account implementation exposes the bucket name, permitted prefix, policy ARN, policy name, and IAM group name.
 
->
+> The original Management Account configuration must be operated separately using its own Terraform directory, AWS profile, and state. Do not reuse the Development Account commands or state for that implementation.
 
 ---
 
@@ -289,12 +289,12 @@ The tests included both permitted and restricted S3 access scenarios.
 
 ### Development Account — Recorded Simulator Results
 
-|   |   |   |
-| - | - | - |
-|   |   |   |
-|   |   |   |
-|   |   |   |
-|   |   |   |
+| Test | Request | Result |
+|---|---|---|
+| 1 | `s3:GetObject` inside `iam-lab-02/` | `allowed` |
+| 2 | `s3:GetObject` outside the allowed prefix | `implicitDeny` |
+| 3 | `s3:ListBucket` with `iam-lab-02/` | `allowed` |
+| 4 | `s3:ListBucket` with `iam-lab-02-outside/` | `implicitDeny` |
 
 ### Important Authorization Context
 
@@ -302,7 +302,7 @@ The Development Account investigation demonstrated that the `aws:RequestedRegion
 
 With the appropriate context:
 
-```javascript
+```text
 aws:RequestedRegion = eu-north-1
 ```
 
@@ -314,14 +314,14 @@ This illustrates why authorization testing must account for applicable condition
 
 ### Validation Status
 
-- Terraform deployment completed in the Development Account.
-- Customer-managed IAM policy created.
-- Policy attached to the existing `developers` group.
-- S3 bucket created with Public Access Block enabled.
-- Allowed-prefix simulator tests recorded.
-- Restricted-prefix simulator tests recorded.
-- End-to-end access testing using actual developer credentials.
-- Final resource cleanup verification.
+- [x] Terraform deployment completed in the Development Account.
+- [x] Customer-managed IAM policy created.
+- [x] Policy attached to the existing `developers` group.
+- [x] S3 bucket created with Public Access Block enabled.
+- [x] Allowed-prefix simulator tests recorded.
+- [x] Restricted-prefix simulator tests recorded.
+- [ ] End-to-end access testing using actual developer credentials.
+- [ ] Final resource cleanup verification.
 
 **Important:** IAM Policy Simulator results are not a substitute for end-to-end S3 access tests using the actual developer identity and credentials.
 
@@ -383,13 +383,13 @@ Cleanup must be performed separately for each environment.
 
 Navigate to:
 
-```javascript
+```bash
 cd dev-lab/02-customer-managed-policy
 ```
 
 Review the resources that Terraform intends to remove:
 
-```javascript
+```bash
 terraform plan -destroy
 ```
 
@@ -397,7 +397,7 @@ Before destroying the lab, remove the test objects from the dedicated S3 bucket.
 
 After confirming that the bucket contains no objects that need to be retained:
 
-```javascript
+```bash
 terraform destroy
 ```
 
